@@ -1,0 +1,230 @@
+/* ============================================================
+   SacroMont Axiom Lab — shared styles
+   Used by: index.html / about.html / journal.html / contact.html / 404.html
+   No build step, no dependencies.
+   ============================================================ */
+
+*,*::before,*::after{box-sizing:border-box}
+
+:root{
+  --bg:#05070d;
+  --text:#e7eefb;
+  --muted:#8796b4;
+  --teal:#4fe3d0;
+  --violet:#c084fc;
+  --accent:#d98150;
+  --line:rgba(255,255,255,.08);
+
+  --sans:"Segoe UI","Microsoft YaHei","PingFang SC",system-ui,sans-serif;
+  --mono:"JetBrains Mono",Consolas,ui-monospace,SFMono-Regular,Menlo,monospace;
+}
+
+html{scroll-behavior:smooth;background:var(--bg)}
+html,body{margin:0;min-height:100%}
+
+body{
+  font-family:var(--sans);
+  color:var(--text);
+  padding-left:24px;
+  padding-right:24px;
+  padding-top:104px;
+  padding-bottom:calc(40px + env(safe-area-inset-bottom));
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+  text-rendering:optimizeLegibility;
+}
+body.menu-open{overflow:hidden}
+
+::selection{background:rgba(79,227,208,.22);color:#fff}
+
+/* ---------- 通用排版 ---------- */
+.wrap{max-width:1080px;margin:0 auto}
+.eyebrow{
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.24em;
+  text-transform:uppercase;
+  color:var(--accent);
+}
+.page-title{
+  font-size:clamp(34px,6vw,56px);
+  font-weight:600;
+  letter-spacing:-.015em;
+  line-height:1.08;
+  margin:10px 0 0;
+}
+.lead{
+  font-size:15px;
+  line-height:1.95;
+  color:#aebdd4;
+  max-width:760px;
+  margin:0;
+}
+.rule{height:1px;background:var(--line);border:0;margin:34px 0}
+
+.chip{
+  display:inline-flex;align-items:center;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.06em;
+  color:#b7c8e0;
+  padding:5px 10px;
+  border:1px solid var(--line);
+  border-radius:999px;
+  background:rgba(255,255,255,.025);
+}
+
+.site-foot{
+  margin-top:72px;
+  padding-top:22px;
+  border-top:1px solid var(--line);
+  display:flex;
+  justify-content:space-between;
+  flex-wrap:wrap;
+  gap:12px;
+  font-family:var(--mono);
+  font-size:11px;
+  letter-spacing:.04em;
+  color:#5f7091;
+}
+
+/* ---------- 顶部导航 ---------- */
+.snav{
+  position:fixed;
+  top:0;left:0;right:0;
+  z-index:100;
+  background:rgba(5,7,13,.78);
+  -webkit-backdrop-filter:blur(12px) saturate(140%);
+  backdrop-filter:blur(12px) saturate(140%);
+  border-bottom:1px solid rgba(255,255,255,.06);
+}
+.snav-in{
+  max-width:1080px;
+  margin:0 auto;
+  height:64px;
+  padding:0 24px;
+  display:flex;
+  align-items:center;
+  gap:18px;
+}
+.snav-brand{
+  display:inline-flex;
+  align-items:center;
+  gap:10px;
+  text-decoration:none;
+  color:var(--text);
+}
+.snav-mark{
+  width:26px;height:26px;
+  flex:0 0 26px;
+  display:block;
+  border-radius:7px;
+}
+.snav-name{
+  font-size:14px;
+  font-weight:600;
+  letter-spacing:.07em;
+}
+.snav-links{
+  margin-left:auto;
+  display:flex;
+  align-items:center;
+  gap:28px;
+}
+.snav-links a{
+  position:relative;
+  text-decoration:none;
+  font-family:var(--mono);
+  font-size:12px;
+  letter-spacing:.1em;
+  color:#a9b9d2;
+  padding:6px 0;
+  transition:color .18s ease;
+}
+.snav-links a:hover,
+.snav-links a.on{color:var(--teal)}
+.snav-links a.on::after{
+  content:"";
+  position:absolute;
+  left:0;right:0;bottom:0;
+  height:1px;
+  background:var(--teal);
+  box-shadow:0 0 10px rgba(79,227,208,.6);
+}
+
+/* 汉堡按钮（仅移动端显示） */
+.snav-burger{
+  display:none;
+  margin-left:auto;
+  width:40px;height:40px;
+  padding:0;
+  background:none;
+  border:0;
+  cursor:pointer;
+  position:relative;
+}
+.snav-burger span{
+  display:block;
+  width:20px;height:1.5px;
+  margin:4px auto;
+  border-radius:2px;
+  background:#cfe0f5;
+  transition:transform .25s ease, opacity .2s ease;
+}
+body.menu-open .snav-burger span:nth-child(1){transform:translateY(5.5px) rotate(45deg)}
+body.menu-open .snav-burger span:nth-child(2){opacity:0}
+body.menu-open .snav-burger span:nth-child(3){transform:translateY(-5.5px) rotate(-45deg)}
+
+/* 全屏移动菜单 */
+.snav-menu{
+  position:fixed;
+  inset:0;
+  z-index:90;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:4px;
+  background:rgba(5,7,13,.98);
+  opacity:0;
+  visibility:hidden;
+  transition:opacity .3s ease, visibility .3s ease;
+}
+body.menu-open .snav-menu{opacity:1;visibility:visible}
+.snav-menu a{
+  font-family:var(--mono);
+  font-size:26px;
+  letter-spacing:.14em;
+  color:#dfe9f8;
+  text-decoration:none;
+  padding:14px 10px;
+  transition:color .18s ease;
+}
+.snav-menu a:hover,
+.snav-menu a.on{color:var(--teal)}
+.snav-menu .menu-note{
+  margin-top:22px;
+  font-family:var(--mono);
+  font-size:10px;
+  letter-spacing:.24em;
+  color:#5f7091;
+}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:768px){
+  body{padding-top:88px;padding-left:18px;padding-right:18px}
+  .snav-in{height:56px;padding:0 18px;gap:12px}
+  .snav-links{display:none}
+  .snav-burger{display:block}
+  .site-foot{margin-top:56px}
+}
+
+/* ---------- 页面过渡（仅顶层独立页；合集 iframe 内由外壳负责） ---------- */
+html.js body{opacity:0;animation:pageIn .32s ease .02s forwards}
+@keyframes pageIn{from{opacity:0}to{opacity:1}}
+
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .snav-links a,.snav-menu a,.snav-burger span{transition:none}
+  html.js body{animation:none;opacity:1}
+}

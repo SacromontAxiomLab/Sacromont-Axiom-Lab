@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(window.self===window.top)document.documentElement.classList.add('js');</script>
+<title>404 · Signal Lost — SacroMont</title>
+<meta name="description" content="您请求的实验坐标不存在。">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im10biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1NkU4RDYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUE4MjhFIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGNsaXBQYXRoIGlkPSJiYWRnZSI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDQiLz48L2NsaXBQYXRoPgogIDwvZGVmcz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0NCIgZmlsbD0iIzBBMTYyNiIvPgogIDxnIGNsaXAtcGF0aD0idXJsKCNiYWRnZSkiPgogICAgPHBhdGggZD0iTTYgMTEyIEwyOCA3MCBMNDYgOTIgTDcwIDQ5IEwxMDQgODYgTDExNCAxMTIgWiIgZmlsbD0idXJsKCNtdG4pIi8+CiAgICA8cGF0aCBkPSJNNzAgNDkgTDgxIDYxIEw3Ny42IDYzLjYgTDc0IDYxIEw3MC40IDYzLjYgTDYzLjIgNjEgWiIgZmlsbD0iI0Y0RjFFQSIvPgogICAgPGNpcmNsZSBjeD0iNDMiIGN5PSI0MSIgcj0iMTAuNCIgZmlsbD0iI0FBRjhGRiIvPgogIDwvZz4KPC9zdmc+Cg==">
+<link rel="stylesheet" href="site.css">
+<style>
+body{
+  background:
+    radial-gradient(900px 620px at 12% -10%,rgba(40,100,160,.14),transparent 60%),
+    radial-gradient(760px 520px at 95% 0%,rgba(140,60,120,.10),transparent 55%),
+    var(--bg);
+}
+.lost{
+  min-height:calc(100vh - 104px - 40px);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:40px 0;
+}
+.lost .eyebrow{font-family:var(--mono);font-size:11px;letter-spacing:.32em;color:var(--accent)}
+.lost .code{
+  font-family:var(--mono);font-size:clamp(72px,18vw,150px);font-weight:600;line-height:1;
+  letter-spacing:-.03em;margin:14px 0 4px;
+  background:linear-gradient(180deg,#e7eefb,rgba(231,238,251,.32));
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.lost .msg{font-size:15px;letter-spacing:.08em;color:#c2d0e4;margin-top:10px}
+.lost .sub{font-size:12.5px;color:var(--muted);letter-spacing:.04em;margin-top:8px}
+.lost .btns{display:flex;gap:12px;margin-top:32px}
+.lost a.btn{
+  font-family:var(--mono);font-size:12px;letter-spacing:.1em;
+  color:#cfe0f5;text-decoration:none;padding:11px 20px;border-radius:11px;
+  border:1px solid rgba(255,255,255,.16);background:rgba(255,255,255,.04);
+  transition:.18s;
+}
+.lost a.btn:hover{border-color:rgba(79,227,208,.55);background:rgba(79,227,208,.10);color:#eafdfa}
+.signal{width:220px;height:1px;background:linear-gradient(90deg,transparent,var(--teal),transparent);opacity:.35;margin:26px auto 0}
+</style>
+</head>
+<body data-page="none">
+<header class="snav" id="snav">
+  <div class="snav-in">
+    <a class="snav-brand" href="index.html" aria-label="SacroMont 首页">
+      <svg class="snav-mark" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#56E8D6"/>
+      <stop offset="1" stop-color="#1A828E"/>
+    </linearGradient>
+    <clipPath id="badge"><circle cx="60" cy="60" r="44"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="44" fill="#0A1626"/>
+  <g clip-path="url(#badge)">
+    <path d="M6 112 L28 70 L46 92 L70 49 L104 86 L114 112 Z" fill="url(#mtn)"/>
+    <path d="M70 49 L81 61 L77.6 63.6 L74 61 L70.4 63.6 L63.2 61 Z" fill="#F4F1EA"/>
+    <circle cx="43" cy="41" r="10.4" fill="#AAF8FF"/>
+  </g>
+</svg>
+      <span class="snav-name">SacroMont</span>
+    </a>
+    <nav class="snav-links" aria-label="主导航">
+      <a href="index.html#works" data-nav="works">Works</a>
+      <a href="journal.html" data-nav="journal">Journal</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+      <a href="music.html" data-nav="music">Music</a>
+    </nav>
+    <button class="snav-burger" id="snavBurger" aria-label="打开菜单" aria-expanded="false" aria-controls="snavMenu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<nav class="snav-menu" id="snavMenu" aria-label="移动导航">
+  <a href="index.html#works" data-nav="works">Works</a>
+  <a href="journal.html" data-nav="journal">Journal</a>
+  <a href="about.html" data-nav="about">About</a>
+  <a href="contact.html" data-nav="contact">Contact</a>
+  <a href="music.html" data-nav="music">Music</a>
+  <span class="menu-note">SACROMONT AXIOM LAB</span>
+</nav>
+
+<main class="wrap">
+  <section class="lost">
+    <div class="eyebrow">Signal Lost</div>
+    <div class="code">404</div>
+    <div class="msg">您请求的实验坐标不存在。</div>
+    <div class="sub">这条轨道上没有我们要找的粒子 —— 它可能已经飘走了。</div>
+    <div class="signal"></div>
+    <div class="btns">
+      <a class="btn" href="index.html">← 返回主页</a>
+    </div>
+  </section>
+  <footer class="site-foot">
+    <span>© 2026 SacroMont Axiom Lab. All Rights Reserved.</span>
+    <span>SACROMONT.NETLIFY.APP</span>
+  </footer>
+</main>
+<script src="site.js"></script>
+</body>
+</html>

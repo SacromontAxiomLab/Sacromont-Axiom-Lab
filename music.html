@@ -1,0 +1,1805 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(window.self===window.top)document.documentElement.classList.add('js');</script>
+<title>音乐 · SacroMont Axiom Lab</title>
+<meta name="description" content="SacroMont 的音乐、曲子与做曲子的工具。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im10biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1NkU4RDYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUE4MjhFIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGNsaXBQYXRoIGlkPSJiYWRnZSI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDQiLz48L2NsaXBQYXRoPgogIDwvZGVmcz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0NCIgZmlsbD0iIzBBMTYyNiIvPgogIDxnIGNsaXAtcGF0aD0idXJsKCNiYWRnZSkiPgogICAgPHBhdGggZD0iTTYgMTEyIEwyOCA3MCBMNDYgOTIgTDcwIDQ5IEwxMDQgODYgTDExNCAxMTIgWiIgZmlsbD0idXJsKCNtdG4pIi8+CiAgICA8cGF0aCBkPSJNNzAgNDkgTDgxIDYxIEw3Ny42IDYzLjYgTDc0IDYxIEw3MC40IDYzLjYgTDYzLjIgNjEgWiIgZmlsbD0iI0Y0RjFFQSIvPgogICAgPGNpcmNsZSBjeD0iNDMiIGN5PSI0MSIgcj0iMTAuNCIgZmlsbD0iI0FBRjhGRiIvPgogIDwvZz4KPC9zdmc+Cg==">
+<link rel="stylesheet" href="site.css">
+<style>
+body{
+  background:
+    radial-gradient(900px 620px at 12% -10%,rgba(40,100,160,.16),transparent 60%),
+    radial-gradient(760px 520px at 95% 0%,rgba(140,60,120,.10),transparent 55%),
+    var(--bg);
+}
+.page-head{padding:26px 0 6px}
+.page-head .claim{margin-top:20px;font-size:clamp(19px,2.6vw,26px);line-height:1.75;color:#dfe9f8;max-width:820px}
+h2{margin:0;font-size:20px;font-weight:600;letter-spacing:.01em}
+.block{padding:34px 0 6px}
+.block p{font-size:14.5px;line-height:2;color:#aebdd4;max-width:780px;margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.note{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:rgba(255,255,255,.02)}
+.note p{font-size:13.5px;line-height:1.95;color:#aebdd4;margin:10px 0 0}
+.founder h2{color:#eef4ff}
+.music-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:44px;align-items:start}
+.music-main .block:first-child{padding-top:0}
+.music-viz{position:sticky;top:88px}
+.music-viz #viz{display:block;width:100%;height:330px;background:transparent}
+.viz-meta{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:2px;font-family:var(--mono);font-size:11px;letter-spacing:.06em;color:#9fb3cf}
+@media (max-width:900px){
+  .music-layout{grid-template-columns:1fr;gap:0}
+  .music-viz{position:relative;top:0;order:-1;margin-bottom:8px}
+  .music-viz #viz{height:270px}
+}
+@media (max-width:768px){.split{grid-template-columns:1fr}}
+@media (max-width:768px){.split{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body data-page="music">
+<header class="snav" id="snav">
+  <div class="snav-in">
+    <a class="snav-brand" href="index.html" aria-label="SacroMont 首页">
+      <svg class="snav-mark" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#56E8D6"/>
+      <stop offset="1" stop-color="#1A828E"/>
+    </linearGradient>
+    <clipPath id="badge"><circle cx="60" cy="60" r="44"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="44" fill="#0A1626"/>
+  <g clip-path="url(#badge)">
+    <path d="M6 112 L28 70 L46 92 L70 49 L104 86 L114 112 Z" fill="url(#mtn)"/>
+    <path d="M70 49 L81 61 L77.6 63.6 L74 61 L70.4 63.6 L63.2 61 Z" fill="#F4F1EA"/>
+    <circle cx="43" cy="41" r="10.4" fill="#AAF8FF"/>
+  </g>
+</svg>
+      <span class="snav-name">SacroMont</span>
+    </a>
+    <nav class="snav-links" aria-label="主导航">
+      <a href="index.html#works" data-nav="works">Works</a>
+      <a href="journal.html" data-nav="journal">Journal</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+      <a href="music.html" data-nav="music">Music</a>
+    </nav>
+    <button class="snav-burger" id="snavBurger" aria-label="打开菜单" aria-expanded="false" aria-controls="snavMenu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<nav class="snav-menu" id="snavMenu" aria-label="移动导航">
+  <a href="index.html#works" data-nav="works">Works</a>
+  <a href="journal.html" data-nav="journal">Journal</a>
+  <a href="about.html" data-nav="about">About</a>
+  <a href="contact.html" data-nav="contact">Contact</a>
+  <a href="music.html" data-nav="music">Music</a>
+  <span class="menu-note">SACROMONT AXIOM LAB</span>
+</nav>
+<main class="wrap">
+
+  <section class="page-head">
+    <div class="eyebrow">Music</div>
+    <h1 class="page-title">音乐</h1>
+    <p class="claim">这里会放做出来的曲子，和做曲子的工具。</p>
+  </section>
+
+  <hr class="rule">
+
+  <div class="music-layout">
+    <div class="music-main">
+      <section class="block">
+        <div class="eyebrow">Now</div>
+        <h2>星垂万壑</h2>
+        <p>站点的背景音乐，用 Web Audio 现场合成：古琴、箫与远钟，循环。</p>
+        <div style="margin-top:16px">
+          <button id="shanPlay" style="font:inherit;font-size:13px;cursor:pointer;padding:8px 20px;border-radius:9px;border:1px solid rgba(217,179,108,.45);background:rgba(217,179,108,.08);color:#f4e6c4;letter-spacing:.04em">▶ 播放</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="eyebrow">New</div>
+        <h2>天行有常</h2>
+        <p>92 BPM · D 小调 · 16 小节循环。切分鼓、下潜的低音、叠起来的琶音，加上很长的混响。天体的运行有它的常度，鼓点也是。</p>
+        <div style="margin-top:16px">
+          <button id="deepPlay" style="font:inherit;font-size:13px;cursor:pointer;padding:8px 20px;border-radius:9px;border:1px solid rgba(79,227,208,.45);background:rgba(79,227,208,.08);color:#dff8f4;letter-spacing:.04em">▶ 播放</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="eyebrow">New</div>
+        <h2>夜何其长</h2>
+        <p>58 BPM · D 小调 · 24 小节循环。管风琴的长和弦、钢琴的琶音、一支下行的笛子——绵延，但更凄凉、更黑——夜很长，长到能听见自己的心跳。</p>
+        <div style="margin-top:16px">
+          <button id="organPlay" style="font:inherit;font-size:13px;cursor:pointer;padding:8px 20px;border-radius:9px;border:1px solid rgba(192,132,252,.45);background:rgba(192,132,252,.08);color:#eadcff;letter-spacing:.04em">▶ 播放</button>
+        </div>
+      </section>
+
+      <section class="block">
+        <div class="eyebrow">New</div>
+        <h2>平芜雾起</h2>
+        <p>66 BPM · F♯ 小调 · 3/4 拍 · 48 小节循环。后摇：三拍子指弹、八音盒动机、轻鼓与镲片慢慢推起，越过失真音墙，再落回雾里。</p>
+        <div style="margin-top:16px">
+          <button id="plainPlay" style="font:inherit;font-size:13px;cursor:pointer;padding:8px 20px;border-radius:9px;border:1px solid rgba(201,214,226,.45);background:rgba(201,214,226,.08);color:#e8eff5;letter-spacing:.04em">▶ 播放</button>
+        </div>
+      </section>
+    </div>
+
+    <aside class="music-viz" aria-label="实时音波">
+      <div class="eyebrow">Live</div>
+      <canvas id="viz" aria-label="实时音波"></canvas>
+      <div class="viz-meta">
+        <span id="vizName">等待播放…</span>
+      </div>
+    </aside>
+  </div>
+
+  <footer class="site-foot">
+    <span>© 2026 SacroMont Axiom Lab. All Rights Reserved.</span>
+    <span>SACROMONT.NETLIFY.APP</span>
+  </footer>
+</main>
+<script src="site.js"></script>
+<script>
+window.__noteBgm = function(id){
+  try { localStorage.setItem("sm_bgm", id); } catch (e) {}
+  try { if (window.parent && window.parent !== window) window.parent.postMessage({ bgmTrack: id }, "*"); } catch (e) {}
+};
+</script>
+<script>
+(function(){
+  "use strict";
+  var btn = document.getElementById('deepPlay');
+  if (!btn) return;
+
+  var AC = null, master = null, conv = null, revGain = null, delay = null, noise = null;
+  var playing = false, timer = null, nextBarTime = 0, nextBarIdx = 0, loopStart = 0;
+
+  var BPM = 92;
+  var BEAT = 60 / BPM;
+  var STEP = BEAT / 4;
+  var BAR = BEAT * 4;
+  var LOOP_BARS = 16;
+  var LOOP = BAR * LOOP_BARS;
+
+  var CHORDS = [
+    { root: 38, pad: [50, 53, 57, 60, 64], arp: [74, 77, 81, 84, 88] },
+    { root: 34, pad: [46, 50, 53, 57],     arp: [70, 74, 77, 81, 84] },
+    { root: 31, pad: [43, 46, 50, 53],     arp: [67, 70, 74, 77, 79] },
+    { root: 33, pad: [45, 50, 52, 55],     arp: [69, 74, 76, 79, 81] }
+  ];
+  var ARP_PAT = [0, 2, 1, 3, 2, 4, 3, 2, 1, 3, 2, 4, 3, 2, 1, 0];
+  var LEAD = {
+    8:  [[69, 2], [74, 1], [77, 1]],
+    9:  [[76, 2], [74, 1], [72, 1]],
+    10: [[74, 2], [77, 1], [81, 1]],
+    11: [[79, 2], [77, 1], [76, 1]],
+    12: [[77, 2], [76, 1], [74, 1]],
+    13: [[72, 2], [74, 1], [76, 1]],
+    14: [[74, 2], [72, 1], [69, 1]],
+    15: [[69, 3], [0, 1]]
+  };
+
+  function freq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function mkNoise(){
+    var len = Math.floor(AC.sampleRate * 1.0);
+    var b = AC.createBuffer(1, len, AC.sampleRate);
+    var d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function mkImpulse(){
+    var rate = AC.sampleRate, dur = 2.0, len = Math.floor(rate * dur);
+    var b = AC.createBuffer(2, len, rate);
+    for (var c = 0; c < 2; c++){
+      var d = b.getChannelData(c);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6);
+    }
+    return b;
+  }
+
+  function init(){
+    if (AC) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    AC = new Ctx();
+    master = AC.createGain();
+    master.gain.value = 0.42;
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -14; comp.ratio.value = 4; comp.attack.value = 0.005; comp.release.value = 0.2;
+    master.connect(comp); comp.connect(AC.destination);
+    var an = AC.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.82;
+    master.connect(an);
+    window.__vis = an; window.__visTrack = 'deep';
+
+    conv = AC.createConvolver();
+    conv.buffer = mkImpulse();
+    revGain = AC.createGain(); revGain.gain.value = 0.32;
+    revGain.connect(conv); conv.connect(master);
+
+    delay = AC.createDelay(1.5);
+    delay.delayTime.value = BEAT * 0.75;
+    var fb = AC.createGain(); fb.gain.value = 0.32;
+    var dw = AC.createGain(); dw.gain.value = 0.22;
+    delay.connect(fb); fb.connect(delay);
+    delay.connect(dw); dw.connect(master);
+
+    noise = mkNoise();
+  }
+
+  function route(node, wet, pan){
+    var n = node;
+    if (pan && AC.createStereoPanner){
+      var p = AC.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p;
+    }
+    n.connect(master);
+    if (wet){
+      var w1 = AC.createGain(); w1.gain.value = wet; n.connect(w1); w1.connect(revGain);
+      var w2 = AC.createGain(); w2.gain.value = wet * 0.9; n.connect(w2); w2.connect(delay);
+    }
+  }
+
+  function kick(t, vol){
+    var o = AC.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(150, t); o.frequency.exponentialRampToValueAtTime(45, t + 0.16);
+    var g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.3);
+    o.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.32);
+  }
+  function snare(t, vol){
+    var src = AC.createBufferSource(); src.buffer = noise;
+    var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1800; bp.Q.value = 0.9;
+    var g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.16);
+    src.connect(bp); bp.connect(g); route(g, 0.25, 0);
+    src.start(t); src.stop(t + 0.2);
+    var o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = 190;
+    var g2 = AC.createGain(); g2.gain.setValueAtTime(vol * 0.5, t); g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g2); g2.connect(master); o.start(t); o.stop(t + 0.1);
+  }
+  function hat(t, vol, open){
+    var src = AC.createBufferSource(); src.buffer = noise;
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 7800;
+    var g = AC.createGain(); g.gain.setValueAtTime(vol, t);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + (open ? 0.18 : 0.035));
+    src.connect(hp); hp.connect(g); g.connect(master);
+    src.start(t); src.stop(t + (open ? 0.22 : 0.06));
+  }
+  function bass(t, midi, dur, vol){
+    var f = freq(midi);
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    var o2 = AC.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.setValueAtTime(vol, t + dur * 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var g2 = AC.createGain(); g2.gain.value = 0.12;
+    o.connect(g); o2.connect(g2); g2.connect(g); g.connect(master);
+    o.start(t); o.stop(t + dur + 0.1); o2.start(t); o2.stop(t + dur + 0.1);
+  }
+  function pad(t, notes, dur, vol){
+    for (var i = 0; i < notes.length; i++){
+      for (var d = 0; d < 2; d++){
+        var o = AC.createOscillator(); o.type = 'sawtooth';
+        o.frequency.value = freq(notes[i]) * (d ? 1.006 : 0.994);
+        var f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 700;
+        var g = AC.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+        g.gain.setValueAtTime(vol, t + dur * 0.7);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + dur * 1.15);
+        o.connect(f); f.connect(g);
+        route(g, 0.55, ((i % 2) ? 0.35 : -0.35) * (d ? 0.5 : 1));
+        o.start(t); o.stop(t + dur * 1.2);
+      }
+    }
+  }
+  function pluck(t, midi, vol, dur){
+    var o = AC.createOscillator(); o.type = 'triangle'; o.frequency.value = freq(midi);
+    var g = AC.createGain(); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var f = AC.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 2400; f.Q.value = 1;
+    o.connect(f); f.connect(g); route(g, 0.65, 0);
+    o.start(t); o.stop(t + dur + 0.1);
+  }
+  function lead(t, midi, dur, vol){
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = freq(midi);
+    var o2 = AC.createOscillator(); o2.type = 'triangle'; o2.frequency.value = freq(midi) * 2; o2.detune.value = 4;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.06);
+    g.gain.setValueAtTime(vol, t + dur * 0.5);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+    var g2 = AC.createGain(); g2.gain.value = 0.16;
+    o.connect(g); o2.connect(g2); g2.connect(g); route(g, 0.75, 0);
+    o.start(t); o.stop(t + dur + 0.1); o2.start(t); o2.stop(t + dur + 0.1);
+  }
+  function riser(t, dur, vol){
+    var src = AC.createBufferSource(); src.buffer = noise; src.loop = true;
+    var f = AC.createBiquadFilter(); f.type = 'bandpass';
+    f.frequency.setValueAtTime(180, t); f.frequency.exponentialRampToValueAtTime(1200, t + dur); f.Q.value = 0.5;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(vol, t + dur);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.2);
+    src.connect(f); f.connect(g); route(g, 0.4, 0);
+    src.start(t); src.stop(t + dur + 0.3);
+  }
+
+  function deepNoise(t, dur, vol){
+    var src = AC.createBufferSource(); src.buffer = noise; src.loop = true;
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 0.3;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+    g.gain.linearRampToValueAtTime(vol * 0.5, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.connect(lp); lp.connect(g); route(g, 0.8, (Math.random() - 0.5) * 0.4);
+    src.start(t); src.stop(t + dur + 0.1);
+  }
+  function ping(t, midi, vol){
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = freq(midi);
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    o.connect(g); route(g, 1.2, 0);
+    o.start(t); o.stop(t + 2.5);
+  }
+  function scheduleBar(t0, bar){
+    {
+      var bt = t0;
+      var ch = CHORDS[Math.floor(bar / 2) % CHORDS.length];
+      if (bar === 0 || bar === 8) deepNoise(bt, BAR * 8, 0.022);
+      if (bar === 4) ping(bt + 2.5 * BEAT, 86, 0.010);
+      if (bar === 12) ping(bt + 1.0 * BEAT, 81, 0.009);
+      var breakdown = (bar === 8 || bar === 9);
+
+      if (bar % 2 === 0) pad(bt, ch.pad, BAR * 2, breakdown ? 0.06 : 0.05);
+      for (var s = 0; s < 16; s++) pluck(bt + s * STEP, ch.arp[ARP_PAT[s]], breakdown ? 0.034 : 0.048, 0.22);
+
+      if (!breakdown){
+        [0, 6, 8, 11].forEach(function(st){ kick(bt + st * STEP, 0.32); });
+        [4, 12].forEach(function(st){ snare(bt + st * STEP, 0.12); });
+        if (bar % 2 === 1) snare(bt + 15 * STEP, 0.05);
+        for (var h = 0; h < 16; h++){
+          var hv = (h % 4 === 0) ? 0.034 : ((h % 2 === 0) ? 0.024 : 0.015);
+          hat(bt + h * STEP, hv, false);
+        }
+        if (bar % 4 === 3){
+          for (var r = 0; r < 4; r++) hat(bt + 14 * STEP + r * (STEP / 2), 0.026, false);
+        }
+        bass(bt, ch.root, BEAT * 1.2, 0.36);
+        [6, 8, 11].forEach(function(st){ bass(bt + st * STEP, ch.root, BEAT * 0.7, 0.34); });
+        bass(bt + 14 * STEP, ch.root, BEAT * 0.35, 0.18);
+      }
+
+      var lm = LEAD[bar];
+      if (lm){
+        var lt = bt;
+        for (var li = 0; li < lm.length; li++){
+          var m = lm[li][0], beats = lm[li][1];
+          if (m > 0) lead(lt, m, beats * BEAT * 0.95, 0.095);
+          lt += beats * BEAT;
+        }
+      }
+    }
+    if (bar === 9) riser(t0 + 2 * BEAT, 2 * BEAT, 0.07);
+  }
+
+  function tick(){
+    if (!playing || !AC) return;
+    var now = AC.currentTime;
+    var guard = 0;
+    while (nextBarTime < now + 1.5 && guard++ < 8){
+      scheduleBar(nextBarTime, nextBarIdx);
+      nextBarTime += BAR;
+      nextBarIdx = (nextBarIdx + 1) % LOOP_BARS;
+    }
+  }
+  function stop(){
+    playing = false;
+    if (timer){ clearInterval(timer); timer = null; }
+    try { if (AC && AC.close) AC.close(); } catch (e) {}
+    AC = null; master = null; conv = null; revGain = null; delay = null; noise = null;
+    if (window.__visTrack === 'deep'){ window.__vis = null; window.__visTrack = null; }
+    btn.textContent = '▶ 播放';
+  }
+  window.__stopDeep = stop;
+  window.__bgmStateDeep = function(){ return playing; };
+  window.__bgmLoopDeep = function(){
+    if (!playing || !AC) return null;
+    var t = Math.max(0, AC.currentTime - loopStart);
+    var p = (t / LOOP) % 1;
+    if (p < 0) p += 1;
+    return { p: p, t: Math.max(0, t), total: LOOP };
+  };
+
+  btn.addEventListener('click', function(){
+    if (playing){ stop(); return; }
+    if (window.__stopOrgan) window.__stopOrgan();
+    if (window.__stopShan) window.__stopShan();
+    if (window.__stopPlain) window.__stopPlain();
+    try {
+      init();
+      if (AC.state === 'suspended' && AC.resume) AC.resume();
+      playing = true;
+      if (window.__noteBgm) window.__noteBgm('deep');
+      nextBarTime = AC.currentTime + 0.2;
+      loopStart = nextBarTime;
+      nextBarIdx = 0;
+      tick();
+      timer = setInterval(tick, 200);
+      btn.textContent = '■ 停止';
+    } catch (e){
+      playing = false;
+      btn.textContent = '▶ 播放';
+    }
+  });
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var btn = document.getElementById('organPlay');
+  if (!btn) return;
+
+  var AC = null, master = null, revGain = null, noise = null;
+  var playing = false, timer = null, nextBarTime = 0, nextBarIdx = 0, loopStart = 0;
+  var melPrev = null;
+
+  var BPM = 58, BEAT = 60 / BPM, BAR = BEAT * 4;
+  var LOOP_BARS = 24;
+  var CH = [
+    { organ: [50, 57, 62, 65], harp: [62, 65, 69, 74, 77, 81], bass: 38 },
+    { organ: [46, 53, 58, 62], harp: [58, 62, 65, 70, 74, 77], bass: 34 },
+    { organ: [51, 58, 63, 67], harp: [63, 67, 70, 75, 79, 82], bass: 39 },
+    { organ: [45, 52, 57, 64, 67], harp: [57, 62, 64, 69, 74, 76], bass: 33 },
+    { organ: [43, 50, 55, 58, 62], harp: [55, 58, 62, 67, 70, 74], bass: 31 }
+  ];
+  var PAIRS = [0,1,2,3, 0,1,4,3, 0,2,1,3];
+  var HARPPAT = [0, 2, 3, 4, 5, 4, 3, 2];
+  var HARPPAT_INTRO = [0, 2, 3, 4];
+  var MEL = {
+    8:  [[69,2],[67,1],[65,1]],
+    9:  [[64,2],[65,1],[62,1]],
+    10: [[65,2],[62,1],[65,1]],
+    11: [[69,2],[67,1],[65,1]],
+    12: [[67,2],[65,1],[62,1]],
+    13: [[70,2],[69,1],[67,1]],
+    14: [[69,3],[67,1]],
+    15: [[64,2],[62,1],[64,1]],
+    16: [[74,2],[72,1],[69,1]],
+    17: [[65,2],[67,1],[69,1]],
+    18: [[70,2],[67,1],[63,1]],
+    19: [[63,2],[62,1],[63,1]],
+    20: [[65,2],[69,1],[70,1]],
+    21: [[74,2],[72,1],[70,1]],
+    22: [[69,3],[67,1]],
+    23: [[64,2],[62,1],[64,1]]
+  };
+  function freq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function mkNoise(){
+    var len = Math.floor(AC.sampleRate * 1.0);
+    var b = AC.createBuffer(1, len, AC.sampleRate);
+    var d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function mkImpulse(){
+    var rate = AC.sampleRate, dur = 2.4, len = Math.floor(rate * dur);
+    var b = AC.createBuffer(2, len, rate);
+    var ker = new Float32Array(21), ks = 0;
+    for (var j = 0; j < 21; j++){ ker[j] = 0.5 - 0.5 * Math.cos(2 * Math.PI * j / 20); ks += ker[j]; }
+    for (var j2 = 0; j2 < 21; j2++) ker[j2] /= ks;
+    for (var c = 0; c < 2; c++){
+      var d = b.getChannelData(c);
+      var raw = new Float32Array(len);
+      for (var i = 0; i < len; i++) raw[i] = (Math.random() * 2 - 1) * Math.exp(-(i / rate) / 0.85);
+      for (var i2 = 0; i2 < len; i2++){
+        var acc = 0;
+        for (var j3 = 0; j3 < 21; j3++){
+          var ii = i2 + j3 - 10;
+          if (ii >= 0 && ii < len) acc += raw[ii] * ker[j3];
+        }
+        d[i2] = acc;
+      }
+      d[0] = 0;
+    }
+    return b;
+  }
+  function init(){
+    if (AC) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    AC = new Ctx();
+    master = AC.createGain();
+    master.gain.value = 0.46;
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 25;
+    master.connect(hp); hp.connect(AC.destination);
+    var an = AC.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.82;
+    master.connect(an);
+    window.__vis = an; window.__visTrack = 'organ';
+    var conv = AC.createConvolver(); conv.buffer = mkImpulse();
+    revGain = AC.createGain(); revGain.gain.value = 0.4;
+    revGain.connect(conv); conv.connect(master);
+    noise = mkNoise();
+  }
+  function route(node, wet, pan){
+    var n = node;
+    if (pan && AC.createStereoPanner){
+      var p = AC.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p;
+    }
+    n.connect(master);
+    if (wet){
+      var w = AC.createGain(); w.gain.value = wet; n.connect(w); w.connect(revGain);
+    }
+  }
+  function organ(t, midi, dur, vol){
+    var f = freq(midi);
+    var hs = [1, 2, 3], lv = [1, 0.26, 0.12];
+    for (var i = 0; i < hs.length; i++){
+      var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f * hs[i];
+      var g = AC.createGain();
+      var v = vol * lv[i];
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(v, t + 0.5);
+      g.gain.setValueAtTime(v, t + dur * 0.8);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 1.0);
+      o.connect(g); route(g, 0.85);
+      o.start(t); o.stop(t + dur + 1.1);
+    }
+  }
+  function pedal(t, midi, dur, vol){
+    var f = freq(midi);
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    var o2 = AC.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.6);
+    g.gain.setValueAtTime(vol, t + dur * 0.8);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.6);
+    var g2 = AC.createGain(); g2.gain.value = 0.22;
+    o.connect(g); o2.connect(g2); g2.connect(g); route(g, 0.45);
+    o.start(t); o.stop(t + dur + 0.8); o2.start(t); o2.stop(t + dur + 0.8);
+  }
+  function piano(t, midi, vol, dur){
+    var f0 = freq(midi);
+    var len = dur || 3.4;
+    var bright = Math.min(1, f0 / 720);
+    var B = 0.00035 * (1 + Math.max(0, midi - 48) / 60);
+    var noteF = AC.createBiquadFilter();
+    noteF.type = 'lowpass'; noteF.frequency.value = 2100; noteF.Q.value = 0.4;
+    for (var k = 1; k <= 13; k++){
+      var fk = k * f0 * Math.sqrt(1 + B * k * k);
+      if (fk > AC.sampleRate * 0.42) break;
+      var amp = (1.0 / Math.pow(k, 1.95)) * (0.5 + 0.5 * bright);
+      amp *= 0.85 + Math.random() * 0.3;
+      var tau = 1.9 / (1 + 0.45 * (k - 1));
+      var o = AC.createOscillator(); o.type = 'sine';
+      o.frequency.value = fk;
+      o.detune.value = (Math.random() - 0.5) * 0.8;
+      var g = AC.createGain();
+      var st = t + Math.random() * 0.0012;
+      g.gain.setValueAtTime(0.0001, st);
+      g.gain.exponentialRampToValueAtTime(Math.max(0.0002, vol * amp), st + 0.007);
+      g.gain.setTargetAtTime(0.0001, st + 0.010, tau);
+      g.gain.setTargetAtTime(0.0001, t + len - 0.22, 0.04);
+      o.connect(g); g.connect(noteF);
+      o.start(st); o.stop(t + len + 0.1);
+    }
+    route(noteF, 0.62, (Math.random() - 0.5) * 0.5);
+    var n = AC.createBufferSource(); n.buffer = noise;
+    var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1200; bp.Q.value = 0.5;
+    var ng = AC.createGain();
+    ng.gain.setValueAtTime(vol * 0.035, t);
+    ng.gain.setTargetAtTime(0.0001, t + 0.002, 0.012);
+    n.connect(bp); bp.connect(ng); route(ng, 0.2, (Math.random() - 0.5) * 0.3);
+    n.start(t); n.stop(t + 0.08);
+  }
+  function flute(t, midi, dur, vol, fromMidi, legato){
+    var f = freq(midi);
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    var o2 = AC.createOscillator(); o2.type = 'sine'; o2.frequency.value = f * 2;
+    var o2g = AC.createGain(); o2g.gain.value = 0.13;
+    var o3 = AC.createOscillator(); o3.type = 'sine'; o3.frequency.value = f * 3;
+    var o3g = AC.createGain(); o3g.gain.value = 0.05;
+    var lfo = AC.createOscillator(); lfo.frequency.value = 2.8;
+    var lg = AC.createGain(); lg.gain.value = 1.6;
+    lfo.connect(lg); lg.connect(o.detune);
+    var atk = legato ? 0.08 : 0.28;
+    var rel = legato ? 0.4 : 0.34;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + atk);
+    g.gain.setValueAtTime(vol, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur + rel);
+    o.connect(g); o2.connect(o2g); o2g.connect(g); o3.connect(o3g); o3g.connect(g);
+    route(g, 0.9);
+    var n = AC.createBufferSource(); n.buffer = noise; n.loop = true;
+    var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1700; bp.Q.value = 0.5;
+    var ng = AC.createGain();
+    ng.gain.setValueAtTime(0.0001, t);
+    ng.gain.linearRampToValueAtTime(vol * (legato ? 0.07 : 0.16), t + atk);
+    ng.gain.setValueAtTime(vol * (legato ? 0.06 : 0.12), t + dur * 0.7);
+    ng.gain.linearRampToValueAtTime(0.0001, t + dur + rel);
+    n.connect(bp); bp.connect(ng); route(ng, 0.3);
+    o.start(t); o.stop(t + dur + rel + 0.1); o2.start(t); o2.stop(t + dur + rel + 0.1);
+    o3.start(t); o3.stop(t + dur + rel + 0.1); lfo.start(t); lfo.stop(t + dur + rel + 0.1);
+    n.start(t); n.stop(t + dur + rel + 0.15);
+  }
+  function deepNoise(t, dur, vol){
+    var src = AC.createBufferSource(); src.buffer = noise; src.loop = true;
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 240; lp.Q.value = 0.3;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.4);
+    g.gain.linearRampToValueAtTime(vol * 0.5, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.connect(lp); lp.connect(g); route(g, 0.8, (Math.random() - 0.5) * 0.4);
+    src.start(t); src.stop(t + dur + 0.1);
+  }
+  function ping(t, midi, vol){
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = freq(midi);
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.02);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 2.4);
+    o.connect(g); route(g, 1.2, 0);
+    o.start(t); o.stop(t + 2.5);
+  }
+  function scheduleBar(t0, bar){
+    var c = CH[PAIRS[Math.floor(bar / 2) % PAIRS.length]];
+    if (bar === 0 || bar === 8 || bar === 16) deepNoise(t0, BAR * 8, 0.02);
+    if (bar === 2) ping(t0 + 2.5 * BEAT, 81, 0.010);
+    if (bar === 10) ping(t0 + 1.5 * BEAT, 74, 0.010);
+    if (bar === 18) ping(t0 + 3 * BEAT, 76, 0.009);
+    if (bar % 2 === 0){
+      for (var i = 0; i < c.organ.length; i++) organ(t0, c.organ[i], BAR * 1.85, 0.032);
+      pedal(t0, c.bass, BAR * 1.8, 0.07);
+    }
+    if (bar < 4){
+      for (var s = 0; s < 4; s++) piano(t0 + s * BEAT + (Math.random() - 0.5) * 0.012, c.harp[HARPPAT_INTRO[s]], 0.026, 3.4);
+    } else {
+      for (var s2 = 0; s2 < 8; s2++) piano(t0 + s2 * (BEAT / 2) + (Math.random() - 0.5) * 0.016, c.harp[HARPPAT[s2]], 0.026, 3.4);
+    }
+    if (bar === 8 || bar === 16) melPrev = null;
+    var lm = MEL[bar];
+    if (lm){
+      var lt = t0;
+      for (var k = 0; k < lm.length; k++){
+        var m = lm[k][0], b = lm[k][1];
+        if (m > 0){
+          flute(lt, m, b * BEAT * 1.06, 0.052, melPrev, melPrev != null);
+          melPrev = m;
+        }
+        lt += b * BEAT;
+      }
+    }
+  }
+  function tick(){
+    if (!playing || !AC) return;
+    var now = AC.currentTime;
+    var guard = 0;
+    while (nextBarTime < now + 1.4 && guard++ < 6){
+      scheduleBar(nextBarTime, nextBarIdx);
+      nextBarTime += BAR;
+      nextBarIdx = (nextBarIdx + 1) % LOOP_BARS;
+    }
+  }
+  function stop(){
+    playing = false;
+    if (timer){ clearInterval(timer); timer = null; }
+    try { if (AC && AC.close) AC.close(); } catch (e) {}
+    AC = null; master = null; revGain = null; noise = null;
+    if (window.__visTrack === 'organ'){ window.__vis = null; window.__visTrack = null; }
+    btn.textContent = '▶ 播放';
+  }
+  window.__stopOrgan = stop;
+  window.__bgmStateOrgan = function(){ return playing; };
+  window.__bgmLoopOrgan = function(){
+    if (!playing || !AC) return null;
+    var total = BAR * LOOP_BARS;
+    var t = Math.max(0, AC.currentTime - loopStart);
+    var p = (t / total) % 1;
+    if (p < 0) p += 1;
+    return { p: p, t: Math.max(0, t), total: total };
+  };
+
+  btn.addEventListener('click', function(){
+    if (playing){ stop(); return; }
+    if (window.__stopDeep) window.__stopDeep();
+    if (window.__stopShan) window.__stopShan();
+    if (window.__stopPlain) window.__stopPlain();
+    try {
+      init();
+      if (AC.state === 'suspended' && AC.resume) AC.resume();
+      playing = true;
+      if (window.__noteBgm) window.__noteBgm('organ');
+      nextBarTime = AC.currentTime + 0.25;
+      loopStart = nextBarTime;
+      nextBarIdx = 0;
+      tick();
+      timer = setInterval(tick, 200);
+      btn.textContent = '■ 停止';
+    } catch (e){
+      playing = false;
+      btn.textContent = '▶ 播放';
+    }
+  });
+})();
+</script>
+
+<script>
+
+(function(){
+  "use strict";
+  var AC = window.AudioContext || window.webkitAudioContext;
+  var btn = document.getElementById('shanPlay');
+  if (!AC || !btn) return;
+
+  var BPM = 54, BEAT = 60 / BPM, LOOP = 24 * 4 * BEAT;
+  var ctx = null, master = null, wet = null, dry = null, conv = null, analyser = null;
+  var playing = false, t0 = 0, cycle = 0, idx = 0, timer = null, started = false;
+
+  function hz(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+
+  var D=62,F=65,G=67,A=69,C=72,Bb=70,E=64;
+  var prog = [
+    [D-12,A-12,F,D+12],[Bb-12,F-12,D,Bb],[F-12,C-12,A,F],[C-12,G-12,E,C],
+    [Bb-12,F-12,D,Bb],[C-12,G-12,E,C],[D-12,A-12,F,D+12],[D-12,A-12,F,D+12]
+  ];
+  var events = [];
+  function ev(t, type, m, dur, amp, pan){ events.push({t:t, type:type, m:m, dur:dur, amp:amp, pan:pan}); }
+
+  for (var bar=0; bar<24; bar++){
+    var b = bar*4, n0 = prog[bar%8];
+    ev(b*BEAT,'pad',n0[0],6,0.22,0.42);
+    ev(b*BEAT,'pad',n0[0]+12,6,0.11,0.56);
+    ev(b*BEAT,'pad',n0[2],6,0.11,0.48);
+    ev(b*BEAT,'strings',n0[2]+12,5,0.06,0.5);
+    ev(b*BEAT,'piano',n0[1]+12,3.2,0.04,0.45);
+    ev((b+2)*BEAT,'piano',n0[2]+12,3.0,0.032,0.55);
+  }
+  [0,8,16].forEach(function(bar){
+    ev(bar*4*BEAT,'bell',D-12,7,0.07,0.5);
+    ev(bar*4*BEAT,'bell',A-12,7,0.035,0.45);
+  });
+  var gq = [
+    [[0,A,2.0],[2,G,1.0],[3,F,2.0],[5,D,3.0]],
+    [[32,A,2.0],[34,C+12,1.0],[35,A,2.0],[38,G,1.5],[39.5,F,2.0]],
+    [[64,F,2.0],[66,G,1.0],[67,A,2.0],[70,G,1.5],[71.5,F,2.0]]
+  ];
+  gq.forEach(function(ph){ ph.forEach(function(n){ ev(n[0]*BEAT,'guqin',n[1]+12,n[2]*BEAT+1.6,0.09,0.46); }); });
+  [[16,A,4],[20,G,3],[23,F,3.5],[48,D+12,4.5],[53,C+12,3],[56,A,4],[80,A,4],[84,G,3],[87,D,4]]
+    .forEach(function(n){ ev(n[0]*BEAT,'xiao',n[1],n[2]*BEAT+1.2,0.055,0.52); });
+  [[0,[D+24,A+12,D+36],1],[8,[F+12,C+24,A+24],0.8],[16,[A+12,D+24,D+36],1]].forEach(function(m){
+    m[1].forEach(function(note,i){ ev(m[0]*4*BEAT,'mist',note,22,0.028*m[2]*(i===2?0.45:1),0.5); });
+  });
+  events.sort(function(a,b){ return a.t - b.t; });
+
+  function makeIR(sec){
+    var len = Math.floor(ctx.sampleRate * sec);
+    var buf = ctx.createBuffer(2, len, ctx.sampleRate);
+    for (var ch=0; ch<2; ch++){
+      var d = buf.getChannelData(ch);
+      var seed = 12345 + ch*777;
+      function rnd(){ seed = (seed*1664525 + 1013904223) & 0xffffffff; return seed / 0x80000000; }
+      for (var i=0; i<len; i++){
+        var t = i/ctx.sampleRate;
+        d[i] = (rnd()*2-1) * Math.exp(-t/2.6) * (1 - Math.exp(-t/0.03));
+      }
+      var sum=0; for (var j=0;j<len;j++) sum += d[j]*d[j];
+      var g = 1/Math.sqrt(sum+1e-9);
+      for (var j2=0;j2<len;j2++) d[j2] *= g;
+    }
+    return buf;
+  }
+
+  function init(){
+    if (ctx) return;
+    ctx = new AC();
+    master = ctx.createGain(); master.gain.value = 0;
+    master.connect(ctx.destination);
+    analyser = ctx.createAnalyser(); analyser.fftSize = 2048; analyser.smoothingTimeConstant = 0.82;
+    master.connect(analyser);
+    window.__vis = analyser; window.__visTrack = 'star';
+    dry = ctx.createGain(); dry.gain.value = 0.80; dry.connect(master);
+    conv = ctx.createConvolver(); conv.buffer = makeIR(5.5);
+    wet = ctx.createGain(); wet.gain.value = 0.40;
+    conv.connect(wet); wet.connect(master);
+    master.connect(conv);
+  }
+
+  function partials(freq, list, at, dur, amp, pan, attack, decayScale){
+    var panner = ctx.createStereoPanner ? ctx.createStereoPanner() : null;
+    if (panner) panner.pan.value = pan;
+    list.forEach(function(pr, i){
+      var osc = ctx.createOscillator();
+      osc.type = 'sine';
+      osc.frequency.value = freq * pr[0];
+      var g = ctx.createGain();
+      var a = attack * (i === 0 ? 1 : 0.6);
+      var tau = (decayScale || 2.6) / (1 + i*0.45);
+      g.gain.setValueAtTime(0, at);
+      g.gain.linearRampToValueAtTime(amp * pr[1], at + a);
+      g.gain.exponentialRampToValueAtTime(0.0001, at + a + Math.max(tau, 0.6));
+      osc.connect(g);
+      if (panner){ g.connect(panner); } else { g.connect(dry); g.connect(conv); }
+      osc.start(at);
+      osc.stop(at + a + Math.max(tau, 0.6) + 0.15);
+    });
+    if (panner){ panner.connect(dry); panner.connect(conv); }
+  }
+
+  var PAD=[[1,1],[1.002,0.7],[0.998,0.7]];
+  var STR=[[1,1],[2,0.25],[3,0.08]];
+  var GQ=[[1,1],[2,0.34],[3,0.14],[4,0.07],[5,0.03]];
+  var BLL=[[1,1],[2,0.22],[2.76,0.08],[4.07,0.04]];
+  var XIAO=[[1,1],[2,0.26],[3,0.09]];
+  var PN=[[1,1],[2,0.24],[3,0.09],[4,0.03]];
+
+  function play(e, at){
+    var f = hz(e.m);
+    if (e.type==='pad' || e.type==='mist'){
+      partials(f, PAD, at, e.dur, e.amp, e.pan, e.type==='mist'?11:2.2, e.dur*0.62);
+    } else if (e.type==='strings'){
+      partials(f, STR, at, e.dur, e.amp, e.pan, 1.6, e.dur*0.55);
+    } else if (e.type==='guqin'){
+      partials(f, GQ, at, e.dur, e.amp, e.pan, 0.01, 2.6);
+    } else if (e.type==='xiao'){
+      partials(f, XIAO, at, e.dur, e.amp, e.pan, 0.22, e.dur*0.7);
+    } else if (e.type==='bell'){
+      partials(f, BLL, at, e.dur, e.amp, e.pan, 0.12, 4.5);
+    } else {
+      partials(f, PN, at, e.dur, e.amp, e.pan, 0.05, 2.4);
+    }
+  }
+
+  function tick(){
+    if (!playing) return;
+    var now = ctx.currentTime, horizon = now + 0.8, guard = 0;
+    while (guard++ < 400){
+      if (idx >= events.length){ idx = 0; cycle++; }
+      var e = events[idx];
+      var at = t0 + cycle*LOOP + e.t;
+      if (at > horizon) break;
+      if (at > now - 0.05) play(e, at);
+      idx++;
+    }
+    timer = setTimeout(tick, 100);
+  }
+
+  function start(){
+    init();
+    if (analyser){ window.__vis = analyser; window.__visTrack = 'star'; }
+    if (ctx.state === 'suspended' && ctx.resume) ctx.resume();
+    playing = true;
+    if (window.__noteBgm) window.__noteBgm('shan');
+    t0 = ctx.currentTime + 0.25;
+    cycle = 0; idx = 0;
+    master.gain.cancelScheduledValues(ctx.currentTime);
+    master.gain.setValueAtTime(Math.max(0.0001, master.gain.value), ctx.currentTime);
+    master.gain.linearRampToValueAtTime(0.20, ctx.currentTime + 1.4);
+    btn.classList.add('on');
+    btn.textContent = '■ 停止';
+    tick();
+  }
+  function stop(){
+    playing = false;
+    if (timer) clearTimeout(timer);
+    btn.classList.remove('on');
+    btn.textContent = '▶ 播放';
+    if (window.__visTrack === 'star'){ window.__vis = null; window.__visTrack = null; }
+    if (ctx){
+      master.gain.cancelScheduledValues(ctx.currentTime);
+      master.gain.setValueAtTime(master.gain.value, ctx.currentTime);
+      master.gain.linearRampToValueAtTime(0, ctx.currentTime + 0.6);
+    }
+  }
+
+  /* 自动播放：先尝试；被拦截就等第一次点击/按键 */
+  function autoPlay(){
+    if (started) return;
+    started = true;
+    init();
+    var p = ctx.resume ? ctx.resume() : null;
+    var kick = function(){ setTimeout(function(){ if (ctx.state === 'running') start(); }, 40); };
+    if (p && p.then){ p.then(kick, function(){ waitGesture(); }); } else { kick(); }
+    setTimeout(function(){ if (ctx.state === 'suspended' && !playing) waitGesture(); }, 300);
+  }
+  function waitGesture(){
+    var go = function(){
+      ['pointerdown','pointerup','keydown','touchstart'].forEach(function(t){
+        document.removeEventListener(t, go, true);
+      });
+      if (!playing) start();
+    };
+    ['pointerdown','pointerup','keydown','touchstart'].forEach(function(t){
+      document.addEventListener(t, go, true);
+    });
+    btn.classList.add('wait');
+  }
+
+  window.__startShan = start;
+  window.__stopShan = stop;
+  window.__bgmStateShan = function(){ return playing; };
+  window.__bgmLoopShan = function(){
+    if (!playing || !ctx) return null;
+    var t = Math.max(0, ctx.currentTime - t0);
+    var p = (t / LOOP) % 1;
+    if (p < 0) p += 1;
+    return { p: p, t: t, total: LOOP };
+  };
+  btn.addEventListener('click', function(){
+    if (playing){ stop(); return; }
+    if (window.__stopDeep) window.__stopDeep();
+    if (window.__stopOrgan) window.__stopOrgan();
+    if (window.__stopPlain) window.__stopPlain();
+    start();
+  });
+})();
+
+</script>
+<script>
+(function(){
+  "use strict";
+  var btn = document.getElementById('plainPlay');
+  if (!btn) return;
+
+  var AC = null, master = null, revGain = null, dly = null, noise = null;
+  var distIn = null, distLP = null, distOut = null;
+  var playing = false, timer = null, nextBarTime = 0, nextBarIdx = 0, loopStart = 0;
+
+  var BPM = 66, BEAT = 60 / BPM, BAR = BEAT * 3, LOOP_BARS = 48, LOOP = BAR * LOOP_BARS;
+
+  var CH = [
+    { bass: 42, pad: [54, 61, 64, 69], arp: [42, 49, 54, 57, 61, 66], wall: [54, 61, 66, 69, 73] },
+    { bass: 38, pad: [50, 57, 61, 66], arp: [38, 45, 50, 54, 57, 61], wall: [50, 57, 62, 66, 69] },
+    { bass: 35, pad: [47, 54, 57, 62], arp: [35, 42, 47, 50, 54, 57], wall: [47, 54, 59, 62, 66] },
+    { bass: 37, pad: [49, 56, 61, 66], arp: [37, 44, 49, 54, 56, 61], wall: [49, 56, 61, 66, 68] }
+  ];
+  var MEL = {
+    0: [[69, 1], [73, 1], [78, 1]],
+    1: [[76, 2], [73, 1]],
+    2: [[74, 2], [78, 1]],
+    3: [[81, 2], [78, 1]],
+    4: [[71, 1], [74, 1], [78, 1]],
+    5: [[78, 2], [74, 1]],
+    6: [[73, 2], [68, 1]],
+    7: [[66, 2], [68, 1]]
+  };
+  var PAD_V = [0.045, 0.05, 0.054, 0.056, 0.062, 0.04];
+  var BASS_V = [0, 0.16, 0.19, 0.21, 0.23, 0.16];
+  var ARP_V = [0.045, 0.05, 0.052, 0.055, 0.058, 0.04];
+  var WIND_V = [0.02, 0.014, 0.012, 0.008, 0.007, 0.018];
+
+  function freq(m){ return 440 * Math.pow(2, (m - 69) / 12); }
+  function mkNoise(){
+    var len = Math.floor(AC.sampleRate * 1.0);
+    var b = AC.createBuffer(1, len, AC.sampleRate);
+    var d = b.getChannelData(0);
+    for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+    return b;
+  }
+  function mkImpulse(){
+    var rate = AC.sampleRate, dur = 3.2, len = Math.floor(rate * dur);
+    var b = AC.createBuffer(2, len, rate);
+    for (var c = 0; c < 2; c++){
+      var d = b.getChannelData(c);
+      for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.exp(-(i / rate) / 1.05);
+    }
+    return b;
+  }
+  function distCurve(k){
+    var n = 1024, curve = new Float32Array(n);
+    for (var i = 0; i < n; i++){
+      var x = i * 2 / (n - 1) - 1;
+      curve[i] = Math.tanh(k * x) / Math.tanh(k);
+    }
+    return curve;
+  }
+
+  var pluckCache = {};
+  function getPluck(midi){
+    if (pluckCache[midi]) return pluckCache[midi];
+    var sr = AC.sampleRate, f = freq(midi);
+    var N = Math.max(2, Math.round(sr / f));
+    var len = Math.floor(sr * 3.0);
+    var buf = AC.createBuffer(1, len, sr);
+    var d = buf.getChannelData(0);
+    var line = new Float32Array(N);
+    var lp = 0;
+    for (var i = 0; i < N; i++){
+      var r = Math.random() * 2 - 1;
+      lp = lp * 0.6 + r * 0.4;
+      line[i] = lp;
+    }
+    var damp = Math.pow(0.01, 1 / (f * 2.6));
+    var idx = 0, prev = 0, peak = 0;
+    for (var n = 0; n < len; n++){
+      var v = line[idx];
+      d[n] = v;
+      if (Math.abs(v) > peak) peak = Math.abs(v);
+      var nxt = (v + prev) * 0.5 * damp;
+      prev = v;
+      line[idx] = nxt;
+      idx++;
+      if (idx >= N) idx = 0;
+    }
+    if (peak > 0){ for (var k = 0; k < len; k++) d[k] /= peak; }
+    var fi = Math.floor(sr * 0.003);
+    for (var a = 0; a < fi; a++) d[a] *= a / fi;
+    pluckCache[midi] = buf;
+    return buf;
+  }
+
+  var bellCache = {};
+  function getBell(midi){
+    if (bellCache[midi]) return bellCache[midi];
+    var sr = AC.sampleRate, f = freq(midi), dur = 2.6, len = Math.floor(sr * dur);
+    var buf = AC.createBuffer(1, len, sr);
+    var d = buf.getChannelData(0);
+    var parts = [[1, 1, 1.4], [2.76, 0.34, 0.7], [5.4, 0.14, 0.42]];
+    for (var n = 0; n < len; n++){
+      var t = n / sr, v = 0;
+      for (var i = 0; i < parts.length; i++){
+        v += parts[i][1] * Math.exp(-t / parts[i][2]) * Math.sin(2 * Math.PI * f * parts[i][0] * t);
+      }
+      d[n] = v;
+    }
+    var peak = 0;
+    for (var k = 0; k < len; k++) if (Math.abs(d[k]) > peak) peak = Math.abs(d[k]);
+    if (peak > 0) for (var k2 = 0; k2 < len; k2++) d[k2] /= peak;
+    var fi = Math.floor(sr * 0.004);
+    for (var a = 0; a < fi; a++) d[a] *= a / fi;
+    var fo = Math.floor(sr * 0.12);
+    for (var c = 0; c < fo; c++) d[len - 1 - c] *= c / fo;
+    bellCache[midi] = buf;
+    return buf;
+  }
+
+  function pregen(){
+    var seen = {};
+    for (var c = 0; c < CH.length; c++){
+      for (var i = 0; i < CH[c].arp.length; i++) seen[CH[c].arp[i]] = 1;
+    }
+    for (var key in MEL){ for (var j = 0; j < MEL[key].length; j++) seen[MEL[key][j][0]] = 1; }
+    for (var k1 in seen) getPluck(+k1);
+    var bellSeen = {};
+    var motif = [85, 81, 78, 80];
+    for (var i2 = 0; i2 < motif.length; i2++) bellSeen[motif[i2]] = 1;
+    for (var key2 in MEL){ for (var j2 = 0; j2 < MEL[key2].length; j2++) bellSeen[MEL[key2][j2][0] + 12] = 1; }
+    for (var k3 in bellSeen) getBell(+k3);
+  }
+
+  function init(){
+    if (AC) return;
+    var Ctx = window.AudioContext || window.webkitAudioContext;
+    AC = new Ctx();
+    master = AC.createGain();
+    master.gain.value = 0.33;
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 35;
+    var shelf = AC.createBiquadFilter(); shelf.type = 'lowshelf'; shelf.frequency.value = 220; shelf.gain.value = -3.5;
+    var comp = AC.createDynamicsCompressor();
+    comp.threshold.value = -16; comp.ratio.value = 3; comp.attack.value = 0.008; comp.release.value = 0.3;
+    master.connect(hp); hp.connect(shelf); shelf.connect(comp); comp.connect(AC.destination);
+
+    var conv = AC.createConvolver(); conv.buffer = mkImpulse();
+    revGain = AC.createGain(); revGain.gain.value = 0.42;
+    revGain.connect(conv); conv.connect(master);
+
+    dly = AC.createDelay(1.6);
+    dly.delayTime.value = BEAT * 0.75;
+    var fb = AC.createGain(); fb.gain.value = 0.34;
+    var dw = AC.createGain(); dw.gain.value = 0.22;
+    dly.connect(fb); fb.connect(dly);
+    dly.connect(dw); dw.connect(master);
+
+    noise = mkNoise();
+
+    distIn = AC.createGain(); distIn.gain.value = 0.78;
+    var shaper = AC.createWaveShaper();
+    shaper.curve = distCurve(13);
+    shaper.oversample = '2x';
+    distLP = AC.createBiquadFilter(); distLP.type = 'lowpass'; distLP.frequency.value = 2000; distLP.Q.value = 0.5;
+    distOut = AC.createGain(); distOut.gain.value = 0.56;
+    distIn.connect(shaper); shaper.connect(distLP); distLP.connect(distOut); distOut.connect(master);
+    var dsend = AC.createGain(); dsend.gain.value = 0.24; distOut.connect(dsend); dsend.connect(revGain);
+
+    var an = AC.createAnalyser(); an.fftSize = 2048; an.smoothingTimeConstant = 0.82;
+    master.connect(an);
+    window.__vis = an; window.__visTrack = 'plain';
+
+    pregen();
+  }
+
+  function route(node, wet, pan, dl){
+    var n = node;
+    if (pan && AC.createStereoPanner){
+      var p = AC.createStereoPanner(); p.pan.value = pan; n.connect(p); n = p;
+    }
+    n.connect(master);
+    if (wet){
+      var w = AC.createGain(); w.gain.value = wet; n.connect(w); w.connect(revGain);
+    }
+    if (dl){
+      var d = AC.createGain(); d.gain.value = dl; n.connect(d); d.connect(dly);
+    }
+  }
+
+  function pluck(t, midi, vol, pan, wet, cut){
+    cut = cut || 2.6;
+    var src = AC.createBufferSource(); src.buffer = getPluck(midi);
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.004);
+    g.gain.setValueAtTime(vol, t + cut * 0.6);
+    g.gain.linearRampToValueAtTime(0.0001, t + cut);
+    src.connect(g);
+    route(g, wet == null ? 0.6 : wet, pan, 0.55);
+    src.start(t); src.stop(t + cut + 0.1);
+  }
+
+  function tremolo(t, dur, midi, vol, pan){
+    var step = BEAT / 4;
+    var steps = Math.max(1, Math.round(dur / step));
+    for (var i = 0; i < steps; i++){
+      var v = vol * (0.65 + 0.35 * Math.sin(i * 0.9 + 1.3));
+      pluck(t + i * step, midi, v, pan, 0.65, 0.9);
+    }
+  }
+
+  function bell(t, midi, vol, pan, wet){
+    var src = AC.createBufferSource(); src.buffer = getBell(midi);
+    var g = AC.createGain(); g.gain.value = vol;
+    src.connect(g);
+    route(g, wet == null ? 0.85 : wet, pan, 0.2);
+    src.start(t); src.stop(t + 2.7);
+  }
+
+  function pad(t, notes, dur, vol){
+    for (var i = 0; i < notes.length; i++){
+      for (var k = 0; k < 2; k++){
+        var o = AC.createOscillator(); o.type = 'sawtooth';
+        o.frequency.value = freq(notes[i]) * (k ? 1.003 : 0.997);
+        var f = AC.createBiquadFilter(); f.type = 'lowpass';
+        f.frequency.value = 1000 + i * 150; f.Q.value = 0.4;
+        var g = AC.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.linearRampToValueAtTime(vol * 0.5, t + dur * 0.35);
+        g.gain.setValueAtTime(vol * 0.5, t + dur * 0.75);
+        g.gain.linearRampToValueAtTime(0.0001, t + dur);
+        o.connect(f); f.connect(g);
+        route(g, 0.8, (i % 2 ? 0.34 : -0.34), 0);
+        o.start(t); o.stop(t + dur + 0.2);
+      }
+    }
+  }
+
+  function bassNote(t, midi, dur, vol){
+    var f = freq(midi);
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = f;
+    var o2 = AC.createOscillator(); o2.type = 'triangle'; o2.frequency.value = f; o2.detune.value = 3;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.04);
+    g.gain.setValueAtTime(vol, t + dur * 0.7);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    var g2 = AC.createGain(); g2.gain.value = 0.35;
+    o.connect(g); o2.connect(g2); g2.connect(g);
+    route(g, 0.2, 0, 0);
+    o.start(t); o.stop(t + dur + 0.1); o2.start(t); o2.stop(t + dur + 0.1);
+  }
+
+  function wind(t, dur, vol){
+    var src = AC.createBufferSource(); src.buffer = noise; src.loop = true;
+    var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 420; bp.Q.value = 0.5;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur * 0.45);
+    g.gain.linearRampToValueAtTime(vol * 0.5, t + dur * 0.75);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    src.connect(bp); bp.connect(g);
+    route(g, 0.7, (Math.random() - 0.5) * 0.6, 0);
+    src.start(t); src.stop(t + dur + 0.1);
+  }
+
+  function kick(t, vol){
+    var o = AC.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(100, t);
+    o.frequency.exponentialRampToValueAtTime(65, t + 0.13);
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.22);
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 300; lp.Q.value = 0.5;
+    o.connect(lp); lp.connect(g); g.connect(master);
+    o.start(t); o.stop(t + 0.26);
+  }
+  function snare(t, vol){
+    var src = AC.createBufferSource(); src.buffer = noise;
+    var bp = AC.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 1250; bp.Q.value = 0.5;
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 5000; lp.Q.value = 0.4;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.14);
+    src.connect(bp); bp.connect(lp); lp.connect(g); route(g, 0.3, 0, 0);
+    src.start(t); src.stop(t + 0.18);
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = 150;
+    var g2 = AC.createGain();
+    g2.gain.setValueAtTime(0.0001, t);
+    g2.gain.linearRampToValueAtTime(vol * 0.3, t + 0.006);
+    g2.gain.exponentialRampToValueAtTime(0.0001, t + 0.09);
+    o.connect(g2); g2.connect(master); o.start(t); o.stop(t + 0.11);
+  }
+  function tom(t, f, vol, pan){
+    var o = AC.createOscillator(); o.type = 'sine';
+    o.frequency.setValueAtTime(f, t);
+    o.frequency.exponentialRampToValueAtTime(f * 0.78, t + 0.16);
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.008);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.28);
+    o.connect(g); route(g, 0.2, pan || 0, 0);
+    o.start(t); o.stop(t + 0.32);
+  }
+  function hat(t, vol, pan){
+    var src = AC.createBufferSource(); src.buffer = noise;
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 5500;
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 11000; lp.Q.value = 0.4;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.003);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 0.03);
+    src.connect(hp); hp.connect(lp); lp.connect(g); route(g, 0, pan || 0, 0);
+    src.start(t); src.stop(t + 0.055);
+  }
+  function crash(t, vol){
+    var src = AC.createBufferSource(); src.buffer = noise;
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3800;
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 10500; lp.Q.value = 0.4;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.005);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.35);
+    src.connect(hp); hp.connect(lp); lp.connect(g); route(g, 0.34, 0, 0);
+    src.start(t); src.stop(t + 1.45);
+  }
+  function swell(t, dur, vol){
+    var src = AC.createBufferSource(); src.buffer = noise; src.loop = true;
+    var hp = AC.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 3200;
+    var lp = AC.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 9000; lp.Q.value = 0.4;
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + dur);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + dur + 0.3);
+    src.connect(hp); hp.connect(lp); lp.connect(g); route(g, 0.4, 0, 0);
+    src.start(t); src.stop(t + dur + 0.4);
+  }
+  function distChord(t, notes, dur, vol){
+    for (var i = 0; i < notes.length; i++){
+      var o = AC.createOscillator(); o.type = 'sawtooth'; o.frequency.value = freq(notes[i]);
+      o.detune.value = (Math.random() - 0.5) * 10;
+      var g = AC.createGain();
+      g.gain.setValueAtTime(0.0001, t);
+      g.gain.linearRampToValueAtTime(vol, t + 0.07);
+      g.gain.setValueAtTime(vol, t + dur * 0.65);
+      g.gain.exponentialRampToValueAtTime(0.0001, t + dur);
+      o.connect(g); g.connect(distIn);
+      o.start(t); o.stop(t + dur + 0.1);
+    }
+  }
+  function drone(t, dur, vol){
+    var o = AC.createOscillator(); o.type = 'sine'; o.frequency.value = freq(42);
+    var g = AC.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.linearRampToValueAtTime(vol, t + 0.6);
+    g.gain.setValueAtTime(vol, t + dur - 1.8);
+    g.gain.linearRampToValueAtTime(0.0001, t + dur);
+    o.connect(g); route(g, 0.2, 0, 0);
+    o.start(t); o.stop(t + dur + 0.1);
+  }
+
+  function sectionOf(bar){
+    if (bar < 8) return 0;
+    if (bar < 16) return 1;
+    if (bar < 24) return 2;
+    if (bar < 32) return 3;
+    if (bar < 40) return 4;
+    return 5;
+  }
+  function chordFor(bar){
+    if (bar >= 44) return 0;
+    return Math.floor((bar % 8) / 2);
+  }
+
+  function scheduleBar(t0, bar){
+    var sec = sectionOf(bar);
+    var ch = CH[chordFor(bar)];
+
+    if (bar % 2 === 0){
+      var pv;
+      if (bar < 44) pv = PAD_V[sec];
+      else if (bar === 44) pv = 0.036;
+      else pv = 0.040;
+      pad(t0, ch.pad, BAR * 2.1, pv);
+    }
+    if (bar % 4 === 0) wind(t0, BAR * 4, WIND_V[sec]);
+
+    if (bar >= 8 && bar < 44){
+      var bv = BASS_V[sec];
+      bassNote(t0, ch.bass, BEAT * 1.7, bv);
+      bassNote(t0 + BEAT * 2, ch.bass, BEAT * 1.7, bv);
+      if (sec === 4) bassNote(t0 + BEAT * 1.5, ch.bass, BEAT * 0.45, bv * 0.6);
+    }
+
+    if (bar < 8 || bar >= 44){
+      var volA = bar < 8 ? 0.045 : 0.040;
+      var bts = [0, 1, 2], idxs = [0, 2, 3];
+      for (var ia = 0; ia < 3; ia++){
+        pluck(t0 + bts[ia] * BEAT, ch.arp[idxs[ia]], volA, (ia % 2 ? 0.25 : -0.25), 0.6, 2.6);
+      }
+    } else {
+      var pat = [0, 2, 3, 4, 3, 2];
+      var av = ARP_V[sec];
+      for (var ib = 0; ib < 6; ib++){
+        pluck(t0 + ib * (BEAT / 2), ch.arp[pat[ib]], av, (ib % 2 ? 0.3 : -0.3), 0.6, 2.6);
+      }
+    }
+
+    if (bar === 0 || bar === 8 || bar === 44){
+      var motif = [[85, 0], [81, BEAT], [78, 2 * BEAT], [80, 3 * BEAT], [78, 4 * BEAT]];
+      for (var im = 0; im < motif.length; im++) bell(t0 + motif[im][1], motif[im][0], 0.032, 0.15, 0.85);
+    }
+
+    var hasMel = (sec === 2 || sec === 3 || sec === 4 || (sec === 5 && bar <= 43));
+    if (hasMel){
+      var ml = MEL[bar % 8];
+      var lt = t0;
+      for (var i5 = 0; i5 < ml.length; i5++){
+        var m = ml[i5][0], b = ml[i5][1], dur = b * BEAT;
+        if (sec === 2){
+          bell(lt, m + 12, 0.028, 0.22, 0.85);
+          pluck(lt, m, 0.030, -0.15, 0.6, 2.2);
+        } else if (sec === 3){
+          tremolo(lt, dur, m, 0.034, 0.1);
+          bell(lt, m + 12, 0.018, 0.25, 0.85);
+        } else if (sec === 4){
+          tremolo(lt, dur, m, 0.048, 0.1);
+          bell(lt, m + 12, 0.022, 0.25, 0.85);
+        } else {
+          bell(lt, m + 12, 0.020, 0.2, 0.85);
+          pluck(lt, m, 0.024, -0.1, 0.6, 2.2);
+        }
+        lt += dur;
+      }
+    }
+
+    if (bar === 28 || bar === 30 || bar === 32 || bar === 34 || bar === 36 || bar === 38){
+      distChord(t0, ch.wall, BAR * 2.05, bar < 32 ? 0.010 : 0.016);
+    }
+
+    if (sec === 2){
+      kick(t0, 0.12);
+      snare(t0 + BEAT * 1, 0.04);
+      for (var h0 = 0; h0 < 6; h0++) hat(t0 + h0 * (BEAT / 2), 0.010, (h0 % 2 ? 0.2 : -0.2));
+    } else if (sec === 3){
+      kick(t0, 0.15);
+      kick(t0 + BEAT * 2, 0.135);
+      snare(t0 + BEAT * 1, 0.07);
+      for (var h1 = 0; h1 < 6; h1++) hat(t0 + h1 * (BEAT / 2), 0.014, (h1 % 2 ? 0.2 : -0.2));
+      tom(t0 + BEAT * 1.5, 165, 0.055, -0.2);
+      tom(t0 + BEAT * 2.5, 140, 0.05, 0.2);
+    } else if (sec === 4){
+      kick(t0, 0.23);
+      kick(t0 + BEAT * 1.5, 0.13);
+      kick(t0 + BEAT * 2, 0.21);
+      snare(t0 + BEAT * 1, 0.13);
+      for (var h2 = 0; h2 < 6; h2++) hat(t0 + h2 * (BEAT / 2), 0.016, (h2 % 2 ? 0.25 : -0.25));
+      tom(t0 + BEAT * 0.5, 190, 0.08, 0.25);
+      tom(t0 + BEAT * 1.5, 160, 0.075, -0.2);
+      tom(t0 + BEAT * 2.5, 130, 0.075, 0.2);
+    } else if (sec === 5 && bar <= 43){
+      var f5 = (44 - bar) / 4.5;
+      kick(t0, 0.09 * f5);
+      snare(t0 + BEAT * 1, 0.035 * f5);
+    }
+
+    if (bar === 7 || bar === 15 || bar === 23 || bar === 31 || bar === 39 || bar === 47){
+      var swv = [0.05, 0.06, 0.09, 0.12, 0.16, 0.06][[7, 15, 23, 31, 39, 47].indexOf(bar)];
+      swell(t0 + BAR * 0.5, BAR * 0.5, swv);
+    }
+    if (bar === 24) crash(t0, 0.07);
+    if (bar === 32) crash(t0, 0.20);
+    if (bar === 34) crash(t0, 0.085);
+    if (bar === 36) crash(t0, 0.13);
+    if (bar === 38) crash(t0, 0.085);
+    if (bar === 40) crash(t0, 0.09);
+    if (bar === 44) drone(t0, BAR * 4, 0.05);
+  }
+
+  function tick(){
+    if (!playing || !AC) return;
+    var now = AC.currentTime, guard = 0;
+    while (nextBarTime < now + 1.4 && guard++ < 6){
+      scheduleBar(nextBarTime, nextBarIdx);
+      nextBarTime += BAR;
+      nextBarIdx = (nextBarIdx + 1) % LOOP_BARS;
+    }
+  }
+  function stop(){
+    playing = false;
+    if (timer){ clearInterval(timer); timer = null; }
+    try { if (AC && AC.close) AC.close(); } catch (e) {}
+    AC = null; master = null; revGain = null; dly = null; noise = null;
+    distIn = null; distLP = null; distOut = null;
+    pluckCache = {}; bellCache = {};
+    if (window.__visTrack === 'plain'){ window.__vis = null; window.__visTrack = null; }
+    btn.textContent = '▶ 播放';
+  }
+  window.__stopPlain = stop;
+  window.__bgmStatePlain = function(){ return playing; };
+  window.__bgmLoopPlain = function(){
+    if (!playing || !AC) return null;
+    var t = Math.max(0, AC.currentTime - loopStart);
+    var p = (t / LOOP) % 1;
+    if (p < 0) p += 1;
+    return { p: p, t: t, total: LOOP };
+  };
+
+  btn.addEventListener('click', function(){
+    if (playing){ stop(); return; }
+    if (window.__stopDeep) window.__stopDeep();
+    if (window.__stopOrgan) window.__stopOrgan();
+    if (window.__stopShan) window.__stopShan();
+    try {
+      init();
+      if (AC.state === 'suspended' && AC.resume) AC.resume();
+      playing = true;
+      if (window.__noteBgm) window.__noteBgm('plain');
+      nextBarTime = AC.currentTime + 0.25;
+      loopStart = nextBarTime;
+      nextBarIdx = 0;
+      tick();
+      timer = setInterval(tick, 200);
+      btn.textContent = '■ 停止';
+    } catch (e){
+      playing = false;
+      btn.textContent = '▶ 播放';
+    }
+  });
+})();
+</script>
+
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('viz');
+  if (!cv) return;
+  var g = cv.getContext('2d');
+  var W = 0, H = 0, dpr = 1, R = 0;
+  var freq = null, wave = null;
+  var bass = 0, mid = 0, high = 0, level = 0;
+  var SPECN = 96;
+  var spec = new Float32Array(SPECN), specS = new Float32Array(SPECN);
+
+  var PAL = {
+    deep: {
+      name: '天行有常',
+      cols: ['#4fd1c5', '#7c9cff', '#b794f6', '#9fe8ff'],
+      bg: 'radial-gradient(120% 120% at 50% 0%, #17233b 0%, #0b1222 55%, #05070d 100%)',
+      sphere: ['#3f8299', '#17405c', '#050c16']
+    },
+    organ: {
+      name: '夜何其长',
+      cols: ['#c084fc', '#fbbf24', '#f472b6', '#c4b5fd'],
+      bg: 'radial-gradient(120% 120% at 50% 0%, #251736 0%, #130c20 55%, #06040c 100%)',
+      sphere: ['#8059bb', '#2e1c54', '#0b0716']
+    },
+    plain: {
+      name: '平芜雾起',
+      cols: ['#c9d6e2', '#d9c9a3', '#8fae9a', '#e9e4d6'],
+      bg: '',
+      sphere: ['#586d73', '#2a3c3b', '#08100f']
+    },
+    star: {
+      name: '星垂万壑',
+      cols: ['#6ee7d0', '#d9b36c', '#8fa8d8', '#e8d7a8'],
+      bg: 'radial-gradient(120% 120% at 50% 0%, #17233b 0%, #0b1222 55%, #05070d 100%)',
+      sphere: ['#2f6f63', '#173b3a', '#06110f']
+    },
+    idle: {
+      name: '等待播放…',
+      cols: ['#5b7a9a', '#6d8fb5', '#88a6c9', '#a9c2dd'],
+      bg: 'radial-gradient(120% 120% at 50% 0%, #141b2a 0%, #0a0f1a 55%, #05070d 100%)',
+      sphere: ['#27394d', '#111b2c', '#04070d']
+    }
+  };
+
+  function hexA(hex, a){
+    var n = parseInt(hex.slice(1), 16);
+    return 'rgba(' + ((n >> 16) & 255) + ',' + ((n >> 8) & 255) + ',' + (n & 255) + ',' + a.toFixed(3) + ')';
+  }
+  function hexToRgb(hex){
+    var n = parseInt(hex.slice(1), 16);
+    return [(n >> 16) & 255, (n >> 8) & 255, n & 255];
+  }
+  function mixHex(a, b, t){
+    var A = hexToRgb(a), B = hexToRgb(b);
+    return 'rgb(' + Math.round(A[0] + (B[0] - A[0]) * t) + ',' + Math.round(A[1] + (B[1] - A[1]) * t) + ',' + Math.round(A[2] + (B[2] - A[2]) * t) + ')';
+  }
+  function resize(){
+    var cw = cv.clientWidth, ch = cv.clientHeight;
+    if (!cw || !ch) return;
+    dpr = Math.min(2, window.devicePixelRatio || 1);
+    W = cw; H = ch;
+    cv.width = Math.round(cw * dpr);
+    cv.height = Math.round(ch * dpr);
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    R = Math.min(W * 0.26, H * 0.30);
+  }
+  window.addEventListener('resize', resize);
+
+  function analyze(){
+    var an = window.__vis;
+    if (!an){
+      bass *= 0.92; mid *= 0.92; high *= 0.92; level *= 0.92;
+      for (var z = 0; z < SPECN; z++) specS[z] *= 0.90;
+      return false;
+    }
+    if (!freq || freq.length !== an.frequencyBinCount) freq = new Uint8Array(an.frequencyBinCount);
+    if (!wave || wave.length !== an.fftSize) wave = new Uint8Array(an.fftSize);
+    try { an.getByteFrequencyData(freq); an.getByteTimeDomainData(wave); } catch (e) { return false; }
+    var n = freq.length;
+    function avg(a, b){ var s = 0, c = 0; for (var i = a; i < b && i < n; i++){ s += freq[i]; c++; } return c ? s / c / 255 : 0; }
+    var nb = avg(1, Math.max(3, Math.floor(n * 0.035)));
+    var nm = avg(Math.floor(n * 0.035), Math.floor(n * 0.2));
+    var nh = avg(Math.floor(n * 0.2), Math.floor(n * 0.6));
+    bass = bass * 0.82 + nb * 0.18;
+    mid = mid * 0.8 + nm * 0.2;
+    high = high * 0.76 + nh * 0.24;
+    level = level * 0.85 + (nb * 0.5 + nm * 0.35 + nh * 0.15) * 0.15;
+    for (var b = 0; b < SPECN; b++){
+      var f0 = Math.pow(b / SPECN, 1.8) * n * 0.72 + 1;
+      var f1 = Math.pow((b + 1) / SPECN, 1.8) * n * 0.72 + 1;
+      var a0 = Math.floor(f0), a1 = Math.max(a0 + 1, Math.floor(f1));
+      var s = 0, c = 0;
+      for (var i = a0; i < a1 && i < n; i++){ s += freq[i]; c++; }
+      spec[b] = c ? s / c / 255 : 0;
+      specS[b] = specS[b] * 0.72 + spec[b] * 0.28;
+    }
+    return true;
+  }
+
+  function space(cx, cy, t, pal){
+    var glow = g.createRadialGradient(cx, cy, R * 0.8, cx, cy, R * 1.7);
+    glow.addColorStop(0, hexA(pal.cols[0], 0.26 + 0.2 * bass));
+    glow.addColorStop(0.5, hexA(pal.cols[1], 0.1 + 0.12 * bass));
+    glow.addColorStop(1, hexA(pal.cols[0], 0));
+    g.fillStyle = glow;
+    g.beginPath(); g.arc(cx, cy, R * 1.7, 0, Math.PI * 2); g.fill();
+    for (var i = 0; i < 70; i++){
+      var sx = ((i * 97) % 1000) / 1000 * W;
+      var sy = ((i * 53 + 17) % 1000) / 1000 * H;
+      var tw = Math.sin(t * 0.8 + i * 2.1) * 0.5 + 0.5;
+      g.fillStyle = 'rgba(210,225,255,' + (0.04 + 0.2 * tw * (0.4 + high)).toFixed(3) + ')';
+      g.beginPath(); g.arc(sx, sy, 0.5 + tw * 0.9, 0, Math.PI * 2); g.fill();
+    }
+  }
+
+  function ring(cx, cy, t, pal, front){
+    g.save();
+    g.translate(cx, cy);
+    g.rotate(-0.26);
+    g.scale(1, 0.34);
+    var rr = R * 1.68;
+    var a0 = front ? 0 : Math.PI;
+    var a1 = front ? Math.PI : Math.PI * 2;
+    for (var i = 0; i < 5; i++){
+      var rad = rr + (i - 2) * R * 0.06;
+      g.beginPath();
+      g.arc(0, 0, rad, a0, a1);
+      g.strokeStyle = hexA(pal.cols[i % 3], (front ? 0.26 : 0.14) + 0.12 * high + 0.1 * mid);
+      g.lineWidth = R * (i === 2 ? 0.05 : 0.032);
+      g.stroke();
+    }
+    for (var k = 0; k < 90; k++){
+      var ang = k / 90 * Math.PI + (front ? 0 : Math.PI) + Math.sin(t * 0.05 + k) * 0.02;
+      var off = ((k * 37) % 100) / 100 - 0.5;
+      var pr = rr + off * R * 0.34;
+      var px = Math.cos(ang) * pr, py = Math.sin(ang) * pr;
+      var tw = Math.sin(t * 1.2 + k * 1.7) * 0.5 + 0.5;
+      g.fillStyle = 'rgba(232,242,255,' + (front ? (0.12 + 0.32 * tw) : (0.05 + 0.14 * tw)).toFixed(3) + ')';
+      g.beginPath(); g.arc(px, py, 0.5 + tw * 1.0, 0, Math.PI * 2); g.fill();
+    }
+    g.restore();
+  }
+
+  function bars(cx, cy, t, pal){
+    var r0 = R * 1.03;
+    for (var i = 0; i < SPECN; i++){
+      var v = specS[i];
+      var h = R * (0.045 + 0.012 * Math.sin(t * 0.7 + i * 0.37)) + Math.pow(v, 1.25) * R * 0.46;
+      var ang = i / SPECN * Math.PI * 2 - Math.PI / 2 + t * 0.012;
+      var ca = Math.cos(ang), sa = Math.sin(ang);
+      var x1 = cx + ca * r0, y1 = cy + sa * r0;
+      var x2 = cx + ca * (r0 + h), y2 = cy + sa * (r0 + h);
+      var seg = i / SPECN * 4;
+      var ci = Math.floor(seg) % 4;
+      g.strokeStyle = mixHex(pal.cols[ci], pal.cols[(ci + 1) % 4], seg - Math.floor(seg));
+      g.globalAlpha = 0.3 + Math.min(1, v * 1.6) * 0.62;
+      g.lineWidth = Math.max(1.2, (Math.PI * 2 * r0 / SPECN) * 0.55);
+      g.lineCap = 'round';
+      g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.stroke();
+    }
+    g.globalAlpha = 1;
+  }
+
+  function planet(cx, cy, t, pal, audio){
+    var cols = pal.cols;
+    g.save();
+    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2); g.clip();
+    var base = g.createRadialGradient(cx - R * 0.35, cy - R * 0.45, R * 0.05, cx, cy, R * 1.02);
+    base.addColorStop(0, pal.sphere[0]);
+    base.addColorStop(0.55, pal.sphere[1]);
+    base.addColorStop(1, pal.sphere[2]);
+    g.fillStyle = base;
+    g.fillRect(cx - R, cy - R, R * 2, R * 2);
+    var core = g.createRadialGradient(cx - R * 0.18, cy - R * 0.24, 0, cx, cy, R * 0.92);
+    core.addColorStop(0, 'rgba(255,255,255,0.26)');
+    core.addColorStop(0.42, hexA(cols[3], 0.15));
+    core.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = core;
+    g.fillRect(cx - R, cy - R, R * 2, R * 2);
+
+    g.globalCompositeOperation = 'lighter';
+    for (var i = 0; i < 5; i++){
+      var a = t * (0.1 + i * 0.025) + i * 1.7;
+      var bx = cx + Math.cos(a * 1.1 + i) * R * 0.48 + Math.sin(t * 0.21 + i) * R * 0.14;
+      var by = cy + Math.sin(a * 0.9 + i * 2) * R * 0.46 + Math.cos(t * 0.18 + i) * R * 0.12;
+      var br = R * (0.26 + 0.1 * Math.sin(t * 0.4 + i)) * (0.85 + (i < 2 ? bass : mid) * 0.55);
+      var gr = g.createRadialGradient(bx, by, 0, bx, by, br);
+      gr.addColorStop(0, hexA(cols[i % 3], 0.5 + (i < 2 ? 0.32 * bass : 0.24 * mid)));
+      gr.addColorStop(1, hexA(cols[i % 3], 0));
+      g.fillStyle = gr;
+      g.beginPath(); g.arc(bx, by, br, 0, Math.PI * 2); g.fill();
+    }
+    g.globalCompositeOperation = 'source-over';
+
+    var bands = 7;
+    for (var k = 0; k < bands; k++){
+      var y0 = cy + (k - (bands - 1) / 2) * R * 0.25;
+      g.beginPath();
+      for (var x = -R; x <= R; x += 6){
+        var nx = x / R;
+        var amp = R * (0.03 + (audio ? bass * 0.055 : 0.008)) * (0.6 + 0.4 * Math.sin(k * 1.3 + t * 0.2));
+        var y = y0 + Math.sin(nx * 3.2 + t * (0.5 + k * 0.13) + k * 0.9) * amp
+                    + Math.sin(nx * 6.5 - t * (0.32 + k * 0.07)) * amp * 0.4;
+        if (x === -R) g.moveTo(cx + x, y); else g.lineTo(cx + x, y);
+      }
+      g.strokeStyle = hexA(cols[k % 3], 0.22 + (k % 2 ? 0.08 : 0) + high * 0.16);
+      g.lineWidth = 1.1;
+      g.stroke();
+    }
+    for (var r = 0; r < 3; r++){
+      var ph = (t * 0.22 + r / 3) % 1;
+      var rr = R * (0.18 + 0.82 * ph);
+      var alpha = (1 - ph) * (0.18 + 0.32 * bass);
+      g.beginPath();
+      g.arc(cx + Math.sin(t * 0.31 + r) * R * 0.06, cy + Math.cos(t * 0.25 + r) * R * 0.06, rr, 0, Math.PI * 2);
+      g.strokeStyle = hexA(cols[r % 3], alpha);
+      g.lineWidth = 1.4;
+      g.stroke();
+    }
+
+    g.save();
+    g.globalCompositeOperation = 'lighter';
+    for (var hq = 0; hq < 72; hq++){
+      var ah = hq / 72 * Math.PI * 2 + t * 0.05;
+      g.strokeStyle = hexA(cols[Math.floor(hq / 24) % 3], 0.14 + 0.12 * high);
+      g.lineWidth = R * 0.045;
+      g.beginPath(); g.arc(cx, cy, R * 0.86, ah, ah + Math.PI * 2 / 72 + 0.012); g.stroke();
+    }
+    for (var z = 0; z < 18; z++){
+      var ang2 = z * 2.399 + t * 0.02;
+      var rad2 = R * (0.15 + ((z * 29) % 70) / 100);
+      var px = cx + Math.cos(ang2) * rad2, py = cy + Math.sin(ang2) * rad2;
+      var tw2 = Math.pow(Math.abs(Math.sin(t * 0.9 + z * 1.3)), 6) * (0.35 + high * 1.2);
+      if (tw2 > 0.05 && (audio || z < 6)){
+        g.strokeStyle = 'rgba(255,255,255,' + Math.min(0.8, tw2 * 0.6).toFixed(3) + ')';
+        g.lineWidth = 1;
+        var l = 3 + tw2 * 7;
+        g.beginPath(); g.moveTo(px - l, py); g.lineTo(px + l, py); g.moveTo(px, py - l); g.lineTo(px, py + l); g.stroke();
+      }
+    }
+    g.restore();
+    var spec = g.createLinearGradient(cx - R * 0.8, cy - R * 0.9, cx + R * 0.2, cy + R * 0.1);
+    spec.addColorStop(0, 'rgba(255,255,255,0.45)');
+    spec.addColorStop(0.4, 'rgba(255,255,255,0.1)');
+    spec.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = spec;
+    g.beginPath();
+    g.ellipse(cx - R * 0.3, cy - R * 0.45, R * 0.55, R * 0.26, -0.6, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = 'rgba(255,255,255,0.10)';
+    g.beginPath();
+    g.ellipse(cx + R * 0.42, cy + R * 0.5, R * 0.2, R * 0.09, 0.5, 0, Math.PI * 2);
+    g.fill();
+
+    var vig = g.createRadialGradient(cx, cy, R * 0.45, cx, cy, R);
+    vig.addColorStop(0, 'rgba(0,0,0,0)');
+    vig.addColorStop(1, 'rgba(0,0,0,0.4)');
+    g.fillStyle = vig;
+    g.fillRect(cx - R, cy - R, R * 2, R * 2);
+    g.restore();
+
+    var rim = g.createLinearGradient(cx - R, cy - R, cx + R, cy + R);
+    rim.addColorStop(0, hexA(cols[3], 0.85));
+    rim.addColorStop(0.45, hexA(cols[0], 0.32));
+    rim.addColorStop(0.72, hexA(cols[1], 0.18));
+    rim.addColorStop(1, hexA(cols[2], 0.55));
+    g.beginPath(); g.arc(cx, cy, R, 0, Math.PI * 2);
+    g.strokeStyle = rim; g.lineWidth = 2; g.stroke();
+  }
+
+  function moon(cx, cy, t, pal, ang){
+    var rr = R * 1.68;
+    var lx = Math.cos(ang) * rr, ly = Math.sin(ang) * rr * 0.34;
+    var cs = Math.cos(-0.26), sn = Math.sin(-0.26);
+    var mx = cx + lx * cs - ly * sn;
+    var my = cy + lx * sn + ly * cs;
+    var sc = 0.86 + 0.18 * Math.sin(ang);
+    var gg = g.createRadialGradient(mx, my, 0, mx, my, R * 0.26 * sc);
+    gg.addColorStop(0, hexA(pal.cols[3], 0.22));
+    gg.addColorStop(1, hexA(pal.cols[3], 0));
+    g.fillStyle = gg; g.beginPath(); g.arc(mx, my, R * 0.26 * sc, 0, Math.PI * 2); g.fill();
+    var mg = g.createRadialGradient(mx - R * 0.03 * sc, my - R * 0.03 * sc, 0, mx, my, R * 0.08 * sc);
+    mg.addColorStop(0, '#e6f0fb');
+    mg.addColorStop(0.55, '#8299b5');
+    mg.addColorStop(1, '#0b1522');
+    g.fillStyle = mg; g.beginPath(); g.arc(mx, my, R * 0.08 * sc, 0, Math.PI * 2); g.fill();
+  }
+
+  function draw(ts){
+    requestAnimationFrame(draw);
+    if (!cv.width || !W) resize();
+    if (!W) return;
+    var t = ts / 1000;
+    var key = window.__visTrack;
+    var pal = (key && PAL[key]) ? PAL[key] : PAL.idle;
+    var audio = analyze();
+    var loop = null;
+    if (key === 'deep' && window.__bgmLoopDeep) loop = window.__bgmLoopDeep();
+    else if (key === 'organ' && window.__bgmLoopOrgan) loop = window.__bgmLoopOrgan();
+    else if (key === 'star' && window.__bgmLoopShan) loop = window.__bgmLoopShan();
+    else if (key === 'plain' && window.__bgmLoopPlain) loop = window.__bgmLoopPlain();
+    var ang = (loop && typeof loop.p === 'number')
+      ? (-0.78 + loop.p * Math.PI * 2)
+      : (-0.68 + Math.sin(t * 0.04) * 0.12);
+
+    g.clearRect(0, 0, W, H);
+    var cx = W / 2, cy = H * 0.5;
+    space(cx, cy, t, pal);
+    ring(cx, cy, t, pal, false);
+    if (Math.sin(ang) < 0) moon(cx, cy, t, pal, ang);
+    bars(cx, cy, t, pal);
+    planet(cx, cy, t, pal, audio);
+    ring(cx, cy, t, pal, true);
+    if (Math.sin(ang) >= 0) moon(cx, cy, t, pal, ang);
+
+    var nameEl = document.getElementById('vizName');
+    if (nameEl) nameEl.textContent = '● ' + pal.name;
+  }
+
+  resize();
+  requestAnimationFrame(draw);
+})();
+</script>
+</body>
+</html>

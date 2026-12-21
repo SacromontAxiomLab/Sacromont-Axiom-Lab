@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<script>if(window.self===window.top)document.documentElement.classList.add('js');</script>
+<title>关于 · SacroMont Axiom Lab</title>
+<meta name="description" content="SacroMont Axiom Lab — 把枯燥的公式做成能直接上手玩的沙盒。">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im10biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1NkU4RDYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUE4MjhFIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGNsaXBQYXRoIGlkPSJiYWRnZSI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDQiLz48L2NsaXBQYXRoPgogIDwvZGVmcz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0NCIgZmlsbD0iIzBBMTYyNiIvPgogIDxnIGNsaXAtcGF0aD0idXJsKCNiYWRnZSkiPgogICAgPHBhdGggZD0iTTYgMTEyIEwyOCA3MCBMNDYgOTIgTDcwIDQ5IEwxMDQgODYgTDExNCAxMTIgWiIgZmlsbD0idXJsKCNtdG4pIi8+CiAgICA8cGF0aCBkPSJNNzAgNDkgTDgxIDYxIEw3Ny42IDYzLjYgTDc0IDYxIEw3MC40IDYzLjYgTDYzLjIgNjEgWiIgZmlsbD0iI0Y0RjFFQSIvPgogICAgPGNpcmNsZSBjeD0iNDMiIGN5PSI0MSIgcj0iMTAuNCIgZmlsbD0iI0FBRjhGRiIvPgogIDwvZz4KPC9zdmc+Cg==">
+<link rel="stylesheet" href="site.css">
+<style>
+body{
+  background:
+    radial-gradient(900px 620px at 12% -10%,rgba(40,100,160,.16),transparent 60%),
+    radial-gradient(760px 520px at 95% 0%,rgba(140,60,120,.10),transparent 55%),
+    var(--bg);
+}
+.page-head{padding:26px 0 6px}
+.page-head .claim{margin-top:20px;font-size:clamp(19px,2.6vw,26px);line-height:1.75;color:#dfe9f8;max-width:820px}
+h2{margin:0;font-size:20px;font-weight:600;letter-spacing:.01em}
+.block{padding:34px 0 6px}
+.block p{font-size:14.5px;line-height:2;color:#aebdd4;max-width:780px;margin:14px 0 0}
+.chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+
+
+.split{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start}
+.note{border:1px solid var(--line);border-radius:14px;padding:18px 20px;background:rgba(255,255,255,.02)}
+.note p{font-size:13.5px;line-height:1.95;color:#aebdd4;margin:10px 0 0}
+.founder h2{color:#eef4ff}
+@media (max-width:768px){.split{grid-template-columns:1fr}}
+
+</style>
+</head>
+<body data-page="about">
+<header class="snav" id="snav">
+  <div class="snav-in">
+    <a class="snav-brand" href="index.html" aria-label="SacroMont 首页">
+      <svg class="snav-mark" viewBox="0 0 120 120" aria-hidden="true">
+  <defs>
+    <linearGradient id="mtn" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#56E8D6"/>
+      <stop offset="1" stop-color="#1A828E"/>
+    </linearGradient>
+    <clipPath id="badge"><circle cx="60" cy="60" r="44"/></clipPath>
+  </defs>
+  <circle cx="60" cy="60" r="44" fill="#0A1626"/>
+  <g clip-path="url(#badge)">
+    <path d="M6 112 L28 70 L46 92 L70 49 L104 86 L114 112 Z" fill="url(#mtn)"/>
+    <path d="M70 49 L81 61 L77.6 63.6 L74 61 L70.4 63.6 L63.2 61 Z" fill="#F4F1EA"/>
+    <circle cx="43" cy="41" r="10.4" fill="#AAF8FF"/>
+  </g>
+</svg>
+      <span class="snav-name">SacroMont</span>
+    </a>
+    <nav class="snav-links" aria-label="主导航">
+      <a href="index.html#works" data-nav="works">Works</a>
+      <a href="journal.html" data-nav="journal">Journal</a>
+      <a href="about.html" data-nav="about">About</a>
+      <a href="contact.html" data-nav="contact">Contact</a>
+      <a href="music.html" data-nav="music">Music</a>
+    </nav>
+    <button class="snav-burger" id="snavBurger" aria-label="打开菜单" aria-expanded="false" aria-controls="snavMenu">
+      <span></span><span></span><span></span>
+    </button>
+  </div>
+</header>
+<nav class="snav-menu" id="snavMenu" aria-label="移动导航">
+  <a href="index.html#works" data-nav="works">Works</a>
+  <a href="journal.html" data-nav="journal">Journal</a>
+  <a href="about.html" data-nav="about">About</a>
+  <a href="contact.html" data-nav="contact">Contact</a>
+  <a href="music.html" data-nav="music">Music</a>
+  <span class="menu-note">SACROMONT AXIOM LAB</span>
+</nav>
+<main class="wrap">
+
+  <section class="page-head">
+    <div class="eyebrow">About</div>
+    <h1 class="page-title">关于</h1>
+    <p class="claim">我们相信最硬核的科学公式也应该成为最好玩的交互玩具。</p>
+  </section>
+
+  <hr class="rule">
+
+  <section class="block">
+    <div class="eyebrow">Philosophy</div>
+    <h2>工作室理念</h2>
+    <p>这个站里的页面都能直接动手：拖一下滑块，转一下棱镜，结果当场变化。</p>
+  </section>
+
+  <section class="block">
+    <div class="founder">
+      <div class="eyebrow">Founder</div>
+      <h2>敬山</h2>
+      <p>敬山，SacroMont Axiom Lab 的创始人。平时写代码，也喜欢琢磨怎么把公式做成能玩的东西。</p>
+      <p>高山仰止，景行行止。这里的每一样东西，都算朝那座山走的一步。</p>
+    </div>
+    </section>
+
+  <section class="block">
+    <div class="eyebrow">Stack</div>
+    <h2>技术栈</h2>
+    <div class="chips">
+      <span class="chip">Vanilla JS</span>
+      <span class="chip">Canvas</span>
+      <span class="chip">Web Audio API</span>
+      <span class="chip">Zero Framework</span>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    <span>© 2026 SacroMont Axiom Lab. All Rights Reserved.</span>
+    <span>SACROMONT.NETLIFY.APP</span>
+  </footer>
+</main>
+<script src="site.js"></script>
+</body>
+</html>
