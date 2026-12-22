@@ -52,6 +52,19 @@
     el.setAttribute('href', 'mailto:' + addr);
   });
 
+  /* ---------- contact form: compose a mailto ---------- */
+  var cform = document.getElementById('contactForm');
+  if (cform){
+    cform.addEventListener('submit', function(e){
+      e.preventDefault();
+      var v = function(n){ var el = cform.querySelector('[name="' + n + '"]'); return el ? el.value : ''; };
+      var name = v('name'), email = v('email'), msg = v('message');
+      var subject = '网站留言 — ' + (name || '访客');
+      var body = '称呼：' + name + '\n邮箱：' + email + '\n\n' + msg;
+      window.location.href = 'mailto:' + addr + '?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(body);
+    });
+  }
+
   /* ---------- page fade (only top-level pages; iframe uses the shell) ---------- */
   var topLevel = window.self === window.top;
   if (topLevel){

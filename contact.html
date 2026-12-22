@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <script>if(window.self===window.top)document.documentElement.classList.add('js');</script>
 <title>联系 · SacroMont Axiom Lab</title>
+<link rel="canonical" href="https://sacromont.cn/contact.html">
 <meta name="description" content="CONTACT — 联系 SacroMont Axiom Lab。">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxMjAgMTIwIiB3aWR0aD0iMTIwIiBoZWlnaHQ9IjEyMCI+CiAgPGRlZnM+CiAgICA8bGluZWFyR3JhZGllbnQgaWQ9Im10biIgeDE9IjAiIHkxPSIwIiB4Mj0iMCIgeTI9IjEiPgogICAgICA8c3RvcCBvZmZzZXQ9IjAiIHN0b3AtY29sb3I9IiM1NkU4RDYiLz4KICAgICAgPHN0b3Agb2Zmc2V0PSIxIiBzdG9wLWNvbG9yPSIjMUE4MjhFIi8+CiAgICA8L2xpbmVhckdyYWRpZW50PgogICAgPGNsaXBQYXRoIGlkPSJiYWRnZSI+PGNpcmNsZSBjeD0iNjAiIGN5PSI2MCIgcj0iNDQiLz48L2NsaXBQYXRoPgogIDwvZGVmcz4KICA8Y2lyY2xlIGN4PSI2MCIgY3k9IjYwIiByPSI0NCIgZmlsbD0iIzBBMTYyNiIvPgogIDxnIGNsaXAtcGF0aD0idXJsKCNiYWRnZSkiPgogICAgPHBhdGggZD0iTTYgMTEyIEwyOCA3MCBMNDYgOTIgTDcwIDQ5IEwxMDQgODYgTDExNCAxMTIgWiIgZmlsbD0idXJsKCNtdG4pIi8+CiAgICA8cGF0aCBkPSJNNzAgNDkgTDgxIDYxIEw3Ny42IDYzLjYgTDc0IDYxIEw3MC40IDYzLjYgTDYzLjIgNjEgWiIgZmlsbD0iI0Y0RjFFQSIvPgogICAgPGNpcmNsZSBjeD0iNDMiIGN5PSI0MSIgcj0iMTAuNCIgZmlsbD0iI0FBRjhGRiIvPgogIDwvZz4KPC9zdmc+Cg==">
 <link rel="stylesheet" href="site.css">
@@ -40,6 +41,9 @@ input,textarea{font-family:var(--sans);font-size:13px;color:var(--text);backgrou
 input:focus,textarea:focus{border-color:rgba(79,227,208,.5)}
 button[type=submit]{margin-top:4px;font-family:var(--mono);font-size:12px;letter-spacing:.12em;color:#061017;background:var(--teal);border:0;border-radius:9px;padding:11px 16px;cursor:pointer;font-weight:600}
 button[type=submit]:hover{filter:brightness(1.06)}
+.form-hint{margin:2px 0 0;font-size:12px;line-height:1.8;color:#8796b4}
+.form-hint a{color:var(--teal);text-decoration:none}
+.form-hint a:hover{text-decoration:underline}
 @media (max-width:768px){.contact-grid{grid-template-columns:1fr;gap:22px}}
 
 </style>
@@ -104,20 +108,20 @@ button[type=submit]:hover{filter:brightness(1.06)}
 
       <div class="eyebrow" style="margin-top:26px">Elsewhere</div>
       <div class="socials">
-        <a href="#" rel="nofollow" title="即将开放">GitHub</a>
+        <a href="https://github.com/SacromontAxiomLab/Sacromont-Axiom-Lab" target="_blank" rel="noopener" title="GitHub">GitHub</a>
         <a href="#" rel="nofollow" title="即将开放">Bilibili</a>
         <a href="#" rel="nofollow" title="即将开放">X</a>
       </div>
     </div>
 
-    <form name="contact" method="POST" data-netlify="true" netlify-honeypot="bot-field">
-      <input type="hidden" name="form-name" value="contact">
-      <p hidden><label>不要填写：<input name="bot-field"></label></p>
+    <form id="contactForm">
       <h3>留言</h3>
       <label>称呼 <input name="name" type="text" required autocomplete="name"></label>
       <label>邮箱 <input name="email" type="email" required autocomplete="email"></label>
       <label>想说什么 <textarea name="message" rows="5" required></textarea></label>
-      <button type="submit">发送</button>
+      <button type="submit">用邮件发送 →</button>
+      <p class="form-hint">点击后会打开你的邮件客户端，把内容发到 <span data-mail>···@···</span>。也可以直接复制上面的邮箱地址写信。</p>
+      <p class="form-hint">不想写邮件？也欢迎到 <a href="https://github.com/SacromontAxiomLab/Sacromont-Axiom-Lab/issues/new" target="_blank" rel="noopener">GitHub Issues</a> 留言。</p>
     </form>
   </div>
 
