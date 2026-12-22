@@ -46,7 +46,7 @@
   });
 
   /* ---------- email (assembled at runtime) ---------- */
-  var addr = ['sacro', 'mont', '@', 'qq', '.', 'com'].join('');
+  var addr = ['contact', '@', 'sacromont', '.', 'cn'].join('');
   document.querySelectorAll('[data-mail]').forEach(function(el){
     el.textContent = addr;
     el.setAttribute('href', 'mailto:' + addr);
