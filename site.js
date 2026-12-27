@@ -39,7 +39,7 @@
 
   /* ---------- active link ---------- */
   var path = (location.pathname.split('/').pop() || 'index.html').toLowerCase();
-  var map = { 'index.html':'works', 'about.html':'about', 'journal.html':'journal', 'contact.html':'contact', 'music.html':'music', 'stars.html':'sky' };
+  var map = { 'index.html':'works', 'about.html':'about', 'journal.html':'journal', 'contact.html':'contact', 'music.html':'music',  };
   var key = (document.body && document.body.getAttribute('data-page')) || map[path];
   document.querySelectorAll('[data-nav]').forEach(function(a){
     if (key && a.getAttribute('data-nav') === key) a.classList.add('on');

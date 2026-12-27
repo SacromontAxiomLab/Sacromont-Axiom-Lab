@@ -87,6 +87,8 @@
     showBodies: true,
     showHorizon: true,
     showGrid: false,
+    minimal: false,
+    magLimit: (DATA && typeof DATA.magLimit === 'number') ? DATA.magLimit : 6.0,
     observer: null,
     R: null,
     camera: null,
@@ -106,6 +108,8 @@
     searchBox: $('searchBox'), searchIn: $('searchIn'), searchResults: $('searchResults'),
     optLines: $('optLines'), optCons: $('optCons'), optStarNames: $('optStarNames'), optBodies: $('optBodies'),
     optHorizon: $('optHorizon'), optGrid: $('optGrid'),
+    optMinimal: $('optMinimal'), magRange: $('magRange'), magLabel: $('magLabel'), starCount: $('starCount'),
+    viewToggles: $('viewToggles'), visBlock: $('visBlock'), skyApp: $('skyApp'),
     btnReset: $('btnReset'), btnZenith: $('btnZenith'), btnZoomIn: $('btnZoomIn'), btnZoomOut: $('btnZoomOut'),
     infoCard: $('infoCard'), visibleList: $('visibleList'), moonLine: $('moonLine'),
     hudCenter: $('hudCenter'), hudFov: $('hudFov'), hudLst: $('hudLst')
@@ -202,6 +206,7 @@
   /* ------------------------------------------------------------
      data preparation
      ------------------------------------------------------------ */
+  var minimalSaved = null;
   var stars = [];
   var constellations = [];
   var conByAbbr = {};
@@ -275,6 +280,65 @@
       if (abbr && conByAbbr[abbr]) s.con = conByAbbr[abbr];
       return s;
     }).sort(function(a, b){ return a.mag - b.mag; });
+  }
+
+  function countStars(limit){
+    var n = 0;
+    for (var i = 0; i < stars.length; i++){
+      if (stars[i].mag <= limit) n++;
+      else break;
+    }
+    return n;
+  }
+  function syncMagUi(){
+    var lim = state.magLimit;
+    if (els.magRange) els.magRange.value = String(lim);
+    if (els.magLabel) els.magLabel.textContent = '≤ ' + Number(lim).toFixed(1) + ' 等';
+    if (els.starCount) els.starCount.textContent = '星表中 ' + countStars(lim) + ' 颗（星等 ≤ ' + Number(lim).toFixed(1) + '）';
+  }
+  function syncViewUi(){
+    var pairs = [
+      ['optLines', 'showLines'], ['optCons', 'showCons'], ['optStarNames', 'showStarNames'],
+      ['optBodies', 'showBodies'], ['optHorizon', 'showHorizon'], ['optGrid', 'showGrid']
+    ];
+    for (var i = 0; i < pairs.length; i++){
+      var el = els[pairs[i][0]];
+      if (!el) continue;
+      el.checked = !!state[pairs[i][1]];
+      el.disabled = state.minimal;
+    }
+    if (els.optMinimal) els.optMinimal.checked = state.minimal;
+    if (els.skyApp) els.skyApp.classList.toggle('minimal', state.minimal);
+  }
+  function setMinimal(on){
+    on = !!on;
+    if (on === state.minimal){ syncViewUi(); return; }
+    if (on){
+      minimalSaved = {
+        lines: state.showLines, cons: state.showCons, starNames: state.showStarNames,
+        bodies: state.showBodies, horizon: state.showHorizon, grid: state.showGrid,
+        magLimit: state.magLimit
+      };
+      state.minimal = true;
+      state.magLimit = Math.min(state.magLimit, 2.0);
+      if (state.selected && state.selected.type !== 'star') state.selected = null;
+    } else {
+      state.minimal = false;
+      if (minimalSaved){
+        state.showLines = minimalSaved.lines;
+        state.showCons = minimalSaved.cons;
+        state.showStarNames = minimalSaved.starNames;
+        state.showBodies = minimalSaved.bodies;
+        state.showHorizon = minimalSaved.horizon;
+        state.showGrid = minimalSaved.grid;
+        state.magLimit = minimalSaved.magLimit;
+        minimalSaved = null;
+      }
+    }
+    syncViewUi();
+    syncMagUi();
+    render();
+    updatePanels();
   }
 
   /* ------------------------------------------------------------
@@ -495,6 +559,7 @@
     ctx.globalAlpha = alpha;
     for (var i = stars.length - 1; i >= 0; i--){
       var s = stars[i];
+      if (s.mag > state.magLimit) continue;
       if (!s.visible || s.alt < 0) continue;
       if (s.sx < -20 || s.sx > W + 20 || s.sy < -20 || s.sy > H + 20) continue;
       var r = (0.55 + (6 - s.mag) * 0.26) * zoom;
@@ -548,7 +613,7 @@
 
   function drawBodies(cam, theme, bodies){
     for (var i = 0; i < bodies.length; i++) bodies[i].drawn = false;
-    if (!state.showBodies) return;
+    if (!state.showBodies || state.minimal) return;
     var date = state.date;
     var zoom = clamp(Math.sqrt(90 / state.fov), 0.9, 1.8);
     var sunBody = null;
@@ -642,7 +707,7 @@
     ctx.shadowBlur = 4;
 
     // bodies
-    if (state.showBodies){
+    if (state.showBodies && !state.minimal){
       for (var bi = 0; bi < bodies.length; bi++){
         var b = bodies[bi];
         if (!b.drawn) continue;
@@ -658,7 +723,7 @@
     }
 
     // constellation names
-    if (state.showCons && state.starAlpha > 0.12){
+    if (state.showCons && !state.minimal && state.starAlpha > 0.12){
       var rankLimit = state.fov > 80 ? 2 : 3;
       for (var ci = 0; ci < constellations.length; ci++){
         var c = constellations[ci];
@@ -677,8 +742,8 @@
     }
 
     // bright star names
-    if (state.showStarNames && state.starAlpha > 0.12){
-      var limit = state.fov > 85 ? 1.8 : state.fov > 55 ? 2.5 : state.fov > 30 ? 3.6 : 4.8;
+    if (state.showStarNames && !state.minimal && state.starAlpha > 0.12){
+      var limit = Math.min(state.magLimit, state.fov > 85 ? 1.8 : state.fov > 55 ? 2.5 : state.fov > 30 ? 3.6 : 4.8);
       for (var si = 0; si < stars.length; si++){
         var s = stars[si];
         if (s.mag > limit) break;
@@ -829,11 +894,13 @@
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
     ctx.clearRect(0, 0, W, H);
     drawSky(theme);
-    drawGround(cam, theme);
-    drawGrid(cam, theme);
-    drawConstellations(m, cam, theme);
+    if (!state.minimal){
+      drawGround(cam, theme);
+      drawGrid(cam, theme);
+      drawConstellations(m, cam, theme);
+    }
     drawStars(cam, theme);
-    drawBodies(cam, theme, bodies);
+    if (!state.minimal) drawBodies(cam, theme, bodies);
     drawLabels(cam, m, theme, bodies);
     drawSelected(cam, theme, bodies);
     updateHud();
@@ -1037,7 +1104,9 @@
     if (!els.infoCard) return;
     var sel = state.selected;
     if (!sel){
-      els.infoCard.innerHTML = '<div class="info-empty"><b>点选一个天体</b><br>点击天图上的恒星、行星或月亮，或使用上方搜索；右侧“此刻地平线上”也可以直接选择。</div>';
+      els.infoCard.innerHTML = state.minimal
+        ? '<div class="info-empty"><b>极简模式</b><br>' + (state.starAlpha < 0.06 ? '现在是白天，星星被阳光盖住了。把时间调到夜晚再看极简星空。' : '只显示亮星。点击一颗星查看信息，或使用上方搜索。') + '</div>'
+        : '<div class="info-empty"><b>点选一个天体</b><br>点击天图上的恒星、行星或月亮，或使用上方搜索；右侧“此刻地平线上”也可以直接选择。</div>';
       return;
     }
     if (sel.type === 'star'){
@@ -1111,6 +1180,10 @@
   function focusStar(s){
     if (!s) return;
     if (!state.R) render();
+    if (s.mag > state.magLimit){
+      state.magLimit = Math.min(6, Math.ceil((s.mag + 0.05) * 10) / 10);
+      syncMagUi();
+    }
     var p = starHor(s);
     centerOn(p.alt, p.az, 55);
     state.selected = { type: 'star', star: s };
@@ -1390,6 +1463,12 @@
       updatePanels();
     });
     if (els.playBtn) els.playBtn.addEventListener('click', function(){ setPlaying(!state.playing); });
+    if (els.optMinimal) els.optMinimal.addEventListener('change', function(){ setMinimal(this.checked); });
+    if (els.magRange) els.magRange.addEventListener('input', function(){
+      state.magLimit = clamp(parseFloat(this.value), -1, 6);
+      syncMagUi();
+      render();
+    });
     if (els.speedSel) els.speedSel.addEventListener('change', function(){
       var v = parseFloat(els.speedSel.value);
       if (isFinite(v) && v > 0) state.speed = v;
@@ -1593,6 +1672,8 @@
     populateTimezones();
     syncLocationUi();
     syncTimeUi();
+    syncViewUi();
+    syncMagUi();
     if (els.speedSel) els.speedSel.value = String(state.speed);
     updatePlayBtn();
     bindEvents();
@@ -1619,6 +1700,8 @@
     focusStar: focusStar,
     focusBody: focusBody,
     focusConstellation: focusConstellation,
-    setCity: setCity
+    setCity: setCity,
+    setMinimal: setMinimal,
+    setMagLimit: function(v){ state.magLimit = clamp(parseFloat(v), -1, 6); syncMagUi(); render(); }
   };
 })();
