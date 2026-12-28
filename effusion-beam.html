@@ -1,0 +1,708 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>泻流 · 分子束与速度分布</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48cGF0aCBkPSJNMjggMTIgSDEyIFY1MiBIMjgiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzVjN2JhMyIgc3Ryb2tlLXdpZHRoPSI1IiBzdHJva2UtbGluZWpvaW49InJvdW5kIi8+PHBhdGggZD0iTTI4IDEyIFYyMiBNMjggMzIgVjUyIiBzdHJva2U9IiM1YzdiYTMiIHN0cm9rZS13aWR0aD0iNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PHBhdGggZD0iTTI4IDI3IFE0MiAyNyA1MCA0NiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZjODU3IiBzdHJva2Utd2lkdGg9IjUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxjaXJjbGUgY3g9IjI4IiBjeT0iMjciIHI9IjQuNSIgZmlsbD0iI2ZmYzg1NyIvPjwvc3ZnPg==">
+<style>
+  :root{
+    --bg:#070b12;
+    --line:rgba(255,255,255,.08);
+    --text:#e7eefb;
+    --muted:#8394b0;
+    --aqua:#4fe3d0;
+    --amber:#ffc857;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 620px at 12% -10%, rgba(36,96,160,.20), transparent 60%),
+      radial-gradient(760px 520px at 95% 0%, rgba(150,110,40,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:20px 20px 32px;
+  }
+  .wrap{max-width:1300px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0 0 6px}
+  h1 span{color:var(--aqua)}
+  header p{margin:0;color:var(--muted);font-size:13.5px}
+  .badge{
+    font-size:12.5px;padding:8px 14px;border-radius:11px;
+    background:rgba(79,227,208,.07);border:1px solid rgba(79,227,208,.22);
+    color:#9fe6dc;
+  }
+
+  main{display:grid;grid-template-columns:1fr 280px;gap:16px;align-items:stretch}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38);
+  }
+
+  .stage{position:relative;overflow:hidden;display:flex;min-height:640px}
+  #scene{width:100%;height:100%;display:block}
+  .hint{
+    position:absolute;left:18px;top:12px;font-size:12px;color:var(--muted);
+    pointer-events:none;
+  }
+
+  .panel{padding:16px;display:flex;flex-direction:column;gap:16px}
+  .grp{display:flex;flex-direction:column;gap:9px}
+  .grp-title{font-size:11.5px;letter-spacing:.14em;color:#6f7f9e;text-transform:uppercase}
+
+  .slider{display:flex;flex-direction:column;gap:7px}
+  .slider label{display:flex;justify-content:space-between;font-size:12.5px;color:#b6c4dc}
+  .slider b{color:var(--text);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--aqua);height:4px}
+
+  .stat{
+    background:rgba(255,255,255,.035);border:1px solid var(--line);
+    border-radius:12px;padding:10px 12px;
+  }
+  .stat .row{display:flex;justify-content:space-between;align-items:baseline;padding:3px 0}
+  .stat .row span{font-size:12px;color:var(--muted)}
+  .stat .row b{font-size:14.5px;font-variant-numeric:tabular-nums}
+  .stat .ratio{
+    margin-top:6px;padding-top:8px;border-top:1px dashed rgba(255,255,255,.1);
+    font-size:12px;color:var(--muted);display:flex;justify-content:space-between;align-items:baseline;
+  }
+  .stat .ratio em{font-style:normal;font-size:16px;color:var(--amber);font-weight:600;font-variant-numeric:tabular-nums}
+
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .btns button{
+    flex:1;min-width:70px;padding:9px 8px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--text);font-size:12.5px;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .btns button:hover{background:rgba(79,227,208,.14);border-color:rgba(79,227,208,.4)}
+
+  @media (max-width:980px){
+    main{grid-template-columns:1fr}
+    .stage{min-height:460px}
+  }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>泻流 <span>· 分子束与速度分布</span></h1>
+      <p>孔只放行水平方向：落点距离 = 速度 × 下落时间，时间对谁都一样</p>
+    </div>
+    <div class="badge">落点 = 速度的尺子</div>
+  </header>
+
+  <main>
+    <section class="card stage">
+      <canvas id="scene"></canvas>
+      <div class="hint">重力已放大，只为看清弹道</div>
+    </section>
+
+    <aside class="card panel">
+      <div class="grp">
+        <div class="grp-title">温度</div>
+        <div class="slider">
+          <label>盒内温度 <b id="tVal">500 K</b></label>
+          <input type="range" id="tRange" min="200" max="900" step="10" value="500">
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">直方图</div>
+        <div class="slider">
+          <label>分组（越右越细） <b id="binsVal">40</b></label>
+          <input type="range" id="binsRange" min="8" max="160" step="1" value="40">
+        </div>
+        <div class="slider">
+          <label>视野 <b id="widthVal">70%</b></label>
+          <input type="range" id="widthRange" min="20" max="100" step="1" value="70">
+        </div>
+        <div class="slider">
+          <label>左右滑动 <b id="posVal">0%</b></label>
+          <input type="range" id="posRange" min="0" max="100" step="1" value="0">
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">实测</div>
+        <div class="stat">
+          <div class="row"><span>盒内平均速率</span><b id="vIn">—</b></div>
+          <div class="row"><span>逸出平均速率</span><b id="vOut">—</b></div>
+          <div class="ratio"><span>逸出 / 盒内</span><em id="ratio">—</em></div>
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="bPlay">暂停</button>
+        <button id="bClear">清空记录</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 参数
+     ============================================================ */
+  const NMOL = 2600;        // 盒内分子数
+  const R = 1.5;            // 分子半径
+  const G = 1300;           // 飞行区重力（已放大，便于观察弹道）
+  const HOLE_H = 12;        // 小孔高度
+
+  const st = {
+    T: 500,                 // 开尔文（示意刻度）
+    sigma: 0,
+    playing: true,
+    simT: 0,
+    bins: 40                // 直方图分组数
+  };
+
+  // 直方图视野：宽度（占全区比例）与左边界位置
+  const view = { width: 0.7, pos: 0 };
+
+  // 温度 → 速度分布宽度（2D 麦克斯韦分布：v = σ√(-2lnU)）
+  function sigmaOf(T) { return 150 + (T - 200) / 700 * 250; }
+
+  /* ============================================================
+     2. 分子
+     ============================================================ */
+  const mx = new Float32Array(NMOL), my = new Float32Array(NMOL);
+  const mvx = new Float32Array(NMOL), mvy = new Float32Array(NMOL);
+  const msp = new Float32Array(NMOL);   // 速率（用于着色）
+
+  function maxwell() {
+    const v = st.sigma * Math.sqrt(-2 * Math.log(Math.random() || 1e-9));
+    const a = Math.random() * Math.PI * 2;
+    return [v * Math.cos(a), v * Math.sin(a), v];
+  }
+
+  function spawn(i, bx) {
+    const [vx, vy, v] = maxwell();
+    mx[i] = bx.x0 + R + Math.random() * (bx.x1 - bx.x0 - 2 * R);
+    my[i] = bx.y0 + R + Math.random() * (bx.y1 - bx.y0 - 2 * R);
+    mvx[i] = vx; mvy[i] = vy; msp[i] = v;
+  }
+
+  // 逸出后原地补充：速度不变、换个位置。
+  // 相当于接了一个恒温浴——否则快分子跑得多、盒子会慢慢“变冷”。
+  function recycle(i, bx) {
+    mx[i] = bx.x0 + R + Math.random() * (bx.x1 - bx.x0 - 2 * R);
+    my[i] = bx.y0 + R + Math.random() * (bx.y1 - bx.y0 - 2 * R);
+  }
+
+  /* ============================================================
+     3. 飞行中的分子（解析抛物线）
+     ============================================================ */
+  const flying = [];        // {x0,y0,vx,sp,t0,tf}
+
+  // 主分箱：固定高分辨率，显示时再按“分组”聚合，改分组不会丢数据
+  const MASTER = 900;
+  const master = new Float32Array(MASTER);
+  let landN = 0;
+  let beamSum = 0, beamN = 0;
+  let gasMean = 0;
+  const marks = [];
+
+  function clearStats() {
+    master.fill(0);
+    landN = 0;
+    beamSum = 0; beamN = 0;
+    flying.length = 0;
+    marks.length = 0;
+  }
+
+  /* ============================================================
+     4. 布局
+     ============================================================ */
+  const cv = document.getElementById('scene');
+  const ctx = cv.getContext('2d');
+  let V = null;
+
+  function layout(w, h) {
+    const pad = 26;
+    const histH = Math.min(150, h * 0.24);
+    const floorY = h - histH - 34;
+    const boxW = Math.min(w * 0.36, 430);
+    const box = { x0: pad, y0: 30, x1: pad + boxW, y1: floorY };
+    const holeTop = box.y0 + (box.y1 - box.y0) * 0.20;
+    const holeBot = holeTop + HOLE_H;
+    const yc = (holeTop + holeBot) / 2;
+    return {
+      w, h, pad, box, holeTop, holeBot, floorY, yc,
+      histTop: floorY + 34,
+      histBot: h - 36,
+      flightX0: box.x1,
+      flightX1: w - pad
+    };
+  }
+
+  function fit() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    V = layout(w, h);
+    return V;
+  }
+
+  /* ============================================================
+     5. 物理
+     ============================================================ */
+  function speedColor(t) {
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    // 慢 → 快：蓝 → 青 → 黄 → 橙 → 红
+    const stops = [
+      [0.00, 74, 106, 255],
+      [0.30, 56, 200, 255],
+      [0.55, 140, 240, 190],
+      [0.72, 255, 214, 102],
+      [0.88, 255, 132, 60],
+      [1.00, 255, 52, 88]
+    ];
+    for (let i = 0; i < stops.length - 1; i++) {
+      const a = stops[i], b = stops[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const u = (t - a[0]) / (b[0] - a[0] || 1);
+        return `rgb(${(a[1] + (b[1] - a[1]) * u) | 0},${(a[2] + (b[2] - a[2]) * u) | 0},${(a[3] + (b[3] - a[3]) * u) | 0})`;
+      }
+    }
+    return 'rgb(255,52,88)';
+  }
+
+  // 出孔：按题设，孔只放行严格水平的方向。
+  // 速率不变，只是把方向拉平——于是落点 x = v · t，t 对谁都一样。
+  function emit(i) {
+    const { box, floorY } = V;
+    const v = msp[i];
+    const y0 = my[i];
+    const tf = Math.sqrt(2 * (floorY - y0) / G);
+    flying.push({ x0: box.x1, y0, vx: v, sp: v, t0: st.simT, tf });
+    beamSum += v; beamN++;
+  }
+
+  function update(dt) {
+    const { box, holeTop, holeBot, floorY, flightX0, flightX1 } = V;
+    st.simT += dt;
+
+    // 盒内
+    for (let i = 0; i < NMOL; i++) {
+      mx[i] += mvx[i] * dt;
+      my[i] += mvy[i] * dt;
+
+      if (mx[i] < box.x0 + R) { mx[i] = box.x0 + R; mvx[i] = Math.abs(mvx[i]); }
+      if (my[i] < box.y0 + R) { my[i] = box.y0 + R; mvy[i] = Math.abs(mvy[i]); }
+      if (my[i] > box.y1 - R) { my[i] = box.y1 - R; mvy[i] = -Math.abs(mvy[i]); }
+
+      if (mx[i] > box.x1 - R) {
+        if (my[i] > holeTop + R && my[i] < holeBot - R && mvx[i] > 0) {
+          emit(i);
+          recycle(i, box);                  // 保持盒内速度分布不变
+        } else {
+          mx[i] = box.x1 - R;
+          mvx[i] = -Math.abs(mvx[i]);
+        }
+      }
+    }
+
+    // 飞行区
+    for (let k = flying.length - 1; k >= 0; k--) {
+      const p = flying[k];
+      if (st.simT - p.t0 < p.tf) continue;
+      const xl = p.x0 + p.vx * p.tf;
+      if (xl > flightX0 && xl < flightX1 + 40) {
+        const u = (xl - flightX0) / (flightX1 - flightX0);
+        const m = Math.min(MASTER - 1, Math.max(0, Math.floor(u * MASTER)));
+        master[m]++;
+        landN++;
+        marks.push({ x: xl, sp: p.sp });
+        if (marks.length > 320) marks.shift();
+      }
+      flying.splice(k, 1);
+    }
+
+    // 盒内平均速率
+    let s = 0;
+    for (let i = 0; i < NMOL; i++) s += msp[i];
+    gasMean = s / NMOL;
+  }
+
+  /* ============================================================
+     6. 绘制
+     ============================================================ */
+  // 把 900 个主分箱按当前“分组数”和视野窗口聚合成显示用的柱子
+  function aggregate(nb) {
+    const span = V.flightX1 - V.flightX0;
+    const w0u = view.pos * (1 - view.width), w1u = w0u + view.width;
+    const xa = w0u * span, xb = w1u * span;
+    const out = new Float32Array(nb);
+    for (let m = 0; m < MASTER; m++) {
+      const c = master[m];
+      if (!c) continue;
+      const xm = (m + 0.5) / MASTER * span;
+      if (xm < xa || xm >= xb) continue;
+      let b = Math.floor((xm - xa) / (xb - xa) * nb);
+      if (b < 0) b = 0; else if (b >= nb) b = nb - 1;
+      out[b] += c;
+    }
+    return out;
+  }
+
+  function niceStep(raw) {
+    if (!(raw > 0)) return 100;
+    const p = Math.pow(10, Math.floor(Math.log10(raw)));
+    const n = raw / p;
+    const m = n <= 1 ? 1 : n <= 2 ? 2 : n <= 2.5 ? 2.5 : n <= 5 ? 5 : 10;
+    return m * p;
+  }
+
+  function draw() {
+    fit();
+    const { w, h, box, holeTop, holeBot, floorY, histTop, histBot, flightX0, flightX1, pad } = V;
+
+    ctx.clearRect(0, 0, w, h);
+
+    // 飞行区地面淡光
+    const gb = ctx.createLinearGradient(0, box.y0, 0, floorY);
+    gb.addColorStop(0, 'rgba(60,120,200,.05)');
+    gb.addColorStop(1, 'rgba(60,120,200,0)');
+    ctx.fillStyle = gb;
+    ctx.fillRect(box.x0, box.y0, w - box.x0 - pad, floorY - box.y0);
+
+    // 盒子
+    ctx.beginPath();
+    ctx.moveTo(box.x0, box.y0);
+    ctx.lineTo(box.x1, box.y0);
+    ctx.lineTo(box.x1, holeTop);
+    ctx.moveTo(box.x1, holeBot);
+    ctx.lineTo(box.x1, box.y1);
+    ctx.lineTo(box.x0, box.y1);
+    ctx.lineTo(box.x0, box.y0);
+    ctx.strokeStyle = 'rgba(150,190,240,.42)';
+    ctx.lineWidth = 2;
+    ctx.lineJoin = 'round';
+    ctx.stroke();
+
+    // 小孔两端加两道短记，标出孔的位置
+    ctx.beginPath();
+    ctx.moveTo(box.x1, holeTop); ctx.lineTo(box.x1 + 9, holeTop);
+    ctx.moveTo(box.x1, holeBot); ctx.lineTo(box.x1 + 9, holeBot);
+    ctx.strokeStyle = 'rgba(255,200,87,.7)';
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    // 盒内分子
+    const vmax = st.sigma * 3.2;
+    for (let i = 0; i < NMOL; i++) {
+      ctx.fillStyle = speedColor(msp[i] / vmax);
+      ctx.fillRect(mx[i] - R, my[i] - R, R * 2, R * 2);
+    }
+
+    // 飞行中的分子：严格水平射出，只有重力让它弯
+    flying.forEach(p => {
+      const age = Math.min(st.simT - p.t0, p.tf);
+      const col = speedColor(p.sp / vmax);
+      ctx.beginPath();
+      for (let s = 0; s <= 14; s++) {
+        const t = age * s / 14;
+        const x = p.x0 + p.vx * t;
+        const y = p.y0 + 0.5 * G * t * t;
+        s === 0 ? ctx.moveTo(x, y) : ctx.lineTo(x, y);
+      }
+      ctx.strokeStyle = col;
+      ctx.globalAlpha = 0.34;
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
+
+      const hx = p.x0 + p.vx * age;
+      const hy = p.y0 + 0.5 * G * age * age;
+      ctx.beginPath();
+      ctx.arc(hx, hy, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = col;
+      ctx.fill();
+    });
+
+    // 地面落点刻度
+    ctx.strokeStyle = 'rgba(255,200,87,.55)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(flightX0, floorY);
+    ctx.lineTo(flightX1, floorY);
+    ctx.stroke();
+
+    // 每个落点的小刻痕（颜色 = 当时的速度）
+    ctx.globalAlpha = 0.55;
+    for (let i = 0; i < marks.length; i++) {
+      const m = marks[i];
+      if (m.x < flightX0 || m.x > flightX1) continue;
+      ctx.fillStyle = speedColor(m.sp / vmax);
+      ctx.fillRect(m.x, floorY + 2, 1.3, 7);
+    }
+    ctx.globalAlpha = 1;
+
+    // 重力提示
+    ctx.font = '11px "Segoe UI",sans-serif';
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.fillStyle = 'rgba(150,180,215,.45)';
+    ctx.fillText('g ↓', flightX0 + 10, box.y0 + 16);
+
+    // ---------------- 直方图 ----------------
+    const span = flightX1 - flightX0;
+    const pb = { x0: flightX0, x1: flightX1, y0: histTop, y1: histBot };
+    const plotH = pb.y1 - pb.y0 - 8;
+
+    const w0u = view.pos * (1 - view.width), w1u = w0u + view.width;
+    const xa = w0u * span, xb = w1u * span;
+
+    const nb = st.bins;
+    const bins = aggregate(nb);
+    let bmax = 1;
+    for (let i = 0; i < nb; i++) if (bins[i] > bmax) bmax = bins[i];
+
+    const tfRef = Math.sqrt(2 * (floorY - (holeTop + holeBot) / 2) / G);
+    const sRef = st.sigma * tfRef;
+
+    // 坐标轴线
+    ctx.strokeStyle = 'rgba(255,255,255,.13)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(pb.x0, pb.y1); ctx.lineTo(pb.x1, pb.y1);
+    ctx.moveTo(pb.x0, pb.y0); ctx.lineTo(pb.x0, pb.y1);
+    ctx.stroke();
+
+    // 柱（颜色 = 该位置对应的速度）
+    const bw = (pb.x1 - pb.x0) / nb;
+    for (let i = 0; i < nb; i++) {
+      if (!bins[i]) continue;
+      const bh = (bins[i] / bmax) * plotH;
+      const xr = xa + ((i + 0.5) / nb) * (xb - xa);
+      ctx.fillStyle = speedColor((xr / tfRef) / vmax);
+      ctx.globalAlpha = 0.62;
+      ctx.fillRect(pb.x0 + i * bw + 0.4, pb.y1 - bh, Math.max(1, bw - 0.8), bh);
+    }
+    ctx.globalAlpha = 1;
+
+    // 理论曲线 ∝ x²·e^(−x²/2s²)，按窗口内峰值归一
+    const M = 180;
+    const cyv = new Float32Array(M);
+    let cmax = 1e-9;
+    for (let i = 0; i < M; i++) {
+      const x = xa + ((i + 0.5) / M) * (xb - xa);
+      const r2 = (x * x) / (sRef * sRef);
+      const val = r2 * Math.exp(0.5 * (1 - r2));
+      cyv[i] = val;
+      if (val > cmax) cmax = val;
+    }
+    ctx.beginPath();
+    for (let i = 0; i < M; i++) {
+      const px = pb.x0 + ((i + 0.5) / M) * (pb.x1 - pb.x0);
+      const py = pb.y1 - (cyv[i] / cmax) * plotH;
+      i === 0 ? ctx.moveTo(px, py) : ctx.lineTo(px, py);
+    }
+    ctx.strokeStyle = 'rgba(255,255,255,.5)';
+    ctx.lineWidth = 1.4;
+    ctx.stroke();
+
+    // 横坐标：速度 (m/s)
+    const v0 = xa / tfRef, v1 = xb / tfRef;
+    const step = niceStep((v1 - v0) / 5);
+    ctx.font = '10.5px "Segoe UI",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'alphabetic';
+    for (let v = Math.ceil(v0 / step) * step; v <= v1 + 1e-6; v += step) {
+      const px = pb.x0 + ((v * tfRef - xa) / (xb - xa)) * (pb.x1 - pb.x0);
+      ctx.beginPath();
+      ctx.moveTo(px, pb.y0); ctx.lineTo(px, pb.y1);
+      ctx.strokeStyle = 'rgba(255,255,255,.05)';
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(px, pb.y1); ctx.lineTo(px, pb.y1 + 4);
+      ctx.strokeStyle = 'rgba(255,255,255,.28)';
+      ctx.stroke();
+      ctx.fillStyle = 'rgba(158,188,222,.72)';
+      ctx.fillText(v.toFixed(0), px, pb.y1 + 16);
+    }
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(140,170,205,.55)';
+    ctx.fillText('m/s', pb.x1, pb.y1 + 16);
+
+    // 纵坐标
+    ctx.textAlign = 'right';
+    ctx.fillStyle = 'rgba(150,180,215,.55)';
+    ctx.fillText(String(bmax), pb.x0 - 8, pb.y0 + 10);
+    ctx.fillText('0', pb.x0 - 8, pb.y1 - 2);
+
+    // 标签
+    ctx.textAlign = 'left';
+    ctx.fillStyle = 'rgba(150,180,215,.5)';
+    ctx.fillText('落点分布 · 已落 ' + landN + ' 个', pb.x0, pb.y0 - 10);
+    ctx.textAlign = 'right';
+    ctx.fillText('越远 = 越快 →', pb.x1, pb.y0 - 10);
+  }
+
+  /* ============================================================
+     7. UI
+     ============================================================ */
+  const $ = id => document.getElementById(id);
+
+  function refreshStats() {
+    $('vIn').textContent = gasMean.toFixed(0) + ' m/s';
+    $('vOut').textContent = beamN ? (beamSum / beamN).toFixed(0) + ' m/s' : '—';
+    $('ratio').textContent = (beamN > 20 && gasMean > 0)
+      ? '×' + (beamSum / beamN / gasMean).toFixed(2) : '—';
+  }
+
+  $('tRange').addEventListener('input', e => {
+    st.T = Number(e.target.value);
+    st.sigma = sigmaOf(st.T);
+    $('tVal').textContent = st.T + ' K';
+    clearStats();
+  });
+
+  $('binsRange').addEventListener('input', e => {
+    st.bins = Number(e.target.value);
+    $('binsVal').textContent = st.bins;
+  });
+
+  $('widthRange').addEventListener('input', e => {
+    view.width = Number(e.target.value) / 100;
+    view.pos = Math.min(view.pos, 1);
+    $('widthVal').textContent = e.target.value + '%';
+    clampPos();
+  });
+
+  $('posRange').addEventListener('input', e => {
+    view.pos = Number(e.target.value) / 100;
+    $('posVal').textContent = e.target.value + '%';
+  });
+
+  function clampPos() {
+    // 视野接近全宽时，位置没有意义
+    if (view.width >= 0.999) {
+      view.pos = 0;
+      $('posRange').value = 0;
+      $('posVal').textContent = '0%';
+    }
+  }
+
+  $('bPlay').addEventListener('click', e => {
+    st.playing = !st.playing;
+    e.currentTarget.textContent = st.playing ? '暂停' : '继续';
+  });
+  $('bClear').addEventListener('click', () => clearStats());
+
+  /* ============================================================
+     8. 主循环
+     ============================================================ */
+  let last = 0, acc = 0;
+  const FIXED = 1 / 120;
+
+  function loop(now) {
+    if (!V) fit();
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now;
+
+    if (st.playing) {
+      acc += dt;
+      let guard = 0;
+      while (acc >= FIXED && guard++ < 24) { update(FIXED); acc -= FIXED; }
+    }
+
+    draw();
+    refreshStats();
+    requestAnimationFrame(loop);
+  }
+
+  st.sigma = sigmaOf(st.T);
+  fit();
+  for (let i = 0; i < NMOL; i++) spawn(i, V.box);
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
+
+
+
+
+
+
+
+

@@ -1,0 +1,875 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>电磁场工作台 · 可画磁场</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxNyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmY5ZWM4IiBzdHJva2Utd2lkdGg9IjUuNSIvPjxwYXRoIGQ9Ik0yMyAyMyBMNDEgNDEgTTQxIDIzIEwyMyA0MSIgc3Ryb2tlPSIjZmY5ZWM4IiBzdHJva2Utd2lkdGg9IjUuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+">
+<style>
+  :root{
+    --bg:#060a12;
+    --line:rgba(255,255,255,.08);
+    --text:#e7eefb;
+    --muted:#8394b0;
+    --pos:#ff8a5c;
+    --neg:#5cc8ff;
+    --cyan:#4fe3d0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 620px at 12% -10%, rgba(30,80,150,.20), transparent 60%),
+      radial-gradient(760px 520px at 95% 0%, rgba(150,60,110,.12), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:20px 20px 32px;
+  }
+  .wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0 0 6px}
+  h1 span{color:var(--cyan)}
+  header p{margin:0;color:var(--muted);font-size:13.5px}
+  .badge{
+    font-size:12.5px;padding:8px 14px;border-radius:11px;
+    background:rgba(79,227,208,.07);border:1px solid rgba(79,227,208,.22);
+    color:#9fe6dc;
+  }
+
+  main{display:grid;grid-template-columns:1fr 292px;gap:16px;align-items:stretch}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38);
+  }
+
+  .stage{position:relative;overflow:hidden;display:flex;min-height:660px}
+  #scene{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .hint{position:absolute;left:18px;top:12px;font-size:12px;color:var(--muted);
+    pointer-events:none;background:rgba(6,10,18,.62);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 9px;backdrop-filter:blur(6px)}
+  .hint b{color:#b9cbe6;font-weight:600}
+  .legend{
+    position:absolute;right:16px;top:12px;font-size:11.5px;color:#a8b8d4;
+    display:flex;gap:16px;pointer-events:none;align-items:center;
+    background:rgba(8,13,24,.55);border:1px solid rgba(255,255,255,.07);
+    border-radius:9px;padding:5px 10px;
+  }
+  .legend .g{font-style:normal;font-size:14px;margin-right:5px;vertical-align:-2px;line-height:1}
+  .legend .out{color:#8fc0ff}
+  .legend .in{color:#ff9ec8}
+
+  .panel{padding:15px;display:flex;flex-direction:column;gap:13px}
+  .grp{display:flex;flex-direction:column;gap:7px}
+  .grp-title{font-size:11px;letter-spacing:.14em;color:#6f7f9e;text-transform:uppercase}
+
+  .tools{display:grid;grid-template-columns:1fr 1fr 1fr;gap:5px}
+  .tool{
+    padding:7px 4px;border-radius:8px;border:1px solid var(--line);
+    background:rgba(255,255,255,.04);color:#c2cee4;font-size:11.5px;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .tool:hover{background:rgba(79,227,208,.12);border-color:rgba(79,227,208,.4)}
+  .tool.on{background:rgba(79,227,208,.18);border-color:rgba(79,227,208,.55);color:#d9fdf7}
+
+  .slider{display:flex;flex-direction:column;gap:5px}
+  .slider label{display:flex;justify-content:space-between;font-size:11.5px;color:#b6c4dc}
+  .slider b{color:var(--text);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--cyan);height:4px}
+
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{
+    font-size:11px;padding:6px 8px;border-radius:7px;cursor:pointer;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c2cee4;
+    font-family:inherit;transition:.15s;
+  }
+  .chip:hover{background:rgba(79,227,208,.12);border-color:rgba(79,227,208,.4);color:#eafdfa}
+  .chip.on{background:rgba(79,227,208,.18);border-color:rgba(79,227,208,.55);color:#d9fdf7}
+
+  .btns{display:flex;gap:8px;margin-top:auto}
+  .btns button{
+    flex:1;padding:8px;border-radius:9px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--text);font-size:12px;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .btns button:hover{background:rgba(79,227,208,.14);border-color:rgba(79,227,208,.4)}
+
+  @media (max-width:980px){
+    main{grid-template-columns:1fr}
+    .stage{min-height:460px}
+  }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>电磁场工作台 <span>· 磁场可以画</span></h1>
+      <p>用笔刷涂出磁场的强弱，粒子经过时圆周会自己收紧、放松、反弹</p>
+    </div>
+    <div class="badge">拖动 = 发射 · 点一下 = 放电荷 · 刷 = 涂磁场</div>
+  </header>
+
+  <main>
+    <section class="card stage">
+      <canvas id="scene"></canvas>
+      <div class="hint">工具：<b id="toolHint">发射粒子</b></div>
+      <div class="legend">
+        <span><i class="g out">⊙</i>B 出纸面</span>
+        <span><i class="g in">⊗</i>B 入纸面</span>
+      </div>
+    </section>
+
+    <aside class="card panel">
+      <div class="grp">
+        <div class="grp-title">工具</div>
+        <div class="tools" id="tools">
+          <button class="tool on" data-tool="launch">发射</button>
+          <button class="tool" data-tool="pos">＋电荷</button>
+          <button class="tool" data-tool="neg">－电荷</button>
+          <button class="tool" data-tool="paint">刷磁场</button>
+          <button class="tool" data-tool="erase">擦除</button>
+          <button class="tool" data-tool="del">删电荷</button>
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">磁场笔刷</div>
+        <div class="slider">
+          <label>笔刷强度 B <b id="brushVal">3.0</b></label>
+          <input type="range" id="brushRange" min="-6" max="6" step="0.2" value="3">
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">匀强场</div>
+        <div class="slider">
+          <label>电场 Ex <b id="exVal">0</b></label>
+          <input type="range" id="exRange" min="-600" max="600" step="10" value="0">
+        </div>
+        <div class="slider">
+          <label>电场 Ey <b id="eyVal">0</b></label>
+          <input type="range" id="eyRange" min="-600" max="600" step="10" value="0">
+        </div>
+        <div class="slider">
+          <label>匀强 B <b id="bVal">0.0</b></label>
+          <input type="range" id="bRange" min="-5" max="5" step="0.1" value="0">
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">预设</div>
+        <div class="chips" id="presets"></div>
+      </div>
+
+      <div class="btns">
+        <button id="bPause">暂停</button>
+        <button id="bClear">清空</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  const K = 1.2e6;
+  const QM = 1;
+  const NX = 240, NY = 145;          // 磁场网格
+
+  const S = {
+    charges: [],
+    Ex: 0, Ey: 0, B: 0,              // 匀强场
+    brush: 3,                        // 笔刷强度
+    particles: [],
+    emitter: null,
+    tool: 'launch',
+    running: true,
+    dirtyE: true,
+    dirtyB: true,
+    maxTrail: 240
+  };
+
+  const grid = new Float32Array(NX * NY);   // 画出来的磁场
+
+  const cv = document.getElementById('scene');
+  const ctx = cv.getContext('2d');
+  const layE = document.createElement('canvas');   // 电场箭头层
+  const layB = document.createElement('canvas');   // 磁场热图层
+  const ectx = layE.getContext('2d');
+  const bctx = layB.getContext('2d');
+
+  let W = 1, H = 1, DPR = 1;
+
+  /* ============================================================
+     1. 磁场采样（双线性）
+     ============================================================ */
+  function paintedB(x, y) {
+    const gx = (x / W) * (NX - 1);
+    const gy = (y / H) * (NY - 1);
+    let i0 = Math.floor(gx), j0 = Math.floor(gy);
+    if (i0 < 0) i0 = 0; if (i0 > NX - 2) i0 = NX - 2;
+    if (j0 < 0) j0 = 0; if (j0 > NY - 2) j0 = NY - 2;
+    const fx = Math.min(1, Math.max(0, gx - i0));
+    const fy = Math.min(1, Math.max(0, gy - j0));
+    const i1 = i0 + 1, j1 = j0 + 1;
+    const a = grid[j0 * NX + i0], b = grid[j0 * NX + i1];
+    const c = grid[j1 * NX + i0], d = grid[j1 * NX + i1];
+    return (a * (1 - fx) + b * fx) * (1 - fy) + (c * (1 - fx) + d * fx) * fy;
+  }
+
+  const bAt = (x, y) => S.B + paintedB(x, y);
+
+  /* ============================================================
+     2. 电场
+     ============================================================ */
+  function fieldAt(x, y) {
+    let ex = S.Ex, ey = S.Ey;
+    for (let i = 0; i < S.charges.length; i++) {
+      const c = S.charges[i];
+      const dx = x - c.x, dy = y - c.y;
+      let r2 = dx * dx + dy * dy;
+      if (r2 < 240) r2 = 240;
+      const inv = K * c.q / (r2 * Math.sqrt(r2));
+      ex += dx * inv;
+      ey += dy * inv;
+    }
+    return [ex, ey];
+  }
+
+  /* ============================================================
+     3. 推进（Boris，B 取粒子所在处的值）
+     ============================================================ */
+  function pushParticle(p, dt) {
+    const E = fieldAt(p.x, p.y);
+    const qm = p.q * QM;
+    const ax = qm * E[0], ay = qm * E[1];
+
+    let vx = p.vx + ax * dt * 0.5;
+    let vy = p.vy + ay * dt * 0.5;
+
+    const B = bAt(p.x, p.y);
+    if (B !== 0) {
+      const ang = -qm * B * dt;
+      const c = Math.cos(ang), s = Math.sin(ang);
+      const rx = vx * c - vy * s;
+      const ry = vx * s + vy * c;
+      vx = rx; vy = ry;
+    }
+
+    vx += ax * dt * 0.5;
+    vy += ay * dt * 0.5;
+
+    p.vx = vx; p.vy = vy;
+    p.x += vx * dt;
+    p.y += vy * dt;
+  }
+
+  function spawnParticle(x, y, vx, vy, q) {
+    if (S.particles.length > 30) S.particles.shift();
+    S.particles.push({ x, y, vx, vy, q, trail: [{ x, y }] });
+  }
+
+  /* ============================================================
+     4. 磁场层
+     ============================================================ */
+  const bimg = bctx.createImageData(NX, NY);
+  const btmp = document.createElement('canvas');
+  btmp.width = NX; btmp.height = NY;
+  const btmpCtx = btmp.getContext('2d');
+
+  function renderB() {
+    const d = bimg.data;
+    for (let k = 0; k < NX * NY; k++) {
+      const v = S.B + grid[k];
+      const j = k * 4;
+      if (!Number.isFinite(v)) { d[j + 3] = 0; continue; }
+      const m = Math.min(1, Math.abs(v) / 4);
+      if (v >= 0) {
+        d[j] = 60; d[j + 1] = 130; d[j + 2] = 255;
+      } else {
+        d[j] = 255; d[j + 1] = 90; d[j + 2] = 160;
+      }
+      // 0.7 次方：弱场也能看见一点颜色，强场不至于糊死
+      d[j + 3] = Math.round(255 * 0.5 * Math.pow(m, 0.7));
+    }
+    btmpCtx.putImageData(bimg, 0, 0);
+
+    layB.width = Math.round(W * DPR);
+    layB.height = Math.round(H * DPR);
+    const c = layB.getContext('2d');
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.clearRect(0, 0, W, H);
+    c.imageSmoothingEnabled = true;
+    c.imageSmoothingQuality = 'high';
+
+    // 放大后做一次高斯模糊，抹掉格子感（画大一圈，免得边缘被模糊掏空）
+    c.filter = 'blur(' + (7 * DPR) + 'px)';
+    c.drawImage(btmp, -12, -12, W + 24, H + 24);
+    c.filter = 'none';
+
+    // ⊙ / ⊗ 符号：只在场真的够强时才画，大小随强度变
+    const stepX = 15, stepY = 15;
+    c.lineWidth = 1;
+    for (let j = stepY / 2; j < NY; j += stepY) {
+      for (let i = stepX / 2; i < NX; i += stepX) {
+        const v = S.B + grid[j * NX + i];
+        const av = Math.abs(v);
+        if (!(av >= 1.5)) continue;              // NaN 也不画
+        const x = (i / (NX - 1)) * W, y = (j / (NY - 1)) * H;
+        const a = 0.08 + 0.26 * Math.min(1, (av - 1.5) / 3.5);
+        const rr = 3.8 + 2 * Math.min(1, av / 5);
+        c.beginPath();
+        c.arc(x, y, rr, 0, Math.PI * 2);
+        c.strokeStyle = v > 0 ? 'rgba(150,200,255,' + a + ')' : 'rgba(255,150,200,' + a + ')';
+        c.stroke();
+        if (v > 0) {
+          c.beginPath();
+          c.arc(x, y, rr * 0.33, 0, Math.PI * 2);
+          c.fillStyle = c.strokeStyle;
+          c.fill();
+        } else {
+          const q = rr * 0.62;
+          c.beginPath();
+          c.moveTo(x - q, y - q); c.lineTo(x + q, y + q);
+          c.moveTo(x + q, y - q); c.lineTo(x - q, y + q);
+          c.stroke();
+        }
+      }
+    }
+    S.dirtyB = false;
+  }
+
+  /* ============================================================
+     5. 电场层
+     ============================================================ */
+  function renderE() {
+    layE.width = Math.round(W * DPR);
+    layE.height = Math.round(H * DPR);
+    const c = ectx;
+    c.setTransform(DPR, 0, 0, DPR, 0, 0);
+    c.clearRect(0, 0, W, H);
+
+    const step = 46;
+    for (let y = step * 0.6; y < H; y += step) {
+      for (let x = step * 0.6; x < W; x += step) {
+        const E = fieldAt(x, y);
+        const mag = Math.hypot(E[0], E[1]);
+        if (mag < 0.05) continue;
+        const ux = E[0] / mag, uy = E[1] / mag;
+        const len = 6 + 11 * (1 - Math.exp(-mag / 140));
+        const a = 0.05 + 0.26 * (1 - Math.exp(-mag / 220));
+        const x0 = x - ux * len * 0.5, y0 = y - uy * len * 0.5;
+        const x1 = x + ux * len * 0.5, y1 = y + uy * len * 0.5;
+
+        c.beginPath();
+        c.moveTo(x0, y0); c.lineTo(x1, y1);
+        c.moveTo(x1, y1);
+        c.lineTo(x1 - ux * 4 - uy * 2.4, y1 - uy * 4 + ux * 2.4);
+        c.moveTo(x1, y1);
+        c.lineTo(x1 - ux * 4 + uy * 2.4, y1 - uy * 4 - ux * 2.4);
+        c.strokeStyle = 'rgba(120,170,235,' + a.toFixed(3) + ')';
+        c.lineWidth = 1;
+        c.stroke();
+      }
+    }
+    S.dirtyE = false;
+  }
+
+  /* ============================================================
+     6. 尺寸
+     ============================================================ */
+  function fit() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    if (cv.width !== Math.round(w * DPR) || cv.height !== Math.round(h * DPR)) {
+      cv.width = Math.round(w * DPR);
+      cv.height = Math.round(h * DPR);
+      S.dirtyE = true; S.dirtyB = true;
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (w !== W || h !== H) { W = w; H = h; S.dirtyE = true; S.dirtyB = true; }
+  }
+
+  /* ============================================================
+     7. 绘制
+     ============================================================ */
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    ctx.strokeStyle = 'rgba(120,160,220,.045)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x < W; x += 60) { ctx.moveTo(x, 0); ctx.lineTo(x, H); }
+    for (let y = 0; y < H; y += 60) { ctx.moveTo(0, y); ctx.lineTo(W, y); }
+    ctx.stroke();
+
+    if (S.dirtyB) renderB();
+    if (S.dirtyE) renderE();
+    ctx.drawImage(layB, 0, 0, W, H);
+    ctx.drawImage(layE, 0, 0, W, H);
+
+    // 电荷
+    S.charges.forEach(c => {
+      const pos = c.q > 0;
+      const col = pos ? '#ff5c7a' : '#5c9dff';
+      const g = ctx.createRadialGradient(c.x, c.y, 1, c.x, c.y, 26);
+      g.addColorStop(0, pos ? 'rgba(255,92,122,.35)' : 'rgba(92,157,255,.35)');
+      g.addColorStop(1, pos ? 'rgba(255,92,122,0)' : 'rgba(92,157,255,0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(c.x, c.y, 26, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath(); ctx.arc(c.x, c.y, 11, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.5)'; ctx.lineWidth = 1.2; ctx.stroke();
+
+      ctx.strokeStyle = '#08111f'; ctx.lineWidth = 2.2; ctx.lineCap = 'round';
+      ctx.beginPath();
+      ctx.moveTo(c.x - 5, c.y); ctx.lineTo(c.x + 5, c.y);
+      if (pos) { ctx.moveTo(c.x, c.y - 5); ctx.lineTo(c.x, c.y + 5); }
+      ctx.stroke();
+    });
+
+    // 发射器
+    if (S.emitter) {
+      const e = S.emitter;
+      const ux = Math.cos(e.ang), uy = Math.sin(e.ang);
+      ctx.save();
+      ctx.translate(e.x, e.y);
+      ctx.rotate(e.ang);
+      ctx.beginPath();
+      ctx.moveTo(0, -7); ctx.lineTo(14, 0); ctx.lineTo(0, 7);
+      ctx.closePath();
+      ctx.fillStyle = 'rgba(79,227,208,.8)';
+      ctx.fill();
+      ctx.restore();
+      ctx.beginPath();
+      ctx.moveTo(e.x + ux * 18, e.y + uy * 18);
+      ctx.lineTo(e.x + ux * 46, e.y + uy * 46);
+      ctx.strokeStyle = 'rgba(79,227,208,.28)';
+      ctx.setLineDash([4, 5]);
+      ctx.lineWidth = 1.4;
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    // 空场时的提示
+    if (S.particles.length === 0 && S.charges.length === 0 && !S.emitter) {
+      ctx.font = '13px "Segoe UI","Microsoft YaHei",sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillStyle = 'rgba(140,165,200,.30)';
+      ctx.fillText('按住拖动 → 发射一个带电粒子', W / 2, H / 2 - 10);
+      ctx.fillStyle = 'rgba(140,165,200,.20)';
+      ctx.fillText('或者点右侧的预设', W / 2, H / 2 + 14);
+    }
+
+    // 拖拽发射预览
+    if (drag) {
+      const dx = drag.x1 - drag.x0, dy = drag.y1 - drag.y0;
+      const d = Math.hypot(dx, dy);
+      ctx.beginPath();
+      ctx.moveTo(drag.x0, drag.y0);
+      ctx.lineTo(drag.x1, drag.y1);
+      ctx.strokeStyle = 'rgba(79,227,208,.75)';
+      ctx.lineWidth = 1.6;
+      ctx.setLineDash([6, 5]);
+      ctx.stroke();
+      ctx.setLineDash([]);
+      if (d > 6) {
+        const ux = dx / d, uy = dy / d;
+        const ax = drag.x1, ay = drag.y1;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(ax - ux * 9 - uy * 4.5, ay - uy * 9 + ux * 4.5);
+        ctx.lineTo(ax - ux * 9 + uy * 4.5, ay - uy * 9 - ux * 4.5);
+        ctx.closePath();
+        ctx.fillStyle = 'rgba(79,227,208,.85)';
+        ctx.fill();
+        ctx.font = '11.5px "Segoe UI",sans-serif';
+        ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+        ctx.fillStyle = 'rgba(150,235,220,.9)';
+        ctx.fillText('v = ' + Math.round(Math.min(d * 3.2, 620)), drag.x1 + 12, drag.y1 - 12);
+      }
+    }
+
+    // 粒子
+    S.particles.forEach(p => {
+      const pos = p.q > 0;
+      const col = pos ? '#ff8a5c' : '#5cc8ff';
+      const dim = pos ? 'rgba(255,138,92,' : 'rgba(92,200,255,';
+      const tr = p.trail;
+      if (tr.length > 1) {
+        ctx.beginPath();
+        ctx.moveTo(tr[0].x, tr[0].y);
+        for (let i = 1; i < tr.length; i++) ctx.lineTo(tr[i].x, tr[i].y);
+        ctx.strokeStyle = dim + '0.5)';
+        ctx.lineWidth = 2;
+        ctx.lineJoin = 'round';
+        ctx.stroke();
+
+        const s0 = Math.max(0, tr.length - 45);
+        ctx.beginPath();
+        ctx.moveTo(tr[s0].x, tr[s0].y);
+        for (let i = s0; i < tr.length; i++) ctx.lineTo(tr[i].x, tr[i].y);
+        ctx.strokeStyle = col;
+        ctx.lineWidth = 1.6;
+        ctx.stroke();
+      }
+      const g = ctx.createRadialGradient(p.x, p.y, 0, p.x, p.y, 12);
+      g.addColorStop(0, dim + '0.55)');
+      g.addColorStop(1, dim + '0)');
+      ctx.fillStyle = g;
+      ctx.beginPath(); ctx.arc(p.x, p.y, 12, 0, Math.PI * 2); ctx.fill();
+
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+      ctx.strokeStyle = 'rgba(255,255,255,.6)'; ctx.lineWidth = 1; ctx.stroke();
+    });
+  }
+
+  /* ============================================================
+     8. 更新
+     ============================================================ */
+  let last = 0, acc = 0;
+  const FIXED = 1 / 240;
+
+  function update(dt) {
+    if (S.emitter) {
+      const e = S.emitter;
+      e.t += dt;
+      if (e.t >= e.every) {
+        e.t = 0;
+        const v = e.speeds[e.i % e.speeds.length];
+        e.i++;
+        const j = e.jitter || 0;
+        const ox = -Math.sin(e.ang) * (Math.random() - 0.5) * j;
+        const oy = Math.cos(e.ang) * (Math.random() - 0.5) * j;
+        spawnParticle(e.x + ox, e.y + oy, Math.cos(e.ang) * v, Math.sin(e.ang) * v, 1);
+      }
+    }
+
+    for (let i = S.particles.length - 1; i >= 0; i--) {
+      const p = S.particles[i];
+      pushParticle(p, dt);
+
+      const tr = p.trail;
+      const lp = tr[tr.length - 1];
+      if (!lp || (p.x - lp.x) ** 2 + (p.y - lp.y) ** 2 > 4) {
+        tr.push({ x: p.x, y: p.y });
+        if (tr.length > S.maxTrail) tr.shift();
+      }
+      if (p.x < -40 || p.x > W + 40 || p.y < -40 || p.y > H + 40) S.particles.splice(i, 1);
+    }
+  }
+
+  /* ============================================================
+     9. 交互
+     ============================================================ */
+  const $ = id => document.getElementById(id);
+  const TOOL_HINT = {
+    launch: '发射粒子（拖动）', pos: '放置正电荷', neg: '放置负电荷',
+    paint: '按住涂抹磁场', erase: '按住擦掉磁场', del: '点电荷删除'
+  };
+
+  document.querySelectorAll('.tool').forEach(b => {
+    b.addEventListener('click', () => {
+      S.tool = b.dataset.tool;
+      document.querySelectorAll('.tool').forEach(t => t.classList.toggle('on', t === b));
+      $('toolHint').textContent = TOOL_HINT[S.tool];
+    });
+  });
+
+  $('brushRange').addEventListener('input', e => {
+    S.brush = Number(e.target.value);
+    $('brushVal').textContent = S.brush.toFixed(1);
+  });
+
+  $('exRange').addEventListener('input', e => {
+    S.Ex = Number(e.target.value); $('exVal').textContent = S.Ex; S.dirtyE = true;
+  });
+  $('eyRange').addEventListener('input', e => {
+    S.Ey = Number(e.target.value); $('eyVal').textContent = S.Ey; S.dirtyE = true;
+  });
+  $('bRange').addEventListener('input', e => {
+    S.B = Number(e.target.value); $('bVal').textContent = S.B.toFixed(1); S.dirtyB = true;
+  });
+
+  $('bPause').addEventListener('click', e => {
+    S.running = !S.running;
+    e.currentTarget.textContent = S.running ? '暂停' : '继续';
+  });
+  $('bClear').addEventListener('click', () => {
+    S.particles.length = 0;
+    S.charges.length = 0;
+    S.emitter = null;
+    grid.fill(0);
+    S.Ex = 0; S.Ey = 0; S.B = 0;
+    $('exRange').value = 0; $('exVal').textContent = '0';
+    $('eyRange').value = 0; $('eyVal').textContent = '0';
+    $('bRange').value = 0; $('bVal').textContent = '0.0';
+    S.dirtyE = true; S.dirtyB = true;
+    document.querySelectorAll('.chip').forEach(c => c.classList.remove('on'));
+  });
+
+  /* ---------------- 画布交互 ---------------- */
+  let drag = null;
+
+  function pos(e) {
+    const r = cv.getBoundingClientRect();
+    return { x: e.clientX - r.left, y: e.clientY - r.top };
+  }
+
+  function paintAt(px, py, val) {
+    const rCells = 46 / (W / (NX - 1));
+    const cx = (px / W) * (NX - 1);
+    const cy = (py / H) * (NY - 1);
+    const i0 = Math.max(0, Math.floor(cx - rCells)), i1 = Math.min(NX - 1, Math.ceil(cx + rCells));
+    const j0 = Math.max(0, Math.floor(cy - rCells)), j1 = Math.min(NY - 1, Math.ceil(cy + rCells));
+    for (let j = j0; j <= j1; j++) {
+      for (let i = i0; i <= i1; i++) {
+        const d = Math.hypot(i - cx, j - cy);
+        if (d > rCells) continue;
+        const w = 1 - d / rCells;
+        const k = j * NX + i;
+        grid[k] += (val - grid[k]) * w * 0.85;
+      }
+    }
+    S.dirtyB = true;
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    const p = pos(e);
+    cv.setPointerCapture(e.pointerId);
+
+    if (S.tool === 'pos' || S.tool === 'neg') {
+      S.charges.push({ x: p.x, y: p.y, q: S.tool === 'pos' ? 1 : -1 });
+      S.dirtyE = true;
+      return;
+    }
+    if (S.tool === 'del') {
+      let best = -1, bd = 26 * 26;
+      S.charges.forEach((c, i) => {
+        const d = (c.x - p.x) ** 2 + (c.y - p.y) ** 2;
+        if (d < bd) { bd = d; best = i; }
+      });
+      if (best >= 0) { S.charges.splice(best, 1); S.dirtyE = true; }
+      return;
+    }
+    if (S.tool === 'paint' || S.tool === 'erase') {
+      drag = { mode: 'paint', val: S.tool === 'erase' ? 0 : S.brush, lx: p.x, ly: p.y };
+      paintAt(p.x, p.y, drag.val);
+      return;
+    }
+    drag = { mode: 'launch', x0: p.x, y0: p.y, x1: p.x, y1: p.y };
+  });
+
+  cv.addEventListener('pointermove', e => {
+    if (!drag) return;
+    const p = pos(e);
+    if (drag.mode === 'paint') {
+      const dx = p.x - drag.lx, dy = p.y - drag.ly;
+      const d = Math.hypot(dx, dy);
+      const n = Math.max(1, Math.ceil(d / 12));
+      for (let s = 1; s <= n; s++) {
+        paintAt(drag.lx + dx * s / n, drag.ly + dy * s / n, drag.val);
+      }
+      drag.lx = p.x; drag.ly = p.y;
+    } else {
+      drag.x1 = p.x; drag.y1 = p.y;
+    }
+  });
+
+  const endDrag = () => {
+    if (!drag) return;
+    if (drag.mode === 'launch') {
+      const dx = drag.x1 - drag.x0, dy = drag.y1 - drag.y0;
+      const d = Math.hypot(dx, dy);
+      if (d > 6) {
+        let vx = dx * 3.2, vy = dy * 3.2;
+        const sp = Math.hypot(vx, vy), cap = 620;
+        if (sp > cap) { vx *= cap / sp; vy *= cap / sp; }
+        spawnParticle(drag.x0, drag.y0, vx, vy, 1);
+      }
+    }
+    drag = null;
+  };
+  cv.addEventListener('pointerup', endDrag);
+  cv.addEventListener('pointercancel', () => { drag = null; });
+
+  /* ============================================================
+     10. 预设
+     ============================================================ */
+  function setField(ex, ey, b) {
+    S.Ex = ex; S.Ey = ey; S.B = b;
+    $('exRange').value = ex; $('exVal').textContent = ex;
+    $('eyRange').value = ey; $('eyVal').textContent = ey;
+    $('bRange').value = b; $('bVal').textContent = b.toFixed(1);
+    S.dirtyE = true;
+  }
+
+  function fillB(fn) {
+    for (let j = 0; j < NY; j++) {
+      for (let i = 0; i < NX; i++) {
+        const x = (i / (NX - 1)) * W, y = (j / (NY - 1)) * H;
+        grid[j * NX + i] = fn(x, y);
+      }
+    }
+    S.dirtyB = true;
+  }
+
+  const PRESETS = [
+    {
+      t: '蛇形',
+      run() {
+        setField(0, 0, 0);
+        S.charges.length = 0;
+        fillB((x) => (Math.floor(x / 160) % 2 ? -2.0 : 2.0));
+        S.emitter = { x: 90, y: H * 0.5, ang: 0, speeds: [200], i: 0, every: 1.1, t: 0.6, jitter: 6 };
+      }
+    },
+    {
+      t: '磁场墙',
+      run() {
+        setField(0, 0, 0);
+        S.charges.length = 0;
+        fillB((x) => (Math.abs(x - W * 0.62) < 70 ? 4.5 : 0));
+        S.emitter = { x: 70, y: H * 0.5, ang: 0, speeds: [260], i: 0, every: 0.9, t: 0, jitter: 110 };
+      }
+    },
+    {
+      t: '匀强回旋',
+      run() {
+        setField(0, 0, 2.0);
+        S.charges.length = 0;
+        grid.fill(0); S.dirtyB = true;
+        S.emitter = { x: W * 0.32, y: H * 0.55, ang: -Math.PI / 2, speeds: [250], i: 0, every: 1.4, t: 0 };
+      }
+    },
+    {
+      t: '速度选择器',
+      run() {
+        setField(0, 300, 2.0);
+        S.charges.length = 0;
+        grid.fill(0); S.dirtyB = true;
+        S.emitter = { x: 80, y: H * 0.62, ang: 0, speeds: [110, 150, 210], i: 0, every: 0.85, t: 0 };
+      }
+    },
+    {
+      t: '电荷散射',
+      run() {
+        setField(0, 0, 0);
+        grid.fill(0); S.dirtyB = true;
+        S.charges.length = 0;
+        S.charges.push({ x: W * 0.58, y: H * 0.3, q: 3 });
+        S.emitter = { x: 70, y: H * 0.55, ang: 0, speeds: [240], i: 0, every: 0.55, t: 0, jitter: 52 };
+      }
+    }
+  ];
+
+  const presetBox = $('presets');
+  PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = p.t;
+    b.addEventListener('click', () => {
+      S.particles.length = 0;
+      p.run();
+      document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === b));
+    });
+    presetBox.appendChild(b);
+  });
+
+  /* ============================================================
+     11. 主循环
+     ============================================================ */
+  function loop(now) {
+    fit();
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now;
+
+    if (S.running) {
+      acc += dt;
+      let guard = 0;
+      while (acc >= FIXED && guard++ < 60) { update(FIXED); acc -= FIXED; }
+    }
+
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  fit();
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
+
+

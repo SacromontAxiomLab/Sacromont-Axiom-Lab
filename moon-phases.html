@@ -1,0 +1,447 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>月相 · 轨道与阴影 — SacroMont</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48Y2lyY2xlIGN4PSIzMiIgY3k9IjMyIiByPSIxNyIgZmlsbD0iIzRmZTNkMCIvPjxjaXJjbGUgY3g9IjQwIiBjeT0iMjUiIHI9IjE0IiBmaWxsPSIjMDcwYjEyIi8+PC9zdmc+">
+<style>
+  :root{--bg:#05070d;--line:rgba(255,255,255,.09);--text:#e7eefb;--muted:#8394b0;--teal:#4fe3d0;--amber:#d98150}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .pic{width:32px;height:32px;border-radius:8px;flex:0 0 32px;display:block}
+  .ttl h1{font-size:19px;margin:0 0 2px;line-height:1.15}
+  .ttl h1 span{font-size:12px;font-weight:400;color:var(--muted);margin-left:5px}
+  .ttl .hint{font-size:11.5px;margin:0;color:var(--muted)}
+  .grow{flex:1}
+  button{font:inherit;font-size:11.5px;color:#c8d6ea;background:rgba(255,255,255,.05);border:1px solid var(--line);
+         border-radius:8px;padding:5px 10px;cursor:pointer;transition:.15s}
+  button:hover{border-color:rgba(79,227,208,.5);color:#eafdfa}
+  main{flex:1;display:flex;min-height:0}
+  .stage{flex:1;position:relative;min-width:0}
+  canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+  canvas:active{cursor:grabbing}
+  .panel{width:272px;flex:0 0 272px;border-left:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:11px;background:rgba(255,255,255,.012);overflow-y:auto}
+  .box{border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:9px 10px 11px;background:rgba(255,255,255,.018)}
+  .box-t{font-size:10.5px;letter-spacing:.13em;color:#e2ecfa;font-weight:600;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .box-t:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+  .lab{font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;display:flex;justify-content:space-between;align-items:baseline;gap:6px}
+  .lab b{color:#8ff5e6;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums;font-size:11px;padding:2px 8px;border-radius:6px;min-width:38px;text-align:center;border:1px solid rgba(79,227,208,.26);background:rgba(79,227,208,.08)}
+  input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.12);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--teal);cursor:pointer;box-shadow:0 0 9px rgba(79,227,208,.6)}
+  .row{display:flex;gap:7px}
+  .row button{flex:1}
+  .phase-wrap{display:flex;flex-direction:column;align-items:center;gap:6px}
+  .phase-wrap canvas{width:180px;height:180px;flex:0 0 auto}
+  .phase-name{font-size:14px;color:#dfe9f8;letter-spacing:.06em}
+  .stats{display:grid;gap:5px;font-size:11px;color:#9fb0c9}
+  .stats div{display:flex;justify-content:space-between}
+  .stats b{color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}
+  .badge{display:inline-block;padding:3px 8px;border-radius:999px;font-size:10.5px;letter-spacing:.06em;border:1px solid rgba(255,255,255,.12);color:#8394b0}
+  .badge.hot{border-color:rgba(217,129,80,.6);color:#f0c08f;background:rgba(217,129,80,.12)}
+  .tip{font-size:10px;color:#5f7091;line-height:1.55;margin-top:auto;padding-top:8px}
+  @media (max-width:820px){
+    html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+    body{display:block}
+    main{display:flex;flex-direction:column}
+    .stage{width:100%;height:56vh;min-height:56vh;flex:none}
+    .panel{width:100%;border-left:0;border-top:1px solid var(--line);max-height:none;overflow:visible}
+    header{padding:8px 11px;gap:7px}
+    header h1{font-size:16.5px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#070b12"/><circle cx="32" cy="32" r="17" fill="#4fe3d0"/><circle cx="41" cy="25" r="14" fill="#070b12"/></svg>
+  <div class="ttl">
+    <h1>月相 <span>· 轨道与阴影</span></h1>
+    <p class="hint">拖动月亮，看它亮的那一半朝向哪里；把轨道摆平，看为什么不是每月都有月食</p>
+  </div>
+</header>
+<main>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <aside class="panel">
+    <div class="box">
+      <div class="box-t">轨道</div>
+      <div class="lab">轨道倾角 <b id="vInc">5.1°</b></div>
+      <input id="inc" type="range" min="0" max="10" step="0.1" value="5.14">
+      <div class="lab" style="margin-top:8px">交点取向 <b id="vNode">30°</b></div>
+      <input id="node" type="range" min="0" max="360" step="1" value="30">
+    </div>
+
+    <div class="box">
+      <div class="box-t">时间</div>
+      <div class="row">
+        <button id="play">暂停</button>
+        <button id="reset">复位</button>
+      </div>
+      <div class="lab" style="margin-top:8px">速度 <b id="vSpeed">1.0 天/秒</b></div>
+      <input id="speed" type="range" min="0.2" max="5" step="0.1" value="1">
+    </div>
+
+    <div class="box">
+      <div class="box-t">从地球看</div>
+      <div class="phase-wrap">
+        <canvas id="phase"></canvas>
+        <div class="phase-name" id="phaseName">—</div>
+      </div>
+    </div>
+
+    <div class="box">
+      <div class="box-t">读数</div>
+      <div class="stats">
+        <div><span>月龄</span><b id="sAge">—</b></div>
+        <div><span>照明</span><b id="sLit">—</b></div>
+        <div><span>月地距离</span><b id="sDist">60 地球半径</b></div>
+        <div><span>事件</span><b><span class="badge" id="sEvent">—</span></b></div>
+      </div>
+    </div>
+
+    <div class="tip">拖画布里的月亮可以停在任意位置。<br>把「交点取向」拖到 0°，看看月食和日食什么时候发生。</div>
+  </aside>
+</main>
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var pc = document.getElementById('phase'), pctx = pc.getContext('2d');
+  var W = 0, H = 0, DPR = 1, cx = 0, cy = 0, Rpx = 200, eR = 20, mR = 8;
+
+  var BETA = 26 * Math.PI / 180;        // 视角俯角（0=正上方，90=平视）
+  var SYNODIC = 29.5306;                // 朔望月（天）
+  var state = { theta: 1.1, inc: 5.14, node: 30, playing: true, speed: 1.0, drag: false, last: 0 };
+
+  /* ---------- 几何 ---------- */
+  function geomFor(){
+    var i = state.inc * Math.PI / 180;
+    var O = state.node * Math.PI / 180;
+    return {
+      i: i, O: O,
+      ux: Math.cos(O), uy: Math.sin(O),
+      wx: -Math.sin(O) * Math.cos(i), wy: Math.cos(O) * Math.cos(i), wz: Math.sin(i)
+    };
+  }
+  function moonDir(th, g){
+    var c = Math.cos(th), s = Math.sin(th);
+    return { x: c * g.ux + s * g.wx, y: c * g.uy + s * g.wy, z: s * g.wz };
+  }
+  function proj(m){
+    return {
+      x: cx + m.x * Rpx,
+      y: cy + (m.y * Math.cos(BETA) - m.z * Math.sin(BETA)) * Rpx
+    };
+  }
+
+  /* ---------- 尺寸 ---------- */
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var r = cv.parentElement.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    cx = W * 0.42; cy = H * 0.50;
+    Rpx = Math.min(W * 0.32, H * 0.34);
+    eR = Math.max(9, Rpx * 0.105);
+    mR = Math.max(5, eR * 0.42);
+    pc.width = Math.round(180 * DPR); pc.height = Math.round(180 * DPR);
+    pctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+  }
+
+  /* ---------- 主视图 ---------- */
+  function drawScene(){
+    ctx.clearRect(0, 0, W, H);
+    var g = geomFor();
+    var m = moonDir(state.theta, g);
+    var mp = proj(m);
+
+    /* 太阳光：从左往右的平行光 */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,214,150,.16)';
+    ctx.fillStyle = 'rgba(255,214,150,.16)';
+    ctx.lineWidth = 1;
+    for (var k = -4; k <= 4; k++){
+      var y = cy + k * Rpx * 0.13;
+      var x0 = cx - Rpx * 2.5, x1 = cx - Rpx * 1.08;
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(x1, y); ctx.lineTo(x1 - 7, y - 3.2); ctx.lineTo(x1 - 7, y + 3.2); ctx.closePath(); ctx.fill();
+    }
+    ctx.font = '11px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(255,214,150,.55)';
+    ctx.textAlign = 'left';
+    ctx.fillText('太阳光 →', 16, 22);
+    ctx.restore();
+
+    /* 地球本影 / 半影：从地球往右收拢 */
+    var L = Rpx * 2.6;
+    function halfPen(d){ return eR * (1 + 0.283 * d / Rpx); }
+    function halfUmb(d){ return Math.max(0, eR * (1 - d / (3.65 * Rpx))); }
+    ctx.save();
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - eR);
+    for (var d = 0; d <= L; d += 6) ctx.lineTo(cx + d, cy - halfPen(d));
+    ctx.lineTo(cx + L, cy);
+    for (var d2 = L; d2 >= 0; d2 -= 6) ctx.lineTo(cx + d2, cy + halfPen(d2));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0,0,0,.22)';
+    ctx.fill();
+
+    ctx.beginPath();
+    ctx.moveTo(cx, cy - eR);
+    for (var d3 = 0; d3 <= L; d3 += 6) ctx.lineTo(cx + d3, cy - halfUmb(d3));
+    ctx.lineTo(cx + L, cy);
+    for (var d4 = L; d4 >= 0; d4 -= 6) ctx.lineTo(cx + d4, cy + halfUmb(d4));
+    ctx.closePath();
+    ctx.fillStyle = 'rgba(0,0,0,.5)';
+    ctx.fill();
+    ctx.restore();
+
+    /* 交点线（轨道面与黄道面的交线） */
+    ctx.save();
+    ctx.setLineDash([3, 7]);
+    ctx.strokeStyle = 'rgba(255,255,255,.16)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    var np0 = proj({ x: -g.ux, y: -g.uy, z: 0 });
+    var np1 = proj({ x: g.ux, y: g.uy, z: 0 });
+    ctx.moveTo(np0.x, np0.y); ctx.lineTo(np1.x, np1.y); ctx.stroke();
+    ctx.restore();
+
+    /* 轨道 */
+    ctx.save();
+    ctx.setLineDash([2, 6]);
+    ctx.strokeStyle = 'rgba(255,255,255,.13)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (var t = 0; t <= Math.PI * 2 + 0.01; t += 0.03){
+      var p = proj(moonDir(t, g));
+      t === 0 ? ctx.moveTo(p.x, p.y) : ctx.lineTo(p.x, p.y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    /* 地球（左亮右暗） */
+    var eGlow = ctx.createRadialGradient(cx - eR * 0.2, cy, eR * 0.8, cx, cy, eR * 2.1);
+    eGlow.addColorStop(0, 'rgba(90,170,255,.16)');
+    eGlow.addColorStop(1, 'rgba(90,170,255,0)');
+    ctx.fillStyle = eGlow;
+    ctx.beginPath(); ctx.arc(cx, cy, eR * 2.1, 0, Math.PI * 2); ctx.fill();
+
+    var eg = ctx.createLinearGradient(cx - eR, 0, cx + eR, 0);
+    eg.addColorStop(0, '#3f86c9'); eg.addColorStop(0.45, '#255d94'); eg.addColorStop(1, '#0a1626');
+    ctx.beginPath(); ctx.arc(cx, cy, eR, 0, Math.PI * 2); ctx.fillStyle = eg; ctx.fill();
+    ctx.beginPath(); ctx.arc(cx, cy, eR, -Math.PI / 2, Math.PI / 2); ctx.closePath();
+    ctx.fillStyle = 'rgba(2,6,14,.55)'; ctx.fill();
+
+    /* 月亮 */
+    var inUmb = false, inPen = false, inSolar = false;
+    var uR = halfUmb(m.x * Rpx);
+    var rho = Math.hypot(m.y, m.z) * Rpx;
+    if (m.x > 0 && rho < uR + mR * 0.8){ inUmb = true; }
+    if (m.x > 0 && !inUmb && rho < halfPen(m.x * Rpx) + mR * 0.5){ inPen = true; }
+    if (m.x < 0 && rho < eR * 1.05){ inSolar = true; }
+
+    /* 地球→月亮的视线 */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(255,255,255,.08)';
+    ctx.setLineDash([2, 5]);
+    ctx.beginPath(); ctx.moveTo(cx, cy); ctx.lineTo(mp.x, mp.y); ctx.stroke();
+    ctx.restore();
+
+    /* 月球本体 */
+    ctx.save();
+    if (inUmb) ctx.shadowColor = 'rgba(200,80,50,.65)';
+    else ctx.shadowColor = 'rgba(196,210,230,.35)';
+    ctx.shadowBlur = 14;
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, mR, 0, Math.PI * 2);
+    ctx.fillStyle = inUmb ? '#5a2a26' : '#141d2e'; ctx.fill();
+    ctx.restore();
+
+    ctx.save();
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, mR, 0, Math.PI * 2); ctx.clip();
+    ctx.beginPath();
+    ctx.arc(mp.x, mp.y, mR, -Math.PI / 2, Math.PI / 2, true);
+    ctx.closePath();
+    ctx.fillStyle = inUmb ? '#c9785a' : (inPen ? '#c9bfa8' : '#f4f1ea');
+    ctx.fill();
+    ctx.restore();
+
+    ctx.beginPath(); ctx.arc(mp.x, mp.y, mR, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(255,255,255,.25)'; ctx.lineWidth = 1; ctx.stroke();
+
+    /* 标签 */
+    ctx.font = '11px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillStyle = 'rgba(200,214,235,.55)';
+    ctx.fillText('地球', cx, cy + eR + 18);
+    ctx.fillStyle = 'rgba(200,214,235,.42)';
+    ctx.fillText('月球轨道', cx, cy + Rpx * 1.16 + 6);
+
+    /* 事件 */
+    var ev = inUmb ? '月食' : (inSolar ? '日食' : '');
+    ctx.textAlign = 'right';
+    ctx.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
+    if (ev){
+      ctx.fillStyle = 'rgba(240,192,143,.92)';
+      ctx.fillText(ev + '！', W - 16, 24);
+    }
+    state._event = ev;
+  }
+
+  /* ---------- 从地球看 ---------- */
+  function drawPhase(f, waxing){
+    var w = 180, h = 180, px = w / 2, py = h / 2, R = 58;
+    pctx.clearRect(0, 0, w, h);
+    var gl = pctx.createRadialGradient(px, py, R * 0.7, px, py, R * 1.7);
+    gl.addColorStop(0, 'rgba(226,232,240,.10)'); gl.addColorStop(1, 'rgba(226,232,240,0)');
+    pctx.fillStyle = gl; pctx.beginPath(); pctx.arc(px, py, R * 1.7, 0, Math.PI * 2); pctx.fill();
+
+    pctx.beginPath(); pctx.arc(px, py, R, 0, Math.PI * 2);
+    pctx.fillStyle = '#0d1523'; pctx.fill();
+
+    pctx.save();
+    pctx.beginPath(); pctx.arc(px, py, R, 0, Math.PI * 2); pctx.clip();
+    var LIGHT = '#e9eef6';
+    var rx = R * Math.abs(2 * f - 1);
+
+    pctx.beginPath();
+    if (waxing) pctx.arc(px, py, R, -Math.PI / 2, Math.PI / 2, false);
+    else pctx.arc(px, py, R, Math.PI / 2, Math.PI * 1.5, false);
+    pctx.closePath(); pctx.fillStyle = LIGHT; pctx.fill();
+
+    if (f < 0.5){
+      pctx.beginPath();
+      if (waxing) pctx.ellipse(px, py, rx, R, 0, -Math.PI / 2, Math.PI / 2);
+      else pctx.ellipse(px, py, rx, R, 0, Math.PI / 2, Math.PI * 1.5);
+      pctx.closePath(); pctx.fillStyle = '#0d1523'; pctx.fill();
+    } else {
+      pctx.beginPath();
+      if (waxing) pctx.ellipse(px, py, rx, R, 0, Math.PI / 2, Math.PI * 1.5);
+      else pctx.ellipse(px, py, rx, R, 0, -Math.PI / 2, Math.PI / 2);
+      pctx.closePath(); pctx.fillStyle = LIGHT; pctx.fill();
+    }
+
+    /* 月面细节 */
+    pctx.fillStyle = 'rgba(140,155,180,.16)';
+    pctx.beginPath(); pctx.arc(px - 16, py - 12, 9, 0, Math.PI * 2); pctx.fill();
+    pctx.beginPath(); pctx.arc(px + 12, py + 10, 6, 0, Math.PI * 2); pctx.fill();
+    pctx.beginPath(); pctx.arc(px - 4, py + 22, 5, 0, Math.PI * 2); pctx.fill();
+    pctx.restore();
+
+    pctx.beginPath(); pctx.arc(px, py, R, 0, Math.PI * 2);
+    pctx.strokeStyle = 'rgba(255,255,255,.14)'; pctx.lineWidth = 1; pctx.stroke();
+  }
+
+  /* ---------- 读数 ---------- */
+  var el = {
+    inc: document.getElementById('inc'), node: document.getElementById('node'), speed: document.getElementById('speed'),
+    vInc: document.getElementById('vInc'), vNode: document.getElementById('vNode'), vSpeed: document.getElementById('vSpeed'),
+    play: document.getElementById('play'), reset: document.getElementById('reset'),
+    phaseName: document.getElementById('phaseName'), sAge: document.getElementById('sAge'), sLit: document.getElementById('sLit'), sEvent: document.getElementById('sEvent')
+  };
+
+  function phaseNameOf(p){
+    if (p < 0.02 || p > 0.98) return '新月';
+    if (p < 0.23) return '蛾眉月';
+    if (p < 0.27) return '上弦月';
+    if (p < 0.48) return '盈凸月';
+    if (p < 0.52) return '满月';
+    if (p < 0.73) return '亏凸月';
+    if (p < 0.77) return '下弦月';
+    return '残月';
+  }
+
+  function updateReadouts(){
+    var g = geomFor();
+    var m = moonDir(state.theta, g);
+    var m2 = moonDir(state.theta + 0.02, g);
+    var waxing = m2.x > m.x;
+    var f = (1 + m.x) / 2;
+    f = Math.max(0, Math.min(1, f));
+    var E = Math.acos(Math.max(-1, Math.min(1, -m.x)));
+    var p = (waxing ? E : 2 * Math.PI - E) / (2 * Math.PI);
+    var age = p * SYNODIC;
+
+    drawPhase(f, waxing);
+    el.phaseName.textContent = phaseNameOf(p);
+    el.sAge.textContent = age.toFixed(1) + ' 天';
+    el.sLit.textContent = Math.round(f * 100) + '%';
+    el.sLit.textContent = Math.round(f * 100) + '%';
+
+    var ev = state._event || '';
+    el.sEvent.textContent = ev || '无';
+    el.sEvent.className = 'badge' + (ev ? ' hot' : '');
+    el.vInc.textContent = state.inc.toFixed(1) + '°';
+    el.vNode.textContent = Math.round(state.node) + '°';
+    el.vSpeed.textContent = state.speed.toFixed(1) + ' 天/秒';
+  }
+
+  /* ---------- 交互 ---------- */
+  function pointerTheta(px, py){
+    var g = geomFor();
+    var best = 0, bd = 1e9;
+    for (var k = 0; k < 360; k++){
+      var th = k * Math.PI / 180;
+      var p = proj(moonDir(th, g));
+      var d = (p.x - px) * (p.x - px) + (p.y - py) * (p.y - py);
+      if (d < bd){ bd = d; best = th; }
+    }
+    for (var it = 0; it < 20; it++){
+      var step = Math.PI / 360 / Math.pow(2, it);
+      for (var sgn = -1; sgn <= 1; sgn += 2){
+        var th2 = best + sgn * step;
+        var p2 = proj(moonDir(th2, g));
+        var d2 = (p2.x - px) * (p2.x - px) + (p2.y - py) * (p2.y - py);
+        if (d2 < bd){ bd = d2; best = th2; }
+      }
+    }
+    return best;
+  }
+  cv.addEventListener('pointerdown', function(e){
+    var r = cv.getBoundingClientRect();
+    state.drag = true;
+    state.theta = pointerTheta(e.clientX - r.left, e.clientY - r.top);
+    cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', function(e){
+    if (!state.drag) return;
+    var r = cv.getBoundingClientRect();
+    state.theta = pointerTheta(e.clientX - r.left, e.clientY - r.top);
+  });
+  cv.addEventListener('pointerup', function(){ state.drag = false; });
+  cv.addEventListener('pointercancel', function(){ state.drag = false; });
+
+  el.inc.addEventListener('input', function(){ state.inc = +el.inc.value; });
+  el.node.addEventListener('input', function(){ state.node = +el.node.value; });
+  el.speed.addEventListener('input', function(){ state.speed = +el.speed.value; });
+  el.play.addEventListener('click', function(){
+    state.playing = !state.playing;
+    el.play.textContent = state.playing ? '暂停' : '播放';
+  });
+  el.reset.addEventListener('click', function(){
+    state.theta = 1.1; state.inc = 5.14; state.node = 30; state.speed = 1;
+    el.inc.value = 5.14; el.node.value = 30; el.speed.value = 1;
+    state.playing = true; el.play.textContent = '暂停';
+  });
+
+  /* ---------- 主循环 ---------- */
+  function loop(now){
+    if (!state.last) state.last = now;
+    var dt = Math.min(0.05, (now - state.last) / 1000);
+    state.last = now;
+    if (state.playing && !state.drag){
+      state.theta += (2 * Math.PI / SYNODIC) * dt * state.speed;
+    }
+    drawScene();
+    updateReadouts();
+    requestAnimationFrame(loop);
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

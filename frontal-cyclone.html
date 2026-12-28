@@ -1,0 +1,938 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>气旋 · 锋面 · 锋面气旋 — SacroMont</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48cGF0aCBkPSJNMzIgMTQgTDUwIDQ2IEwyMCA0NiBaIiBmaWxsPSJub25lIiBzdHJva2U9IiM0ZmUzZDAiIHN0cm9rZS13aWR0aD0iMi40Ii8+PHBhdGggZD0iTTggMjggTDI0IDI4IE0xMiAzMiBMMjAgMzIiIHN0cm9rZT0iI2ZmZmZmZiIgc3Ryb2tlLXdpZHRoPSIyIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz48L3N2Zz4=">
+<style>
+  :root{--bg:#05070d;--line:rgba(255,255,255,.09);--text:#e7eefb;--muted:#8394b0;--teal:#4fe3d0;--amber:#d98150;--warm:#e8a36a;--cold:#6f9bd6}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .pic{width:32px;height:32px;border-radius:8px;flex:0 0 32px;display:block}
+  .ttl h1{font-size:19px;margin:0 0 2px;line-height:1.15}
+  .ttl h1 span{font-size:12px;font-weight:400;color:var(--muted);margin-left:5px}
+  .ttl .hint{font-size:11.5px;margin:0;color:var(--muted)}
+  .grow{flex:1}
+  .tabs{display:flex;gap:4px;padding:8px 16px 0;border-bottom:1px solid var(--line);background:rgba(255,255,255,.012)}
+  .tab{font:inherit;font-size:12.5px;letter-spacing:.04em;color:#93a4be;background:none;border:0;border-bottom:2px solid transparent;
+       padding:7px 14px 9px;cursor:pointer;transition:.15s;border-radius:6px 6px 0 0}
+  .tab:hover{color:#cfe0f5}
+  .tab.on{color:var(--teal);border-bottom-color:var(--teal);background:rgba(79,227,208,.05)}
+  main{flex:1;display:flex;min-height:0}
+  .stage{flex:1;position:relative;min-width:0}
+  canvas{display:block;width:100%;height:100%}
+  .panel{width:288px;flex:0 0 288px;border-left:1px solid var(--line);padding:12px 14px;display:flex;flex-direction:column;gap:11px;background:rgba(255,255,255,.012);overflow-y:auto}
+  .box{border:1px solid rgba(255,255,255,.09);border-radius:11px;padding:9px 10px 11px;background:rgba(255,255,255,.018)}
+  .box-t{font-size:10.5px;letter-spacing:.13em;color:#e2ecfa;font-weight:600;text-transform:uppercase;margin-bottom:8px;display:flex;align-items:center;gap:7px}
+  .box-t:after{content:"";flex:1;height:1px;background:rgba(255,255,255,.07)}
+  .lab{font-size:10.5px;letter-spacing:.1em;color:var(--muted);text-transform:uppercase;margin-bottom:5px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .lab b{color:#8ff5e6;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums;font-size:11px}
+  input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.12);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--teal);cursor:pointer;box-shadow:0 0 9px rgba(79,227,208,.6)}
+  .row{display:flex;gap:7px}
+  .chips{display:flex;flex-wrap:wrap;gap:5px}
+  .chip{font-size:10.5px;padding:5px 9px;border-radius:7px;border:1px solid var(--line);color:#a9bcd6;background:rgba(255,255,255,.03);cursor:pointer;white-space:nowrap;user-select:none}
+  .chip:hover{border-color:rgba(79,227,208,.4)}
+  .chip.on{border-color:rgba(79,227,208,.7);background:rgba(79,227,208,.14);color:#eafdfa}
+  button.btn{font:inherit;font-size:11.5px;color:#c8d6ea;background:rgba(255,255,255,.05);border:1px solid var(--line);border-radius:8px;padding:5px 10px;cursor:pointer;flex:1}
+  button.btn:hover{border-color:rgba(79,227,208,.5);color:#eafdfa}
+  .notes{margin:0;padding:0 0 0 15px;font-size:11.5px;line-height:1.9;color:#a8b8d0}
+  .notes li{margin-bottom:3px}
+  .notes b{color:#dfe9f8;font-weight:600}
+  .stats{display:grid;gap:5px;font-size:11px;color:#9fb0c9}
+  .stats div{display:flex;justify-content:space-between;gap:8px}
+  .stats b{color:var(--teal);font-weight:600;font-variant-numeric:tabular-nums}
+  .spark-wrap{margin-top:8px}
+  .spark-wrap canvas{width:100%;height:62px;display:block;border-radius:7px;background:rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.06)}
+  .spark-lab{font-size:9.5px;color:#5f7091;margin-top:4px;display:flex;justify-content:space-between}
+  .tip{font-size:10px;color:#5f7091;line-height:1.55;margin-top:auto;padding-top:8px}
+  @media (max-width:820px){
+    html,body{height:auto;min-height:100%;overflow-x:hidden;overflow-y:auto}
+    body{display:block}
+    .tabs{padding:8px 12px 0}
+    main{display:flex;flex-direction:column}
+    .stage{width:100%;height:54vh;min-height:54vh;flex:none}
+    .panel{width:100%;border-left:0;border-top:1px solid var(--line);overflow:visible}
+    header{padding:8px 11px;gap:7px}
+    header h1{font-size:16.5px}
+  }
+</style>
+</head>
+<body>
+<header>
+  <svg class="pic" viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="15" fill="#070b12"/><path d="M32 14 L50 46 L20 46 Z" fill="none" stroke="#4fe3d0" stroke-width="2.4"/><path d="M8 28 L24 28 M12 32 L20 32" stroke="#fff" stroke-width="2" stroke-linecap="round"/></svg>
+  <div class="ttl">
+    <h1>气旋 · 锋面 <span>· 锋面气旋</span></h1>
+    <p class="hint">风怎么偏、水汽怎么凝、雨落在哪——拖一拖就看见</p>
+  </div>
+</header>
+
+<div class="tabs" id="tabs">
+  <button class="tab on" data-tab="cyclone">气旋</button>
+  <button class="tab" data-tab="front">锋面</button>
+  <button class="tab" data-tab="fc">锋面气旋</button>
+</div>
+
+<main>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <aside class="panel"><div id="controls"></div></aside>
+</main>
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var tabsEl = document.getElementById('tabs'), ctrlEl = document.getElementById('controls');
+  var W = 0, H = 0, DPR = 1, U = 0;
+
+  var S = {
+    tab: 'cyclone',
+    hemi: 'N',
+    lat: 40, grad: 1.2, fric: 0.45,
+    playing: true, speed: 1, t: 0,
+    showIso: true, showWind: true, showForce: false, showParts: true,
+    lcx: 0.5, lcy: 0.5,
+    front: 'cold', slope: 0.7, humid: 0.55, dT: 12,
+    showRain: true, showCloud: true,
+    fcT: 0
+  };
+
+  function clamp(v, a, b){ return Math.max(a, Math.min(b, v)); }
+  function lerp(a, b, t){ return a + (b - a) * t; }
+
+  /* ================= 通用 ================= */
+  function resize(){
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    var r = cv.parentElement.getBoundingClientRect();
+    W = r.width; H = r.height;
+    cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    U = Math.min(W, H);
+  }
+
+  var sprites = {};
+  function soft(){
+    if (sprites.soft) return sprites.soft;
+    var s = 64, c = document.createElement('canvas');
+    c.width = s; c.height = s;
+    var g = c.getContext('2d');
+    var grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grd.addColorStop(0, 'rgba(255,255,255,.85)');
+    grd.addColorStop(0.4, 'rgba(225,235,255,.38)');
+    grd.addColorStop(1, 'rgba(200,220,255,0)');
+    g.fillStyle = grd; g.fillRect(0, 0, s, s);
+    sprites.soft = c;
+    return c;
+  }
+  function glowDot(x, y, r, color){
+    ctx.save();
+    ctx.globalAlpha = 0.5;
+    ctx.fillStyle = color;
+    ctx.beginPath(); ctx.arc(x, y, r, 0, Math.PI * 2); ctx.fill();
+    ctx.restore();
+  }
+
+  function label(txt, x, y, color, size, align){
+    ctx.save();
+    ctx.font = (size || 11) + 'px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = color || 'rgba(200,214,235,.7)';
+    ctx.textAlign = align || 'left';
+    ctx.fillText(txt, x, y);
+    ctx.restore();
+  }
+
+  /* ================= ① 气旋 ================= */
+  var cycParts = [], cycR = 0;
+
+  function cycCenter(){
+    return { x: clamp(S.lcx, 0.25, 0.75) * W, y: clamp(S.lcy, 0.25, 0.75) * H, R: U * 0.34 };
+  }
+  function newCycParticle(c){
+    var a = Math.random() * Math.PI * 2;
+    var rr = c.R * (0.55 + Math.random() * 0.6);
+    return { x: c.x + Math.cos(a) * rr, y: c.y + Math.sin(a) * rr, vx: 0, vy: 0, tr: [], ttl: 2 + Math.random() * 4 };
+  }
+  function reseedCyc(){
+    cycParts = [];
+    var c = cycCenter();
+    for (var i = 0; i < 150; i++) cycParts.push(newCycParticle(c));
+  }
+  function cycField(x, y, c){
+    var dx = x - c.x, dy = y - c.y, r = Math.hypot(dx, dy) || 1;
+    var f = Math.sin(S.lat * Math.PI / 180) * (S.hemi === 'N' ? 1 : -1);
+    var defl = f * 76 * (1 - 0.45 * S.fric);
+    var rad = defl * Math.PI / 180;
+    var ix = -dx / r, iy = -dy / r;
+    var cs = Math.cos(rad), sn = Math.sin(rad);
+    return {
+      x: ix * cs - iy * sn,
+      y: ix * sn + iy * cs,
+      sp: S.grad / (0.42 + (r / c.R) * 0.85) * (1 - 0.22 * S.fric)
+    };
+  }
+  function stepCyc(dt){
+    var c = cycCenter();
+    cycR = c.R;
+    var f = Math.sin(S.lat * Math.PI / 180) * (S.hemi === 'N' ? 1 : -1);
+    var mu = 0.18 + S.fric * 0.55;
+    var g = 80 * S.grad;
+    var steps = 2, h = Math.min(dt, 0.033) / steps;
+    for (var s = 0; s < steps; s++){
+      for (var i = 0; i < cycParts.length; i++){
+        var p = cycParts[i];
+        var dx = c.x - p.x, dy = c.y - p.y, r = Math.hypot(dx, dy) || 1;
+        var ax = -(dx / r) * g + f * (-p.vy) - mu * p.vx;
+        var ay = -(dy / r) * g + f * (p.vx) - mu * p.vy;
+        p.vx += ax * h; p.vy += ay * h;
+        p.x += p.vx * h; p.y += p.vy * h;
+        p.tr.push(p.x, p.y); if (p.tr.length > 26) p.tr.splice(0, 2);
+        p.ttl -= h;
+        if (r < 6 || p.ttl < 0 || Math.hypot(p.x - c.x, p.y - c.y) > c.R * 1.7){
+          cycParts[i] = newCycParticle(c);
+        }
+      }
+    }
+  }
+
+  function drawCyclone(dt){
+    ctx.clearRect(0, 0, W, H);
+    var c = cycCenter();
+
+    var grd = ctx.createRadialGradient(c.x, c.y, 10, c.x, c.y, c.R * 1.8);
+    grd.addColorStop(0, 'rgba(40,90,140,.16)');
+    grd.addColorStop(1, 'rgba(40,90,140,0)');
+    ctx.fillStyle = grd; ctx.fillRect(0, 0, W, H);
+
+    if (S.showIso){
+      for (var k = 1; k <= 6; k++){
+        var rr = c.R * k / 6;
+        ctx.beginPath(); ctx.arc(c.x, c.y, rr, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(160,190,230,' + (0.26 - k * 0.018) + ')';
+        ctx.lineWidth = 1; ctx.stroke();
+        if (k % 2 === 0) label((1000 - k * 2) + '', c.x + 4, c.y - rr - 4, 'rgba(160,190,230,.48)', 10);
+      }
+    }
+
+    if (S.showWind){
+      var stp = U * 0.075;
+      for (var x = stp / 2; x < W; x += stp){
+        for (var y = stp / 2; y < H; y += stp){
+          if (Math.hypot(x - c.x, y - c.y) > c.R * 1.05) continue;
+          var w = cycField(x, y, c);
+          var len = 6 + w.sp * 15;
+          ctx.save();
+          ctx.strokeStyle = 'rgba(120,220,210,.32)'; ctx.fillStyle = 'rgba(120,220,210,.32)'; ctx.lineWidth = 1.1;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w.x * len, y + w.y * len); ctx.stroke();
+          ctx.beginPath();
+          ctx.moveTo(x + w.x * len, y + w.y * len);
+          ctx.lineTo(x + w.x * len - w.x * 5 - w.y * 3, y + w.y * len - w.y * 5 + w.x * 3);
+          ctx.lineTo(x + w.x * len - w.x * 5 + w.y * 3, y + w.y * len - w.y * 5 - w.x * 3);
+          ctx.closePath(); ctx.fill();
+          ctx.restore();
+        }
+      }
+    }
+
+    stepCyc(dt);
+
+    if (S.showParts){
+      ctx.save();
+      ctx.lineCap = 'round';
+      for (var i = 0; i < cycParts.length; i++){
+        var p = cycParts[i];
+        var tr = p.tr;
+        if (tr.length >= 4){
+          ctx.beginPath();
+          ctx.moveTo(tr[0], tr[1]);
+          for (var j = 2; j < tr.length; j += 2) ctx.lineTo(tr[j], tr[j + 1]);
+          ctx.strokeStyle = 'rgba(150,235,225,.16)';
+          ctx.lineWidth = 1;
+          ctx.stroke();
+          var seg = tr.length - 8;
+          if (seg >= 0){
+            ctx.beginPath();
+            ctx.moveTo(tr[seg], tr[seg + 1]);
+            for (var j2 = seg + 2; j2 < tr.length; j2 += 2) ctx.lineTo(tr[j2], tr[j2 + 1]);
+            ctx.strokeStyle = 'rgba(190,250,240,.34)';
+            ctx.stroke();
+          }
+        }
+        ctx.beginPath(); ctx.arc(p.x, p.y, 1.7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(210,250,244,.9)'; ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    if (S.showForce){
+      var fx = c.x + c.R * 0.52, fy = c.y + c.R * 0.42;
+      var wf = cycField(fx, fy, c);
+      var ddx = c.x - fx, ddy = c.y - fy, dl = Math.hypot(ddx, ddy) || 1;
+      arrow(fx, fy, ddx / dl, ddy / dl, 44, 'rgba(217,129,80,.95)', 2);
+      label('气压梯度力', fx + 8, fy + 40, 'rgba(217,129,80,.95)', 11);
+      arrow(fx, fy, wf.x, wf.y, 56, 'rgba(120,220,210,.95)', 2);
+      label('风', fx + wf.x * 64 - 8, fy + wf.y * 64 + 4, 'rgba(120,220,210,.95)', 11);
+      var sgn = S.hemi === 'N' ? 1 : -1;
+      arrow(fx, fy, -wf.y * sgn, wf.x * sgn, 36, 'rgba(180,140,250,.95)', 1.6);
+      label('地转偏向力', fx - wf.y * sgn * 44, fy + wf.x * sgn * 44 + 14, 'rgba(180,140,250,.95)', 11);
+      arrow(fx, fy, -wf.x, -wf.y, 28, 'rgba(150,160,180,.9)', 1.6);
+      label('摩擦力', fx - wf.x * 36, fy - wf.y * 36 + 4, 'rgba(150,160,180,.9)', 11);
+      ctx.beginPath(); ctx.arc(fx, fy, 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    }
+
+    /* 低压中心 */
+    ctx.beginPath(); ctx.arc(c.x, c.y, 15, 0, Math.PI * 2);
+    ctx.strokeStyle = 'rgba(79,227,208,.3)'; ctx.lineWidth = 1; ctx.stroke();
+    ctx.beginPath(); ctx.arc(c.x, c.y, 6, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(79,227,208,.95)'; ctx.fill();
+    label('低压中心 · 可拖动', c.x, c.y - 22, 'rgba(79,227,208,.85)', 11, 'center');
+
+    label('纬度 ' + S.lat.toFixed(0) + '° · 地转偏向力 ∝ sin(纬度)', 16, H - 40, 'rgba(200,214,235,.5)', 11.5);
+    label('拖动低压中心 · 风场会跟着重排', 16, H - 20, 'rgba(150,170,200,.42)', 10.5);
+  }
+
+  function arrow(x, y, dx, dy, len, color, width){
+    ctx.save();
+    ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = width || 1.4;
+    var ex = x + dx * len, ey = y + dy * len;
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(ex, ey); ctx.stroke();
+    ctx.beginPath();
+    ctx.moveTo(ex, ey);
+    ctx.lineTo(ex - dx * 6 - dy * 3, ey - dy * 6 + dx * 3);
+    ctx.lineTo(ex - dx * 6 + dy * 3, ey - dy * 6 - dx * 3);
+    ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  /* ================= ② 锋面 ================= */
+  var puffs = [], drops = [], parcels = [];
+
+  function frontGeom(){
+    var gY = H * 0.84, topY = H * 0.16;
+    var cold = S.front === 'cold';
+    var xF = W * (cold ? 0.62 : 0.36);
+    var ang = (cold ? (26 + S.slope * 44) : (5 + S.slope * 15)) * Math.PI / 180;
+    var dy = gY - topY;
+    var maxS = dy / Math.sin(ang);
+    var zc = (1 - S.humid) * 6.0 + 1.2;       // 凝结高度 km
+    var Tw = 18 + S.dT / 2, Tc = 18 - S.dT / 2;
+    return { gY: gY, topY: topY, xF: xF, ang: ang, dy: dy, maxS: maxS, cold: cold, zc: zc, Tw: Tw, Tc: Tc };
+  }
+  function altY(z, g){ return g.gY - (z / 8) * g.dy; }
+
+  function stepFront(dt){
+    var g = frontGeom();
+    var sgn = g.cold ? -1 : 1;
+
+    if (parcels.length < 46 && Math.random() < 0.6){
+      parcels.push({ s: 0, off: (Math.random() - 0.5) * 30, v: (g.cold ? 120 : 78) * (0.8 + Math.random() * 0.5) });
+    }
+    for (var i = parcels.length - 1; i >= 0; i--){
+      var p = parcels[i];
+      p.s += p.v * dt * S.speed;
+      var zPx = p.s * Math.sin(g.ang);
+      var z = zPx / g.dy * 8;
+      if (z >= g.zc){
+        var px = g.xF + sgn * p.s * Math.cos(g.ang) + p.off;
+        var py = g.gY - zPx;
+        puffs.push({ x: px, y: py, r: 5 + Math.random() * 5, life: 5 + Math.random() * 3, age: 0 });
+        parcels.splice(i, 1);
+      } else if (p.s > g.maxS * 1.15){
+        parcels.splice(i, 1);
+      }
+    }
+
+    /* 云团漂移 + 生长 */
+    for (var j = puffs.length - 1; j >= 0; j--){
+      var q = puffs[j];
+      q.age += dt * S.speed;
+      if (q.age > q.life){ puffs.splice(j, 1); continue; }
+      q.x += (g.cold ? -46 : 46) * dt * S.speed;
+      q.y += (g.cold ? -34 : -12) * dt * S.speed;
+      q.r += 7 * dt * S.speed;
+    }
+    if (puffs.length > 220) puffs.splice(0, puffs.length - 220);
+
+    /* 雨 */
+    if (S.showRain && puffs.length > 3){
+      var n = Math.min(6, Math.ceil(S.humid * 5));
+      for (var k = 0; k < n; k++){
+        var q2 = puffs[Math.floor(Math.random() * puffs.length)];
+        if (q2.y < g.gY - 30 && drops.length < 380){
+          drops.push({ x: q2.x + (Math.random() - 0.5) * q2.r, y: q2.y + q2.r * 0.6, v: 260 + Math.random() * 240 });
+        }
+      }
+    }
+    for (var d = drops.length - 1; d >= 0; d--){
+      drops[d].y += drops[d].v * dt * S.speed;
+      if (drops[d].y > g.gY){ drops.splice(d, 1); }
+    }
+  }
+
+  function drawFrontPage(dt){
+    ctx.clearRect(0, 0, W, H);
+    var g = frontGeom();
+
+    /* 暖空气底色 */
+    var bg = ctx.createLinearGradient(0, 0, 0, H);
+    bg.addColorStop(0, 'rgba(50,70,110,.14)');
+    bg.addColorStop(1, 'rgba(20,26,40,0)');
+    ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+    /* 冷气团楔形 */
+    var xTop = g.xF + (g.cold ? -1 : 1) * g.maxS * Math.cos(g.ang);
+    ctx.beginPath();
+    if (g.cold){
+      ctx.moveTo(0, g.gY); ctx.lineTo(g.xF, g.gY); ctx.lineTo(xTop, g.topY); ctx.lineTo(0, g.topY);
+    } else {
+      ctx.moveTo(W, g.gY); ctx.lineTo(g.xF, g.gY); ctx.lineTo(xTop, g.topY); ctx.lineTo(W, g.topY);
+    }
+    ctx.closePath();
+    var cg = ctx.createLinearGradient(0, g.gY, 0, g.topY);
+    cg.addColorStop(0, 'rgba(70,110,180,.30)');
+    cg.addColorStop(1, 'rgba(70,110,180,.08)');
+    ctx.fillStyle = cg; ctx.fill();
+
+    /* 高度刻度 */
+    ctx.save();
+    ctx.strokeStyle = 'rgba(160,190,230,.14)'; ctx.lineWidth = 1;
+    for (var z = 0; z <= 8; z += 2){
+      var yy = altY(z, g);
+      ctx.beginPath(); ctx.moveTo(0, yy); ctx.lineTo(W, yy); ctx.stroke();
+      label(z + ' km', 8, yy - 4, 'rgba(150,170,200,.4)', 9.5);
+    }
+    ctx.restore();
+
+    /* 凝结高度线 */
+    var zcY = altY(g.zc, g);
+    ctx.save();
+    ctx.setLineDash([5, 6]);
+    ctx.strokeStyle = 'rgba(255,220,160,.35)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, zcY); ctx.lineTo(W, zcY); ctx.stroke();
+    ctx.restore();
+    label('凝结高度 ≈ ' + g.zc.toFixed(1) + ' km（湿度越大越低）', 14, zcY - 7, 'rgba(255,220,160,.75)', 10.5);
+
+    /* 地面 */
+    ctx.strokeStyle = 'rgba(255,255,255,.16)'; ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(0, g.gY); ctx.lineTo(W, g.gY); ctx.stroke();
+    label('地面', 12, g.gY + 18, 'rgba(150,170,200,.45)', 10.5);
+
+    /* 锋面线 */
+    ctx.beginPath(); ctx.moveTo(g.xF, g.gY); ctx.lineTo(xTop, g.topY);
+    ctx.strokeStyle = g.cold ? 'rgba(120,170,255,.9)' : 'rgba(240,130,110,.9)';
+    ctx.lineWidth = 2.4; ctx.stroke();
+
+    /* 推进箭头 */
+    if (g.cold){
+      arrow(g.xF - W * 0.16, g.gY - 26, 1, 0, 52, 'rgba(140,180,255,.75)', 2);
+      label('冷气团推进', g.xF - W * 0.17, g.gY - 40, 'rgba(150,190,255,.75)', 11);
+      label('冷气团', W * 0.07, g.gY - 20, 'rgba(150,180,240,.8)', 12);
+      label('暖气团', g.xF + W * 0.14, g.gY - H * 0.34, 'rgba(232,163,106,.85)', 12);
+      label('暖气团被迫抬升', g.xF - W * 0.05, g.gY - H * 0.30, 'rgba(232,163,106,.9)', 11.5);
+    } else {
+      label('暖气团', W * 0.07, g.gY - H * 0.30, 'rgba(232,163,106,.85)', 12);
+      label('暖气团缓慢爬升', g.xF - W * 0.10, g.gY - H * 0.34, 'rgba(232,163,106,.9)', 11.5);
+      label('冷气团', g.xF + W * 0.16, g.gY - 20, 'rgba(150,180,240,.8)', 12);
+    }
+
+    stepFront(dt);
+
+    /* 云团 */
+    if (S.showCloud && puffs.length){
+      var img = soft();
+      ctx.save();
+      for (var i = 0; i < puffs.length; i++){
+        var q = puffs[i];
+        var al = Math.min(1, q.age * 1.6) * (1 - q.age / q.life) * 0.75;
+        if (al <= 0.01) continue;
+        ctx.globalAlpha = al;
+        ctx.drawImage(img, q.x - q.r * 2.4, q.y - q.r * 2.4, q.r * 4.8, q.r * 4.8);
+      }
+      ctx.restore();
+      label(g.cold ? '积雨云（垂直发展）' : '层状云（水平铺展）',
+        g.cold ? g.xF - W * 0.02 : g.xF + W * 0.12,
+        g.cold ? g.topY + 26 : altY(g.zc, g) - 30,
+        'rgba(210,225,245,.75)', 11);
+    }
+
+    /* 暖空气质点（上升 → 冷却 → 白化） */
+    for (var p = 0; p < parcels.length; p++){
+      var pr = parcels[p];
+      var sgn2 = g.cold ? -1 : 1;
+      var zPx = pr.s * Math.sin(g.ang);
+      var zz = zPx / g.dy * 8;
+      var px = g.xF + sgn2 * pr.s * Math.cos(g.ang) + pr.off;
+      var py = g.gY - zPx;
+      var tNorm = clamp(zz / g.zc, 0, 1);
+      var col = 'rgba(' + Math.round(lerp(232, 225, tNorm)) + ',' +
+        Math.round(lerp(163, 235, tNorm)) + ',' +
+        Math.round(lerp(106, 255, tNorm)) + ',' + (0.5 + 0.4 * tNorm) + ')';
+      ctx.beginPath(); ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+      ctx.fillStyle = col; ctx.fill();
+      if (zz > g.zc * 0.82 && zz < g.zc){
+        ctx.beginPath(); ctx.arc(px, py, 5, 0, Math.PI * 2);
+        ctx.strokeStyle = 'rgba(255,235,200,.35)'; ctx.lineWidth = 1; ctx.stroke();
+      }
+    }
+
+    /* 雨 */
+    if (S.showRain){
+      ctx.save();
+      ctx.strokeStyle = 'rgba(190,220,255,.42)'; ctx.lineWidth = 1;
+      for (var d = 0; d < drops.length; d++){
+        var dr = drops[d];
+        ctx.beginPath(); ctx.moveTo(dr.x, dr.y); ctx.lineTo(dr.x - 2, dr.y + 8); ctx.stroke();
+      }
+      ctx.restore();
+      if (puffs.length > 2){
+        label(g.cold ? '雨带窄而急（多在锋后）' : '雨带宽而缓（多在锋前）',
+          g.cold ? g.xF - W * 0.14 : g.xF + W * 0.10, g.gY + 40,
+          'rgba(180,210,250,.65)', 11);
+      }
+    }
+
+    /* 读数 */
+    label('暖空气上升 · 每 1 km 约降温 9.8°C · 到凝结高度后水汽凝成云滴', 14, H - 20, 'rgba(150,170,200,.5)', 10.5);
+    label('暖气团 ' + g.Tw.toFixed(0) + '°C · 冷气团 ' + g.Tc.toFixed(0) + '°C', W - 14, H - 20, 'rgba(150,170,200,.5)', 10.5, 'right');
+  }
+
+  /* ================= ③ 锋面气旋 ================= */
+  var WARM_DIR = 20 * Math.PI / 180, COLD_DIR = 40 * Math.PI / 180;
+  var fcParts = [], fcHist = [], fcFlash = null, fcLx = 0, fcLy = 0;
+  var sparkEl = null;
+
+  function fcGeom(){
+    var ph = (S.t / 34) % 1;
+    fcLx = W * (-0.18 + ph * 1.36);
+    fcLy = H * 0.40;
+    return {
+      Lx: fcLx, Ly: fcLy,
+      w: { x: Math.cos(WARM_DIR), y: Math.sin(WARM_DIR) },
+      c: { x: -Math.cos(COLD_DIR), y: Math.sin(COLD_DIR) },
+      wn: { x: Math.sin(WARM_DIR), y: -Math.cos(WARM_DIR) },
+      cn: { x: Math.sin(COLD_DIR), y: Math.cos(COLD_DIR) }
+    };
+  }
+  function fcRegions(px, py, g){
+    var dx = px - g.Lx, dy = py - g.Ly;
+    return { d1: dx * g.wn.x + dy * g.wn.y, d2: dx * g.cn.x + dy * g.cn.y };
+  }
+  function fcWind(x, y, g){
+    var dx = x - g.Lx, dy = y - g.Ly, r = Math.hypot(dx, dy) || 1;
+    var f = Math.sin(S.lat * Math.PI / 180);
+    var defl = (f * 70 * (1 - 0.45 * S.fric)) * Math.PI / 180;
+    if (S.hemi === 'S') defl = -defl;
+    var ix = -dx / r, iy = -dy / r;
+    var c = Math.cos(defl), s = Math.sin(defl);
+    return { x: ix * c - iy * s, y: ix * s + iy * c, sp: S.grad / (0.45 + r / (0.55 * U)) };
+  }
+
+  function drawFC(dt){
+    ctx.clearRect(0, 0, W, H);
+    var g = fcGeom();
+
+    /* 网格 */
+    ctx.strokeStyle = 'rgba(255,255,255,.03)'; ctx.lineWidth = 1;
+    for (var gx = 0; gx < W; gx += U * 0.09){ ctx.beginPath(); ctx.moveTo(gx, 0); ctx.lineTo(gx, H); ctx.stroke(); }
+    for (var gy = 0; gy < H; gy += U * 0.09){ ctx.beginPath(); ctx.moveTo(0, gy); ctx.lineTo(W, gy); ctx.stroke(); }
+
+    /* 气团 */
+    ctx.fillStyle = 'rgba(217,129,80,.055)'; ctx.fillRect(0, 0, W, H);
+    var big = U * 3;
+    ctx.beginPath();
+    ctx.moveTo(g.Lx - g.w.x * big + g.wn.x * big, g.Ly - g.w.y * big + g.wn.y * big);
+    ctx.lineTo(g.Lx + g.w.x * big + g.wn.x * big, g.Ly + g.w.y * big + g.wn.y * big);
+    ctx.lineTo(g.Lx + g.w.x * big - g.wn.x * big, g.Ly + g.w.y * big - g.wn.y * big);
+    ctx.lineTo(g.Lx - g.w.x * big - g.wn.x * big, g.Ly - g.w.y * big - g.wn.y * big);
+    ctx.closePath(); ctx.fillStyle = 'rgba(120,150,200,.085)'; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(g.Lx - g.c.x * big - g.cn.x * big, g.Ly - g.c.y * big - g.cn.y * big);
+    ctx.lineTo(g.Lx + g.c.x * big - g.cn.x * big, g.Ly + g.c.y * big - g.cn.y * big);
+    ctx.lineTo(g.Lx + g.c.x * big + g.cn.x * big, g.Ly + g.c.y * big + g.cn.y * big);
+    ctx.lineTo(g.Lx - g.c.x * big + g.cn.x * big, g.Ly - g.c.y * big + g.cn.y * big);
+    ctx.closePath(); ctx.fillStyle = 'rgba(86,124,190,.11)'; ctx.fill();
+
+    /* 等压线 */
+    if (S.showIso){
+      [990, 995, 1000, 1005, 1008].forEach(function(P){
+        var rr = -0.55 * U * Math.log((1012 - P) / 26);
+        if (rr > 0 && rr < U * 2){
+          ctx.beginPath(); ctx.arc(g.Lx, g.Ly, rr, 0, Math.PI * 2);
+          ctx.strokeStyle = 'rgba(160,190,230,.17)'; ctx.lineWidth = 1; ctx.stroke();
+          label(P + '', g.Lx + rr + 4, g.Ly - 4, 'rgba(160,190,230,.42)', 10);
+        }
+      });
+    }
+
+    /* 风场质点 */
+    if (S.showWind){
+      if (!fcParts.length || fcParts.length > 170){
+        fcParts = [];
+        for (var i = 0; i < 150; i++){
+          fcParts.push({ x: Math.random() * W, y: Math.random() * H, tr: [] });
+        }
+      }
+      ctx.save(); ctx.lineCap = 'round';
+      for (var p = 0; p < fcParts.length; p++){
+        var pt = fcParts[p];
+        var w = fcWind(pt.x, pt.y, g);
+        var v = w.sp * 90 * dt * S.speed;
+        pt.x += w.x * v; pt.y += w.y * v;
+        if (Math.hypot(pt.x - g.Lx, pt.y - g.Ly) < 8 || pt.x < -20 || pt.x > W + 20 || pt.y < -20 || pt.y > H + 20){
+          pt.x = Math.random() * W; pt.y = Math.random() * H; pt.tr = [];
+          continue;
+        }
+        pt.tr.push(pt.x, pt.y); if (pt.tr.length > 22) pt.tr.splice(0, 2);
+        if (pt.tr.length >= 4){
+          ctx.beginPath(); ctx.moveTo(pt.tr[0], pt.tr[1]);
+          for (var j = 2; j < pt.tr.length; j += 2) ctx.lineTo(pt.tr[j], pt.tr[j + 1]);
+          ctx.strokeStyle = 'rgba(140,230,220,.14)'; ctx.lineWidth = 1; ctx.stroke();
+        }
+        ctx.beginPath(); ctx.arc(pt.x, pt.y, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(200,245,238,.8)'; ctx.fill();
+      }
+      ctx.restore();
+    }
+
+    /* 雨带 */
+    if (S.showRain){
+      var ww = U * 0.055, wc = U * 0.02, lenW = U * 0.9, lenC = U * 0.7;
+      ctx.beginPath();
+      ctx.moveTo(g.Lx, g.Ly);
+      ctx.lineTo(g.Lx + g.w.x * lenW + g.wn.x * ww, g.Ly + g.w.y * lenW + g.wn.y * ww);
+      ctx.lineTo(g.Lx + g.w.x * lenW, g.Ly + g.w.y * lenW);
+      ctx.closePath(); ctx.fillStyle = 'rgba(200,225,255,.10)'; ctx.fill();
+      ctx.beginPath();
+      ctx.moveTo(g.Lx, g.Ly);
+      ctx.lineTo(g.Lx + g.c.x * lenC - g.cn.x * wc, g.Ly + g.c.y * lenC - g.cn.y * wc);
+      ctx.lineTo(g.Lx + g.c.x * lenC, g.Ly + g.c.y * lenC);
+      ctx.closePath(); ctx.fillStyle = 'rgba(190,220,255,.14)'; ctx.fill();
+      ctx.strokeStyle = 'rgba(200,230,255,.3)'; ctx.lineWidth = 1;
+      for (var r2 = 0; r2 < 70; r2++){
+        var ff = (r2 * 0.61803) % 1, al, of, bx, by;
+        if (r2 % 2 === 0){ al = lenW * ff; of = ww * (0.2 + 0.7 * ((r2 * 0.37) % 1)); bx = g.Lx + g.w.x * al + g.wn.x * of; by = g.Ly + g.w.y * al + g.wn.y * of; }
+        else { al = lenC * ff; of = wc * (0.2 + 0.7 * ((r2 * 0.51) % 1)); bx = g.Lx + g.c.x * al - g.cn.x * of; by = g.Ly + g.c.y * al - g.cn.y * of; }
+        var ph2 = (S.t * 1.6 + r2 * 0.137) % 1;
+        ctx.beginPath(); ctx.moveTo(bx - 3 * ph2, by + 9 * ph2); ctx.lineTo(bx - 3 * ph2 - 2, by + 9 * ph2 + 7); ctx.stroke();
+      }
+    }
+
+    /* 闪电（冷锋附近偶发） */
+    if (!fcFlash && Math.random() < dt * 0.6){
+      var dd = U * (0.25 + Math.random() * 0.35);
+      fcFlash = { x: g.Lx + g.c.x * dd, y: g.Ly + g.c.y * dd, life: 0.22 };
+    }
+    if (fcFlash){
+      fcFlash.life -= dt;
+      var a = Math.max(0, fcFlash.life / 0.22);
+      ctx.save();
+      ctx.strokeStyle = 'rgba(200,225,255,' + (a * 0.9) + ')';
+      ctx.lineWidth = 1.6; ctx.shadowColor = 'rgba(160,200,255,.8)'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.moveTo(fcFlash.x, fcFlash.y);
+      var lx = fcFlash.x, ly = fcFlash.y;
+      for (var b = 0; b < 4; b++){ lx += (Math.random() - 0.5) * 16; ly += 14 + Math.random() * 13; ctx.lineTo(lx, ly); }
+      ctx.stroke(); ctx.restore();
+      if (fcFlash.life <= 0) fcFlash = null;
+    }
+
+    /* 锋线 */
+    drawFrontLine(g, g.Lx, g.Ly, g.c.x, g.c.y, U * 1.15, 'cold', g.cn);
+    drawFrontLine(g, g.Lx, g.Ly, g.w.x, g.w.y, U * 1.15, 'warm', g.wn);
+
+    /* 低压中心 */
+    ctx.beginPath(); ctx.arc(g.Lx, g.Ly, 7, 0, Math.PI * 2);
+    ctx.fillStyle = 'rgba(79,227,208,.92)'; ctx.fill();
+    label('L', g.Lx, g.Ly - 15, '#9ff5e6', 13, 'center');
+    label('冷锋', g.Lx + g.c.x * U * 0.5 - 32, g.Ly + g.c.y * U * 0.5 + 16, 'rgba(140,180,255,.9)', 11);
+    label('暖锋', g.Lx + g.w.x * U * 0.5 + 8, g.Ly + g.w.y * U * 0.5 - 10, 'rgba(250,150,130,.9)', 11);
+    label('暖区', g.Lx + U * 0.1, g.Ly + U * 0.32, 'rgba(232,163,106,.85)', 12);
+    label('冷气团', g.Lx - U * 0.42, g.Ly + U * 0.18, 'rgba(150,180,240,.7)', 11);
+    label('较冷气团', g.Lx + U * 0.32, g.Ly - U * 0.30, 'rgba(150,180,240,.7)', 11);
+
+    /* 测站 */
+    var sx = W * 0.64, sy = H * 0.68;
+    var rg = fcRegions(sx, sy, g);
+    var inRain = false;
+    if (rg.d1 > 0 && rg.d1 < U * 0.055 && Math.hypot(sx - g.Lx, sy - g.Ly) < U * 0.9) inRain = true;
+    if (rg.d2 < 0 && -rg.d2 < U * 0.02 && Math.hypot(sx - g.Lx, sy - g.Ly) < U * 0.7) inRain = true;
+    ctx.beginPath(); ctx.arc(sx, sy, 4, 0, Math.PI * 2); ctx.fillStyle = '#fff'; ctx.fill();
+    ctx.beginPath(); ctx.arc(sx, sy, 9, 0, Math.PI * 2); ctx.strokeStyle = 'rgba(255,255,255,.35)'; ctx.lineWidth = 1; ctx.stroke();
+    label('测站', sx + 12, sy + 4, 'rgba(200,214,235,.55)', 10);
+
+    /* 读数 + 小折线 */
+    var status = { d1: rg.d1, d2: rg.d2, inRain: inRain };
+    updateFC(status, g, sx, sy);
+  }
+
+  function drawFrontLine(g, x0, y0, dx, dy, len, type, normal){
+    ctx.save();
+    ctx.strokeStyle = type === 'cold' ? 'rgba(96,160,240,.9)' : 'rgba(232,110,90,.9)';
+    ctx.lineWidth = 2.2;
+    ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x0 + dx * len, y0 + dy * len); ctx.stroke();
+    for (var d = 20; d < len; d += 26){
+      var px = x0 + dx * d, py = y0 + dy * d;
+      var sx2 = px + normal.x * 12, sy2 = py + normal.y * 12;
+      ctx.beginPath();
+      if (type === 'cold'){
+        ctx.moveTo(px + dx * 7, py + dy * 7);
+        ctx.lineTo(px - dx * 7, py - dy * 7);
+        ctx.lineTo(sx2, sy2);
+        ctx.closePath(); ctx.fillStyle = 'rgba(96,160,240,.9)';
+      } else {
+        ctx.arc(px + normal.x * 3, py + normal.y * 3, 7, 0, Math.PI * 2);
+        ctx.fillStyle = 'rgba(232,110,90,.9)';
+      }
+      ctx.fill();
+    }
+    ctx.restore();
+  }
+
+  /* 测站读数 */
+  var COMPASS = ['北', '东北', '东', '东南', '南', '西南', '西', '西北'];
+  function windName(wx, wy){
+    var fx = -wx, fy = -wy;
+    var deg = Math.atan2(fx, -fy) * 180 / Math.PI;
+    if (deg < 0) deg += 360;
+    return COMPASS[Math.round(deg / 45) % 8] + '风';
+  }
+  function updateFC(st, g, sx, sy){
+    var sm = function(v){ return Math.max(0, Math.min(1, v)); };
+    var T = 21;
+    if (st.d1 > 0) T = 21 + (9 - 21) * sm(st.d1 / (U * 0.08));
+    if (st.d2 < 0) T = 21 + (4 - 21) * sm(-st.d2 / (U * 0.06));
+    var r = Math.hypot(sx - g.Lx, sy - g.Ly);
+    var P = 1012 - 26 * Math.exp(-r / (0.55 * U));
+    var w = fcWind(sx, sy, g);
+    var weather = st.inRain ? (st.d2 < 0 ? '阵雨' : '小雨') : (st.d1 > 0 ? '多云' : '晴');
+
+    var eT = document.getElementById('sT'); if (eT) eT.textContent = T.toFixed(0) + '°C';
+    var eP = document.getElementById('sP'); if (eP) eP.textContent = P.toFixed(0) + ' hPa';
+    var eW = document.getElementById('sW'); if (eW) eW.textContent = windName(w.x, w.y);
+    var eY = document.getElementById('sY'); if (eY) eY.textContent = weather;
+
+    /* 历史 */
+    if (!fcHist.length || S.t - fcHist[fcHist.length - 1].t > 0.25){
+      fcHist.push({ t: S.t, T: T, P: P });
+      if (fcHist.length > 240) fcHist.shift();
+    }
+    if (sparkEl){
+      var sw = 252, sh = 62;
+      sparkEl.width = sw; sparkEl.height = sh;
+      var sg = sparkEl.getContext('2d');
+      sg.clearRect(0, 0, sw, sh);
+      if (fcHist.length > 2){
+        var pMin = 985, pMax = 1015, tMin = 0, tMax = 25;
+        var drawCurve = function(key, min, max, color){
+          sg.beginPath();
+          for (var i = 0; i < fcHist.length; i++){
+            var x = i / (fcHist.length - 1) * (sw - 8) + 4;
+            var y = sh - 4 - (fcHist[i][key] - min) / (max - min) * (sh - 10);
+            i === 0 ? sg.moveTo(x, y) : sg.lineTo(x, y);
+          }
+          sg.strokeStyle = color; sg.lineWidth = 1.3; sg.stroke();
+        };
+        drawCurve('T', tMin, tMax, 'rgba(232,163,106,.9)');
+        drawCurve('P', pMin, pMax, 'rgba(120,170,255,.85)');
+      }
+    }
+  }
+
+  /* ================= 面板 ================= */
+  function chips(id, items, cur){
+    var h = '<div class="chips" id="' + id + '">';
+    items.forEach(function(it){
+      h += '<div class="chip' + (it.v === cur ? ' on' : '') + '" data-v="' + it.v + '">' + it.t + '</div>';
+    });
+    return h + '</div>';
+  }
+  function slider(id, txt, min, max, step, val, unit){
+    return '<div style="margin-top:8px"><div class="lab">' + txt + ' <b id="v-' + id + '">' + String(val) + (unit || '') + '</b></div>' +
+      '<input id="' + id + '" type="range" min="' + min + '" max="' + max + '" step="' + step + '" value="' + val + '"></div>';
+  }
+  function explain(lines){
+    var h = '<div class="box"><div class="box-t">原理</div><ul class="notes">';
+    lines.forEach(function(l){ h += '<li>' + l + '</li>'; });
+    return h + '</ul></div>';
+  }
+  function toggleRow(items){
+    var h = '<div class="chips">';
+    items.forEach(function(it){
+      h += '<div class="chip' + (S[it.k] ? ' on' : '') + '" data-t="' + it.k + '">' + it.t + '</div>';
+    });
+    return h + '</div>';
+  }
+
+  function buildPanel(){
+    var h = '';
+    if (S.tab === 'cyclone'){
+      h += '<div class="box"><div class="box-t">气旋 · 参数</div>' +
+        chips('c-hemi', [{ t: '北半球', v: 'N' }, { t: '南半球', v: 'S' }], S.hemi) +
+        slider('c-lat', '纬度', 0, 90, 1, S.lat, '°') +
+        slider('c-grad', '气压梯度', 0.2, 2.5, 0.05, S.grad) +
+        slider('c-fric', '摩擦力', 0, 1, 0.05, S.fric) +
+        slider('c-speed', '速度', 0.2, 3, 0.1, S.speed, '×') +
+        '</div>' +
+        '<div class="box"><div class="box-t">显示</div>' + toggleRow([
+          { k: 'showIso', t: '等压线' }, { k: 'showWind', t: '风场' },
+          { k: 'showForce', t: '受力分析' }, { k: 'showParts', t: '质点' }
+        ]) + '</div>' +
+        explain([
+          '<b>气压梯度力</b>：从高压指向低压，是风的发动机',
+          '<b>地转偏向力</b>：把运动向右掰（北半球），大小 ∝ sin(纬度)',
+          '<b>摩擦力</b>：近地面让风减速、斜穿等压线',
+          '三者合成 → 北半球逆时针、南半球顺时针的辐合旋转',
+          '纬度拖到 0°，风就直接吹向中心了'
+        ]);
+    } else if (S.tab === 'front'){
+      h += '<div class="box"><div class="box-t">锋面 · 参数</div>' +
+        chips('f-kind', [{ t: '冷锋', v: 'cold' }, { t: '暖锋', v: 'warm' }], S.front) +
+        slider('f-slope', '坡度', 0, 1, 0.02, S.slope) +
+        slider('f-humid', '湿度', 0, 1, 0.05, S.humid) +
+        slider('f-dt', '温差', 4, 24, 1, S.dT, '°C') +
+        slider('f-speed', '速度', 0.2, 3, 0.1, S.speed, '×') +
+        '</div>' +
+        '<div class="box"><div class="box-t">显示</div>' + toggleRow([
+          { k: 'showRain', t: '降水' }, { k: 'showCloud', t: '云' }
+        ]) + '</div>' +
+        explain([
+          '<b>锋面</b>：冷暖气团的交界面，暖空气总在上面',
+          '暖空气上升 → 绝热冷却（约 9.8°C/km）→ 到凝结高度',
+          '水汽凝结成云滴 → 云成形 → 雨落在锋的哪一侧',
+          '<b>冷锋</b>：坡度陡、抬升急 → 积雨云、雨窄而急（锋后）',
+          '<b>暖锋</b>：坡度缓、抬升慢 → 层状云、雨宽而缓（锋前）',
+          '湿度越大，凝结高度越低，云底越低、雨越多'
+        ]);
+    } else {
+      h += '<div class="box"><div class="box-t">锋面气旋 · 参数</div>' +
+        chips('c-hemi2', [{ t: '北半球', v: 'N' }, { t: '南半球', v: 'S' }], S.hemi) +
+        slider('c-grad2', '气压梯度', 0.2, 2.5, 0.05, S.grad) +
+        slider('c-fric2', '摩擦力', 0, 1, 0.05, S.fric) +
+        slider('c-speed2', '速度', 0.2, 3, 0.1, S.speed, '×') +
+        '<div class="row" style="margin-top:9px"><button class="btn" id="b-play">' + (S.playing ? '暂停' : '播放') + '</button><button class="btn" id="b-reset">复位</button></div>' +
+        '</div>' +
+        '<div class="box"><div class="box-t">显示</div>' + toggleRow([
+          { k: 'showIso', t: '等压线' }, { k: 'showWind', t: '风场' },
+          { k: 'showRain', t: '降水' }
+        ]) + '</div>' +
+        '<div class="box"><div class="box-t">测站</div><div class="stats">' +
+        '<div><span>温度</span><b id="sT">—</b></div>' +
+        '<div><span>气压</span><b id="sP">—</b></div>' +
+        '<div><span>风</span><b id="sW">—</b></div>' +
+        '<div><span>天气</span><b id="sY">—</b></div>' +
+        '</div><div class="spark-wrap"><canvas id="spark" width="252" height="62"></canvas>' +
+        '<div class="spark-lab"><span>温度</span><span>气压</span></div></div></div>' +
+        explain([
+          '<b>锋面气旋</b> = 低压中心 + 冷锋 + 暖锋',
+          '北半球：冷锋在西南、暖锋在东南，暖区夹在中间',
+          '风绕低压逆时针辐合；系统整体向东移动',
+          '测站依次经过：暖锋前 → 暖区 → 冷锋后',
+          '南半球镜像（风顺时针），把半球切过去看看'
+        ]);
+    }
+    ctrlEl.innerHTML = h;
+
+    function bindChips(id, key, rebuild){
+      var box = document.getElementById(id);
+      if (!box) return;
+      box.querySelectorAll('.chip').forEach(function(ch){
+        ch.addEventListener('click', function(){
+          box.querySelectorAll('.chip').forEach(function(x){ x.classList.remove('on'); });
+          ch.classList.add('on');
+          S[key] = ch.getAttribute('data-v');
+          if (rebuild) { buildPanel(); }
+        });
+      });
+    }
+    bindChips('c-hemi', 'hemi'); bindChips('c-hemi2', 'hemi'); bindChips('f-kind', 'front');
+
+    function bindSlider(id, key, fmt){
+      var el = document.getElementById(id);
+      if (!el) return;
+      el.addEventListener('input', function(){
+        S[key] = +el.value;
+        var v = document.getElementById('v-' + id);
+        if (v) v.textContent = fmt ? fmt(S[key]) : S[key];
+      });
+    }
+    bindSlider('c-lat', 'lat', function(v){ return v + '°'; });
+    bindSlider('c-grad', 'grad'); bindSlider('c-grad2', 'grad');
+    bindSlider('c-fric', 'fric'); bindSlider('c-fric2', 'fric');
+    bindSlider('c-speed', 'speed', function(v){ return v.toFixed(1) + '×'; });
+    bindSlider('c-speed2', 'speed', function(v){ return v.toFixed(1) + '×'; });
+    bindSlider('f-slope', 'slope'); bindSlider('f-humid', 'humid');
+    bindSlider('f-dt', 'dT', function(v){ return v + '°C'; });
+    bindSlider('f-speed', 'speed', function(v){ return v.toFixed(1) + '×'; });
+
+    ctrlEl.querySelectorAll('[data-t]').forEach(function(ch){
+      ch.addEventListener('click', function(){
+        ch.classList.toggle('on');
+        S[ch.getAttribute('data-t')] = ch.classList.contains('on');
+      });
+    });
+
+    var bp = document.getElementById('b-play');
+    if (bp) bp.addEventListener('click', function(){
+      S.playing = !S.playing;
+      bp.textContent = S.playing ? '暂停' : '播放';
+    });
+    var br = document.getElementById('b-reset');
+    if (br) br.addEventListener('click', function(){
+      S.t = 0; S.playing = true; fcHist = []; fcFlash = null; buildPanel();
+    });
+
+    sparkEl = document.getElementById('spark');
+  }
+
+  /* ================= 标签切换 ================= */
+  tabsEl.querySelectorAll('.tab').forEach(function(t){
+    t.addEventListener('click', function(){
+      tabsEl.querySelectorAll('.tab').forEach(function(x){ x.classList.remove('on'); });
+      t.classList.add('on');
+      S.tab = t.getAttribute('data-tab');
+      if (S.tab === 'cyclone') reseedCyc();
+      if (S.tab === 'front'){ parcels = []; puffs = []; drops = []; }
+      if (S.tab === 'fc'){ fcHist = []; fcParts = []; fcFlash = null; }
+      buildPanel();
+    });
+  });
+
+  /* ================= 拖动低压中心 ================= */
+  var dragging = false;
+  cv.addEventListener('pointerdown', function(e){
+    if (S.tab !== 'cyclone') return;
+    dragging = true; moveLow(e); cv.setPointerCapture(e.pointerId);
+  });
+  cv.addEventListener('pointermove', function(e){ if (dragging) moveLow(e); });
+  cv.addEventListener('pointerup', function(){ dragging = false; });
+  cv.addEventListener('pointercancel', function(){ dragging = false; });
+  function moveLow(e){
+    var r = cv.getBoundingClientRect();
+    S.lcx = clamp((e.clientX - r.left) / r.width, 0.28, 0.72);
+    S.lcy = clamp((e.clientY - r.top) / r.height, 0.28, 0.72);
+  }
+
+  /* ================= 主循环 ================= */
+  var last = 0;
+  function loop(now){
+    if (!last) last = now;
+    var dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    if (S.playing) S.t += dt * S.speed;
+
+    if (S.tab === 'cyclone') drawCyclone(dt);
+    else if (S.tab === 'front') drawFrontPage(dt);
+    else drawFC(dt);
+
+    requestAnimationFrame(loop);
+  }
+
+  window.addEventListener('resize', resize);
+  resize();
+  reseedCyc();
+  buildPanel();
+  requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

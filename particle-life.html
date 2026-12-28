@@ -1,0 +1,537 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>粒子生命</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48Y2lyY2xlIGN4PSIyMiIgY3k9IjIyIiByPSIxMiIgZmlsbD0iI2ZmNmI2YiIvPjxjaXJjbGUgY3g9IjQzIiBjeT0iMjEiIHI9IjEwIiBmaWxsPSIjZmZkMTY2Ii8+PGNpcmNsZSBjeD0iMjEiIGN5PSI0MyIgcj0iMTAiIGZpbGw9IiM0ZmUzZDAiLz48Y2lyY2xlIGN4PSI0MiIgY3k9IjQzIiByPSIxMyIgZmlsbD0iIzhhOWJmZiIvPjwvc3ZnPg==">
+<style>
+  :root{
+    --bg:#05070d;
+    --line:rgba(255,255,255,.08);
+    --text:#e7eefb;
+    --muted:#8394b0;
+    --cyan:#4fe3d0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 620px at 12% -10%, rgba(60,40,120,.18), transparent 60%),
+      radial-gradient(760px 520px at 95% 0%, rgba(140,50,80,.10), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:20px 20px 32px;
+  }
+  .wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0 0 6px}
+  h1 span{color:var(--cyan)}
+  header p{margin:0;color:var(--muted);font-size:13.5px}
+  .badge{
+    font-size:12.5px;padding:8px 14px;border-radius:11px;
+    background:rgba(79,227,208,.07);border:1px solid rgba(79,227,208,.22);
+    color:#9fe6dc;
+  }
+
+  main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:stretch}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38);
+  }
+
+  .stage{position:relative;overflow:hidden;display:flex;min-height:640px;background:#04060b}
+  #scene{width:100%;height:100%;display:block}
+  .hint{position:absolute;left:18px;top:12px;font-size:12px;color:var(--muted);
+    pointer-events:none;background:rgba(6,10,18,.62);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 9px;backdrop-filter:blur(6px)}
+
+  .panel{padding:16px;display:flex;flex-direction:column;gap:14px}
+  .grp{display:flex;flex-direction:column;gap:8px}
+  .grp-title{font-size:11.5px;letter-spacing:.14em;color:#6f7f9e;text-transform:uppercase}
+
+  /* 吸引矩阵 */
+  .matrix{
+    display:grid;
+    grid-template-columns:20px repeat(4, 1fr);
+    gap:3px;
+  }
+  .mhead{display:grid;place-items:center}
+  .mhead i{display:block;width:9px;height:9px;border-radius:50%}
+  .mcell{
+    aspect-ratio:1;border-radius:7px;
+    display:grid;place-items:center;
+    font-size:9.5px;color:rgba(255,255,255,.85);
+    cursor:ns-resize;user-select:none;
+    border:1px solid rgba(255,255,255,.06);
+    font-variant-numeric:tabular-nums;
+    transition:background .08s;
+  }
+  .mcell:hover{border-color:rgba(255,255,255,.28)}
+  .mxhint{font-size:11px;color:#66779a;line-height:1.6}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:11.5px;padding:6px 9px;border-radius:8px;cursor:pointer;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c2cee4;
+    font-family:inherit;transition:.15s;
+  }
+  .chip:hover{background:rgba(79,227,208,.12);border-color:rgba(79,227,208,.4);color:#eafdfa}
+  .chip.on{background:rgba(79,227,208,.18);border-color:rgba(79,227,208,.55);color:#d9fdf7}
+
+  .slider{display:flex;flex-direction:column;gap:6px}
+  .slider label{display:flex;justify-content:space-between;font-size:12px;color:#b6c4dc}
+  .slider b{color:var(--text);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--cyan);height:4px}
+
+  .btns{display:flex;gap:8px;margin-top:auto}
+  .btns button{
+    flex:1;padding:9px 8px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--text);font-size:12.5px;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .btns button:hover{background:rgba(79,227,208,.14);border-color:rgba(79,227,208,.4)}
+
+  @media (max-width:980px){
+    main{grid-template-columns:1fr}
+    .stage{min-height:440px}
+  }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>粒子生命</h1>
+      <p>给四种粒子两两之间定一个数：正数互相吸引，负数互相躲开</p>
+    </div>
+    <div class="badge">拖动矩阵里的格子，上下改数值</div>
+  </header>
+
+  <main>
+    <section class="card stage">
+      <canvas id="scene"></canvas>
+      <div class="hint">900 个粒子 · 规则只有一条 · 剩下的交给它自己长</div>
+    </section>
+
+    <aside class="card panel">
+      <div class="grp">
+        <div class="grp-title">吸引矩阵</div>
+        <div class="matrix" id="matrix"></div>
+        <div class="mxhint">行 = 谁，列 = 被谁吸引。<br>红 = 靠近，蓝 = 远离。</div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">预设</div>
+        <div class="chips" id="presets"></div>
+      </div>
+
+      <div class="grp">
+        <div class="slider">
+          <label>力度 <b id="fVal">1.0</b></label>
+          <input type="range" id="fRange" min="0.3" max="2" step="0.1" value="1">
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="bPause">暂停</button>
+        <button id="bSeed">重新撒点</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 参数
+     ============================================================ */
+  const NC = 4;                       // 颜色种类
+  const N = 900;                      // 粒子数
+  const RMAX = 62;                    // 作用半径
+  const BETA = 0.3;                   // 排斥核心的比例
+  const FORCE = 260;                  // 力 → 加速度
+  const DAMP = 2.2;                   // 阻尼（1/s）
+  const VMAX = 520;                   // 限速
+
+  const COL = ['#ff6b6b', '#ffd166', '#4fe3d0', '#8a9bff'];
+
+  const MAT = new Float32Array(NC * NC);
+
+  const S = { running: true, force: 1 };
+
+  /* ============================================================
+     2. 粒子
+     ============================================================ */
+  const px = new Float32Array(N), py = new Float32Array(N);
+  const vx = new Float32Array(N), vy = new Float32Array(N);
+  const pt = new Uint8Array(N);
+  const ax = new Float32Array(N), ay = new Float32Array(N);
+
+  let W = 1, H = 1, DPR = 1;
+  let cols = 1, rows = 1, cw = 1, ch = 1;
+  let heads = null, nxt = null;
+
+  const cv = document.getElementById('scene');
+  const ctx = cv.getContext('2d');
+
+  function seed() {
+    for (let i = 0; i < N; i++) {
+      px[i] = Math.random() * W;
+      py[i] = Math.random() * H;
+      vx[i] = 0; vy[i] = 0;
+      pt[i] = i % NC;
+    }
+    // 打乱颜色，避免按顺序成带状
+    for (let i = N - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const t = pt[i]; pt[i] = pt[j]; pt[j] = t;
+    }
+  }
+
+  /* ============================================================
+     3. 力的形状
+        d < β   ：强排斥（别挤在一起）
+        β < d<1 ：按矩阵吸引或排斥，三角形分布
+     ============================================================ */
+  function forceOf(d, a) {
+    if (d < BETA) return d / BETA - 1;
+    if (d < 1) return a * (1 - Math.abs(2 * d - 1 - BETA) / (1 - BETA));
+    return 0;
+  }
+
+  function step(dt) {
+    // 空间网格（链表），每帧重建
+    heads.fill(-1);
+    for (let i = 0; i < N; i++) {
+      let cx = (px[i] / cw) | 0, cy = (py[i] / ch) | 0;
+      if (cx >= cols) cx = cols - 1;
+      if (cy >= rows) cy = rows - 1;
+      const c = cy * cols + cx;
+      nxt[i] = heads[c];
+      heads[c] = i;
+    }
+
+    for (let i = 0; i < N; i++) {
+      let fx = 0, fy = 0;
+      const xi = px[i], yi = py[i], ti = pt[i];
+      let ci = (xi / cw) | 0, cj = (yi / ch) | 0;
+      if (ci >= cols) ci = cols - 1;
+      if (cj >= rows) cj = rows - 1;
+
+      for (let dj = -1; dj <= 1; dj++) {
+        let rj = cj + dj;
+        if (rj < 0) rj = rows - 1; else if (rj >= rows) rj = 0;
+        for (let di = -1; di <= 1; di++) {
+          let ri = ci + di;
+          if (ri < 0) ri = cols - 1; else if (ri >= cols) ri = 0;
+          const c = rj * cols + ri;
+          for (let j = heads[c]; j !== -1; j = nxt[j]) {
+            if (j === i) continue;
+            let dx = px[j] - xi;
+            let dy = py[j] - yi;
+            if (dx > W * 0.5) dx -= W; else if (dx < -W * 0.5) dx += W;
+            if (dy > H * 0.5) dy -= H; else if (dy < -H * 0.5) dy += H;
+            const d2 = dx * dx + dy * dy;
+            if (d2 < 1e-4 || d2 > RMAX * RMAX) continue;
+            const d = Math.sqrt(d2);
+            const f = forceOf(d / RMAX, MAT[ti * NC + pt[j]]);
+            fx += (dx / d) * f;
+            fy += (dy / d) * f;
+          }
+        }
+      }
+      ax[i] = fx;
+      ay[i] = fy;
+    }
+
+    const damp = Math.exp(-DAMP * dt);
+    const acc = FORCE * S.force * dt;
+
+    for (let i = 0; i < N; i++) {
+      vx[i] = (vx[i] + ax[i] * acc) * damp;
+      vy[i] = (vy[i] + ay[i] * acc) * damp;
+
+      const sp2 = vx[i] * vx[i] + vy[i] * vy[i];
+      if (sp2 > VMAX * VMAX) {
+        const s = VMAX / Math.sqrt(sp2);
+        vx[i] *= s; vy[i] *= s;
+      }
+
+      px[i] += vx[i] * dt;
+      py[i] += vy[i] * dt;
+
+      if (px[i] < 0) px[i] += W; else if (px[i] >= W) px[i] -= W;
+      if (py[i] < 0) py[i] += H; else if (py[i] >= H) py[i] -= H;
+    }
+  }
+
+  /* ============================================================
+     4. 绘制
+     ============================================================ */
+  const sprites = COL.map(c => {
+    const s = 48;
+    const o = document.createElement('canvas');
+    o.width = o.height = s;
+    const g = o.getContext('2d');
+    const grd = g.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2);
+    grd.addColorStop(0, c);
+    grd.addColorStop(0.30, c);
+    grd.addColorStop(1, 'rgba(0,0,0,0)');
+    g.fillStyle = grd;
+    g.beginPath();
+    g.arc(s / 2, s / 2, s / 2, 0, Math.PI * 2);
+    g.fill();
+    return o;
+  });
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+    ctx.globalCompositeOperation = 'lighter';
+    for (let i = 0; i < N; i++) {
+      const s = sprites[pt[i]];
+      ctx.drawImage(s, px[i] - 7, py[i] - 7, 14, 14);
+    }
+    ctx.globalCompositeOperation = 'source-over';
+  }
+
+  /* ============================================================
+     5. 尺寸
+     ============================================================ */
+  function fit() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    if (cv.width !== Math.round(w * DPR) || cv.height !== Math.round(h * DPR)) {
+      cv.width = Math.round(w * DPR);
+      cv.height = Math.round(h * DPR);
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (w !== W || h !== H) {
+      W = w; H = h;
+      cols = Math.ceil(W / RMAX);
+      rows = Math.ceil(H / RMAX);
+      cw = W / cols; ch = H / rows;
+      heads = new Int32Array(cols * rows);
+      nxt = new Int32Array(N);
+      seed();
+    }
+  }
+
+  /* ============================================================
+     6. 矩阵 UI
+     ============================================================ */
+  const $ = id => document.getElementById(id);
+  const mxBox = $('matrix');
+  const cellMap = [];
+
+  for (let r = -1; r < NC; r++) {
+    for (let c = -1; c < NC; c++) {
+      const el = document.createElement('div');
+      if (r === -1 && c === -1) {
+        el.className = 'mhead';
+      } else if (r === -1) {
+        el.className = 'mhead';
+        el.innerHTML = '<i style="background:' + COL[c] + '"></i>';
+      } else if (c === -1) {
+        el.className = 'mhead';
+        el.innerHTML = '<i style="background:' + COL[r] + '"></i>';
+      } else {
+        el.className = 'mcell';
+        el.dataset.i = r;
+        el.dataset.j = c;
+        cellMap.push(el);
+      }
+      mxBox.appendChild(el);
+    }
+  }
+
+  function paintCell(el) {
+    const i = +el.dataset.i, j = +el.dataset.j;
+    const v = MAT[i * NC + j];
+    const a = Math.min(1, Math.abs(v));
+    el.style.background = v >= 0
+      ? 'rgba(255,86,96,' + (0.10 + 0.62 * a).toFixed(3) + ')'
+      : 'rgba(80,140,255,' + (0.10 + 0.62 * a).toFixed(3) + ')';
+    el.textContent = Math.abs(v) < 0.05 ? '·' : v.toFixed(1);
+  }
+
+  function refreshMatrix() { cellMap.forEach(paintCell); }
+
+  let mDrag = null;
+  mxBox.addEventListener('pointerdown', e => {
+    const el = e.target.closest('.mcell');
+    if (!el) return;
+    e.preventDefault();
+    el.setPointerCapture(e.pointerId);
+    const i = +el.dataset.i, j = +el.dataset.j;
+    mDrag = { el, i, j, y0: e.clientY, v0: MAT[i * NC + j] };
+  });
+  mxBox.addEventListener('pointermove', e => {
+    if (!mDrag) return;
+    let v = mDrag.v0 + (mDrag.y0 - e.clientY) * 0.006;
+    v = v < -1 ? -1 : v > 1 ? 1 : v;
+    MAT[mDrag.i * NC + mDrag.j] = v;
+    paintCell(mDrag.el);
+  });
+  const endDrag = () => { mDrag = null; };
+  mxBox.addEventListener('pointerup', endDrag);
+  mxBox.addEventListener('pointercancel', endDrag);
+
+  /* ============================================================
+     7. 预设
+     ============================================================ */
+  const PRESETS = [
+    {
+      t: '细胞',
+      fn: (i, j) => (i === j ? 0.9 : (j === (i + 1) % NC ? 0.30 : -0.35))
+    },
+    {
+      t: '链条',
+      fn: (i, j) => (i === j ? 0.15 : (j === (i + 1) % NC ? 0.85 : -0.15))
+    },
+    {
+      t: '追逐',
+      fn: (i, j) => (i === j ? 0.05 : (j === (i + 1) % NC ? 0.9 : (j === (i + NC - 1) % NC ? -0.9 : 0)))
+    },
+    {
+      t: '阴阳',
+      fn: (i, j) => (i === j ? -0.30 : (j === (i + 1) % NC ? 0.9 : -0.9))
+    },
+    {
+      t: '随机',
+      fn: () => Math.random() * 2 - 1
+    }
+  ];
+
+  function applyPreset(p, btn) {
+    for (let i = 0; i < NC; i++) {
+      for (let j = 0; j < NC; j++) MAT[i * NC + j] = p.fn(i, j);
+    }
+    refreshMatrix();
+    document.querySelectorAll('.chip').forEach(c => c.classList.toggle('on', c === btn));
+  }
+
+  const presetBox = $('presets');
+  const presetBtns = [];
+  PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = p.t;
+    b.addEventListener('click', () => applyPreset(p, b));
+    presetBox.appendChild(b);
+    presetBtns.push(b);
+  });
+
+  /* ============================================================
+     8. 控件
+     ============================================================ */
+  $('fRange').addEventListener('input', e => {
+    S.force = Number(e.target.value);
+    $('fVal').textContent = S.force.toFixed(1);
+  });
+
+  $('bPause').addEventListener('click', e => {
+    S.running = !S.running;
+    e.currentTarget.textContent = S.running ? '暂停' : '继续';
+  });
+
+  $('bSeed').addEventListener('click', () => seed());
+
+  /* ============================================================
+     9. 主循环
+     ============================================================ */
+  let last = 0, acc = 0;
+  const FIXED = 1 / 60;
+
+  function loop(now) {
+    fit();
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now;
+
+    if (S.running) {
+      acc += dt;
+      let guard = 0;
+      while (acc >= FIXED && guard++ < 5) { step(FIXED); acc -= FIXED; }
+    }
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  fit();
+  applyPreset(PRESETS[0], presetBtns[0]);
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
+
+

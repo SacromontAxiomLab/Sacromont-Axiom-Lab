@@ -1,0 +1,670 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="六级动词 276 词，按「外形相似 / 意思相近」两套逻辑分组，红圈 69 个重点词，一晚上过完。">
+<meta name="theme-color" content="#c62828">
+<meta property="og:type" content="website">
+<meta property="og:title" content="区中之区 · 六级动词一夜速记">
+<meta property="og:description" content="276 个六级动词按形近 / 义近分组，红圈 69 个重点词，卡片 + 测验一晚上过完。">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTQiIGZpbGw9IiNjNjI4MjgiLz48dGV4dCB4PSIzMiIgeT0iNDUiIGZvbnQtc2l6ZT0iMzQiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGZpbGw9IiNmZmZmZmYiIGZvbnQtZmFtaWx5PSJzZXJpZiIgZm9udC13ZWlnaHQ9IjcwMCI+5Yy6PC90ZXh0Pjwvc3ZnPg==">
+<title>区中之区 · 六级动词一夜速记</title>
+<style>
+:root{
+  --bg:#f4efe4; --card:#fffdf8; --ink:#221f1a; --sub:#7a7265; --line:#e3d9c6;
+  --red:#c62828; --redbg:#fdecea; --amber:#d97600; --amberbg:#fff4e0;
+  --green:#2e7d32; --greenbg:#e9f4ea; --shadow:0 10px 30px rgba(60,45,20,.10);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0}
+body{
+  background:
+    radial-gradient(900px 500px at 12% -8%, #fff9ec 0%, transparent 60%),
+    radial-gradient(700px 420px at 100% 0%, #f7e9d8 0%, transparent 55%),
+    var(--bg);
+  color:var(--ink);
+  font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;
+  min-height:100vh;
+}
+.wrap{max-width:820px;margin:0 auto;padding:0 16px 48px}
+
+/* ---------- header ---------- */
+header{position:sticky;top:0;z-index:30;background:rgba(244,239,228,.86);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.hd{max-width:820px;margin:0 auto;padding:12px 16px 10px;display:flex;align-items:center;gap:12px}
+.brand{font-weight:800;font-size:20px;letter-spacing:.5px;display:flex;align-items:baseline;gap:8px}
+.brand .seal{display:inline-block;background:var(--red);color:#fff;font-size:12px;font-weight:700;padding:2px 6px;border-radius:5px;transform:translateY(-2px)}
+.brand small{font-weight:500;color:var(--sub);font-size:12px}
+.hstat{margin-left:auto;text-align:right;font-size:12px;color:var(--sub);min-width:130px}
+.hstat b{color:var(--red);font-size:13px}
+.bar{height:5px;background:#e7ddca;border-radius:99px;overflow:hidden;margin-top:5px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,#e05252,#c62828);border-radius:99px;transition:width .3s}
+
+/* ---------- tabs ---------- */
+.tabs{max-width:820px;margin:8px auto 0;padding:0 12px 10px;display:flex;gap:8px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{
+  flex:0 0 auto;border:1px solid var(--line);background:#fffdf8;color:var(--sub);
+  padding:7px 14px;border-radius:99px;font-size:14px;cursor:pointer;white-space:nowrap;transition:.18s;
+}
+.tabs button.on{background:var(--ink);border-color:var(--ink);color:#fff;font-weight:600}
+
+/* ---------- generic ---------- */
+section.view{display:none;padding-top:18px;animation:fade .25s ease}
+section.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+select{
+  appearance:none;border:1px solid var(--line);background:var(--card);color:var(--ink);
+  padding:9px 34px 9px 12px;border-radius:11px;font-size:14px;cursor:pointer;
+  background-image:linear-gradient(45deg,transparent 50%,#8d8375 50%),linear-gradient(135deg,#8d8375 50%,transparent 50%);
+  background-position:calc(100% - 18px) 52%,calc(100% - 13px) 52%;
+  background-size:5px 5px,5px 5px;background-repeat:no-repeat;
+}
+.chk{display:flex;align-items:center;gap:6px;font-size:14px;color:var(--sub);cursor:pointer;user-select:none}
+.chk input{accent-color:var(--red);width:16px;height:16px}
+.seg{display:flex;background:#eae1cf;border-radius:12px;padding:3px;gap:3px}
+.seg button{border:0;background:transparent;color:var(--sub);padding:7px 14px;border-radius:9px;font-size:14px;cursor:pointer;transition:.15s}
+.seg button.on{background:#fffdf8;color:var(--ink);font-weight:600;box-shadow:0 2px 6px rgba(0,0,0,.07)}
+.hidden{display:none !important}
+button.primary{
+  width:100%;border:0;border-radius:14px;background:var(--ink);color:#fff;
+  padding:14px;font-size:16px;font-weight:600;cursor:pointer;letter-spacing:1px;
+}
+button.primary:active{transform:scale(.99)}
+.tip{font-size:13px;color:var(--sub);margin:4px 0 14px}
+
+/* ---------- card ---------- */
+.card{
+  background:var(--card);border-radius:26px;box-shadow:var(--shadow);border:1px solid #f0e7d5;
+  min-height:min(48vh,380px);display:flex;flex-direction:column;padding:20px 22px 16px;
+  cursor:pointer;position:relative;overflow:hidden;transition:transform .15s;
+}
+.card:active{transform:scale(.995)}
+.card.pop{animation:pop .22s ease}
+@keyframes pop{from{transform:scale(.985);opacity:.6}to{transform:none;opacity:1}}
+.card .meta{display:flex;align-items:center;gap:8px;min-height:26px}
+.pg{font-size:12px;color:var(--sub);border:1px solid var(--line);border-radius:99px;padding:1px 9px}
+.starTag{font-size:12px;font-weight:700;color:var(--red);background:var(--redbg);border-radius:99px;padding:2px 10px}
+.spk{margin-left:auto;border:0;background:#f2ebdc;color:var(--ink);width:32px;height:32px;border-radius:99px;font-size:15px;cursor:pointer}
+.face{display:flex;flex-direction:column;flex:1}
+.face.back{display:none}
+.card.flip .face.front{display:none}
+.card.flip .face.back{display:flex}
+.word{
+  flex:1;display:flex;align-items:center;justify-content:center;
+  font-family:Georgia,"Times New Roman",serif;font-size:clamp(40px,11vw,66px);
+  font-weight:600;letter-spacing:.5px;text-align:center;word-break:break-word;padding:10px 0;
+}
+.word.long{font-size:clamp(30px,7.4vw,48px)}
+.wordsm{font-family:Georgia,serif;font-size:22px;color:var(--sub);text-align:center;margin:6px 0 2px}
+.zh{
+  flex:1;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-size:clamp(24px,6.4vw,34px);font-weight:700;padding:8px 0;line-height:1.35;
+}
+.tags{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-top:8px}
+.tag{font-size:12px;background:#f1e9d8;color:#6f6453;border-radius:99px;padding:3px 10px}
+.tag.m{background:#e8f0f7;color:#3c5a75}
+.hint{text-align:center;font-size:12px;color:#a99e8c;margin-top:10px}
+
+.markrow{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:14px}
+.m{border:1px solid var(--line);background:var(--card);border-radius:15px;padding:13px 6px;font-size:16px;font-weight:600;cursor:pointer;transition:.15s}
+.m kbd{display:block;font:11px/1.4 ui-monospace,monospace;color:#a99e8c;font-weight:400}
+.m.bad{color:var(--red)}.m.bad:active,.m.bad:hover{background:var(--redbg);border-color:#f0b6b0}
+.m.mid{color:var(--amber)}.m.mid:active,.m.mid:hover{background:var(--amberbg);border-color:#f2cfa0}
+.m.good{color:var(--green)}.m.good:active,.m.good:hover{background:var(--greenbg);border-color:#b2d5b4}
+.prog{display:flex;align-items:center;gap:10px;margin-top:14px;font-size:12px;color:var(--sub)}
+.prog .bar{flex:1;margin:0}
+.summary{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:22px;text-align:center;box-shadow:var(--shadow)}
+.summary h3{margin:0 0 6px;font-size:20px}
+.summary p{color:var(--sub);margin:0 0 16px;font-size:14px}
+.summary .row{display:flex;gap:10px}
+.summary .row button{flex:1;width:auto}
+
+/* ---------- quiz ---------- */
+.qhead{display:flex;justify-content:space-between;font-size:13px;color:var(--sub);margin-bottom:10px}
+.qword{
+  background:var(--card);border:1px solid #f0e7d5;border-radius:22px;box-shadow:var(--shadow);
+  min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;
+  font-family:Georgia,serif;font-size:clamp(30px,8vw,46px);font-weight:600;padding:20px;
+}
+.qword.zh{font-family:inherit;font-weight:700;font-size:clamp(24px,6.4vw,32px)}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+@media(max-width:430px){.qopts{grid-template-columns:1fr}}
+.opt{
+  border:1px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;
+  font-size:16px;text-align:left;cursor:pointer;transition:.15s;font-family:Georgia,serif;
+}
+.opt.zhopt{font-family:inherit}
+.opt:hover{border-color:#c9bda6}
+.opt.ok{background:var(--greenbg);border-color:#8fc493;color:var(--green);font-weight:700}
+.opt.no{background:var(--redbg);border-color:#e6a19b;color:var(--red);font-weight:700}
+.opt:disabled{cursor:default}
+.qexp{margin-top:14px;background:#fbf5e8;border:1px solid #ece0c8;border-radius:14px;padding:14px;font-size:14px;line-height:1.7}
+.qexp b{color:var(--red)}
+.qexp .ws{color:#6f6453}
+#qnext{margin-top:12px}
+.qresult{text-align:center;background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 20px;box-shadow:var(--shadow)}
+.qresult .big{font-size:46px;font-weight:800;color:var(--red);line-height:1.1}
+.qresult .lbl{color:var(--sub);font-size:13px;margin-bottom:14px}
+.wrongchips{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:10px 0 18px}
+.wrongchips span{background:var(--redbg);color:var(--red);border-radius:99px;padding:4px 10px;font-size:13px}
+
+/* ---------- groups ---------- */
+.gcard{background:var(--card);border:1px solid #f0e7d5;border-radius:18px;padding:16px 16px 14px;margin-bottom:12px;box-shadow:0 3px 12px rgba(60,45,20,.05)}
+.gcard h3{margin:0;font-size:16px;display:flex;align-items:center;gap:8px}
+.gcard h3 .n{font-size:12px;color:var(--sub);font-weight:400}
+.gcard .d{font-size:13px;color:var(--sub);margin:6px 0 10px;line-height:1.7}
+.chips{display:flex;flex-wrap:wrap;gap:7px}
+.chip{
+  border:1px solid var(--line);background:#fffdf8;border-radius:11px;padding:5px 9px 6px;cursor:pointer;
+  font-family:Georgia,serif;font-size:14px;line-height:1.3;text-align:left;color:var(--ink);
+}
+.chip em{display:block;font-family:inherit;font-style:normal;font-size:11px;color:var(--sub)}
+.chip.star{border-color:#e9b3ad;background:var(--redbg)}
+.chip.star b{color:var(--red)}
+.chip b{font-weight:600}
+.chip:active{transform:scale(.97)}
+
+/* ---------- star page ---------- */
+.starhero{background:linear-gradient(135deg,#c62828,#8e1b1b);color:#fff;border-radius:22px;padding:22px;margin-bottom:16px;box-shadow:0 12px 26px rgba(150,30,20,.25)}
+.starhero h2{margin:0 0 6px;font-size:24px;letter-spacing:1px}
+.starhero p{margin:0 0 14px;font-size:13px;opacity:.85;line-height:1.6}
+.starhero button{width:100%;border:0;border-radius:13px;padding:12px;font-size:15px;font-weight:700;background:#fff;color:var(--red);cursor:pointer}
+.starsec{margin-bottom:18px}
+.starsec h4{margin:0 0 8px;font-size:13px;color:var(--sub);font-weight:600;letter-spacing:1px}
+.starrow{display:grid;grid-template-columns:1fr auto;gap:8px;padding:9px 12px;background:var(--card);border:1px solid #f0e7d5;border-radius:11px;margin-bottom:6px;align-items:center}
+.starrow b{font-family:Georgia,serif;font-size:16px}
+.starrow span{font-size:13px;color:var(--sub);text-align:right}
+.starrow.done{border-color:#b9d8bb;background:var(--greenbg)}
+.starrow.done b{color:var(--green)}
+
+/* ---------- plan ---------- */
+.plan{display:flex;flex-direction:column;gap:10px}
+.step{display:flex;gap:12px;background:var(--card);border:1px solid #f0e7d5;border-radius:16px;padding:14px}
+.step .no{flex:0 0 34px;height:34px;border-radius:99px;background:var(--ink);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:14px}
+.step h4{margin:0 0 3px;font-size:15px}
+.step p{margin:0;font-size:13px;color:var(--sub);line-height:1.6}
+.step .t{margin-left:auto;font-size:12px;color:var(--red);font-weight:700;white-space:nowrap}
+.step label{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px;color:var(--sub);cursor:pointer}
+.step input{accent-color:var(--red);width:16px;height:16px}
+.foot{margin-top:26px;text-align:center;font-size:12px;color:#a99e8c;line-height:1.8}
+.linkbtn{border:0;background:none;color:var(--red);font-size:13px;text-decoration:underline;cursor:pointer;padding:6px}
+@media(max-width:520px){
+  .hd{flex-wrap:wrap;gap:6px}
+  .hstat{margin-left:0;text-align:left;width:100%}
+  .card{min-height:44vh;border-radius:22px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="hd">
+    <div class="brand">区中之区 <span class="seal">重点</span> <small>六级动词 · 一夜速记</small></div>
+    <div class="hstat">
+      <div id="hstat">已掌握 0 / 0</div>
+      <div class="bar"><i id="hbar"></i></div>
+    </div>
+  </div>
+  <nav class="tabs">
+    <button data-view="cards" class="on">卡片速记</button>
+    <button data-view="quiz">测一测</button>
+    <button data-view="groups">词群</button>
+    <button data-view="star">区中之区</button>
+    <button data-view="plan">今晚计划</button>
+  </nav>
+</header>
+
+<div class="wrap">
+
+  <!-- ================= 卡片 ================= -->
+  <section class="view on" id="v-cards">
+    <div class="toolbar">
+      <select id="scope">
+        <option value="all">全部 276 词</option>
+        <option value="star">★ 区中之区（69）</option>
+        <option value="new">还没掌握的</option>
+        <option value="p1">第 1 页</option>
+        <option value="p2">第 2 页</option>
+        <option value="p3">第 3 页</option>
+        <option value="p4">第 4 页</option>
+        <option value="p5">第 5 页</option>
+      </select>
+      <label class="chk"><input type="checkbox" id="shuf" checked> 乱序</label>
+      <button class="linkbtn" id="skipBtn">跳过这张 →</button>
+    </div>
+
+    <div class="card" id="card">
+      <div class="face front">
+        <div class="meta">
+          <span class="pg" id="cpage">P1</span>
+          <span class="starTag hidden" id="cstar">★ 区中之区</span>
+          <button class="spk" id="spk1" title="发音">🔊</button>
+        </div>
+        <div class="word" id="cword">—</div>
+        <div class="hint">点一下看中文 · 空格也可以</div>
+      </div>
+      <div class="face back">
+        <div class="meta">
+          <span class="pg" id="cpage2">P1</span>
+          <span class="starTag hidden" id="cstar2">★ 区中之区</span>
+          <button class="spk" id="spk2" title="发音">🔊</button>
+        </div>
+        <div class="wordsm" id="cword2">—</div>
+        <div class="zh" id="czh">—</div>
+        <div class="tags" id="ctags"></div>
+        <div class="hint">再点一次回到英文</div>
+      </div>
+    </div>
+
+    <div class="markrow">
+      <button class="m bad" id="m0">不会<kbd>1</kbd></button>
+      <button class="m mid" id="m1">模糊<kbd>2</kbd></button>
+      <button class="m good" id="m2">会了<kbd>3</kbd></button>
+    </div>
+
+    <div class="prog"><span id="cpos">0 / 0</span><div class="bar"><i id="cbar"></i></div></div>
+
+    <div class="summary hidden" id="csummary">
+      <h3 id="sumTitle">这一轮过完了</h3>
+      <p id="sumText"></p>
+      <div class="row">
+        <button class="primary" id="againBtn">再来一轮</button>
+        <button class="primary" id="weakBtn" style="background:#c62828">只练没记住的</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 测验 ================= -->
+  <section class="view" id="v-quiz">
+    <div class="toolbar">
+      <div class="seg" id="qdir">
+        <button data-d="en2zh" class="on">英 → 中</button>
+        <button data-d="zh2en">中 → 英</button>
+      </div>
+      <select id="qscope">
+        <option value="mean">义近辨析</option>
+        <option value="form">形近辨析</option>
+        <option value="star">★ 区中之区</option>
+        <option value="all">全部混合</option>
+      </select>
+      <button class="linkbtn" id="qrestart">重新开始</button>
+    </div>
+
+    <div id="qstage">
+      <div class="qhead"><span id="qprog">1 / 10</span><span id="qscore">✓ 0　✗ 0</span></div>
+      <div class="qword" id="qword">—</div>
+      <div class="qopts" id="qopts"></div>
+      <div class="qexp hidden" id="qexp"></div>
+      <button class="primary hidden" id="qnext">下一题</button>
+    </div>
+
+    <div class="qresult hidden" id="qresult">
+      <div class="big" id="qbig">0</div>
+      <div class="lbl" id="qlbl">答对 / 10</div>
+      <div class="wrongchips" id="qwrong"></div>
+      <button class="primary" id="qagain">再来一轮</button>
+      <button class="linkbtn" id="qonlywrong">只练错词</button>
+    </div>
+  </section>
+
+  <!-- ================= 词群 ================= -->
+  <section class="view" id="v-groups">
+    <div class="toolbar">
+      <div class="seg" id="gtab">
+        <button data-g="form" class="on">外形相似</button>
+        <button data-g="mean">意思相近</button>
+      </div>
+      <span class="tip" id="gcount" style="margin:0"></span>
+    </div>
+    <p class="tip" id="gtip">同一组里的词要么长得像、要么意思像，考试时最容易互相干扰——把它们放在一起背，比一个一个背有效得多。</p>
+    <div id="glist"></div>
+  </section>
+
+  <!-- ================= 区中之区 ================= -->
+  <section class="view" id="v-star">
+    <div class="starhero">
+      <h2>★ 区中之区</h2>
+      <p>这 69 个是你红笔圈出来的——<b>又陌生、又高频</b>。今晚优先保证它们全部过 3 遍，其他词只要混个眼熟。</p>
+      <button id="starStart">只背这 69 个（卡片模式）</button>
+    </div>
+    <div id="starlist"></div>
+  </section>
+
+  <!-- ================= 计划 ================= -->
+  <section class="view" id="v-plan">
+    <p class="tip">今晚按这个顺序走，大约 2 小时。每完成一步就打个勾，第二天早上再花 10 分钟只看打勾的错词。</p>
+    <div class="plan" id="planlist"></div>
+    <div class="foot">
+      数据来源：5 张手写答题卡 · 共 <b id="ftotal">276</b> 个词 · 红圈 <b id="fstar">69</b> 个<br>
+      进度只存在本机浏览器里，换设备不会同步。
+      <br><button class="linkbtn" id="resetBtn">清空所有进度</button>
+      <br><a class="linkbtn" href="../" style="text-decoration:none">← 返回主页</a>
+    </div>
+  </section>
+
+</div>
+
+<script>const DATA = {"words":[{"w":"lean","z":"倾斜","p":1,"s":0},{"w":"absorb","z":"吸收","p":1,"s":0},{"w":"appeal","z":"呼吁；吸引","p":1,"s":0},{"w":"refer","z":"提到；参考","p":1,"s":0},{"w":"possess","z":"拥有","p":1,"s":0},{"w":"filter","z":"过滤","p":1,"s":0},{"w":"deceive","z":"欺骗","p":1,"s":0},{"w":"exclude","z":"排除","p":1,"s":0},{"w":"dispatch","z":"派遣","p":1,"s":0},{"w":"retrieve","z":"取回","p":1,"s":0},{"w":"reinforce","z":"加强","p":1,"s":0},{"w":"enforce","z":"执行；强制","p":1,"s":0},{"w":"concede","z":"承认；让步","p":1,"s":0},{"w":"strive","z":"奋斗","p":1,"s":0},{"w":"coordinate","z":"协调","p":1,"s":1},{"w":"ferry","z":"渡运","p":1,"s":0},{"w":"compose","z":"组成；创作","p":1,"s":0},{"w":"dictate","z":"口述；支配","p":1,"s":0},{"w":"sway","z":"摇摆","p":1,"s":0},{"w":"slash","z":"猛砍","p":1,"s":0},{"w":"pave","z":"铺（路）","p":1,"s":1},{"w":"quote","z":"引用","p":1,"s":1},{"w":"inject","z":"注射","p":1,"s":0},{"w":"eliminate","z":"消除","p":1,"s":0},{"w":"grip","z":"紧握","p":1,"s":0},{"w":"indicate","z":"表明","p":1,"s":0},{"w":"migrate","z":"迁移","p":1,"s":0},{"w":"exempt","z":"豁免","p":1,"s":0},{"w":"dash","z":"猛冲","p":1,"s":0},{"w":"expire","z":"到期","p":1,"s":0},{"w":"rage","z":"暴怒","p":1,"s":0},{"w":"impart","z":"传达","p":1,"s":1},{"w":"impact","z":"影响","p":1,"s":0},{"w":"refine","z":"提炼；改进","p":1,"s":0},{"w":"induce","z":"引诱","p":1,"s":1},{"w":"cater","z":"迎合","p":1,"s":0},{"w":"cite","z":"引用","p":1,"s":0},{"w":"attribute","z":"归因于","p":1,"s":0},{"w":"confer","z":"授予","p":1,"s":1},{"w":"enquire","z":"询问","p":1,"s":1},{"w":"fetch","z":"取来","p":1,"s":0},{"w":"grant","z":"授予；准许","p":1,"s":1},{"w":"endure","z":"忍耐","p":1,"s":0},{"w":"rectify","z":"纠正","p":1,"s":0},{"w":"promote","z":"促进","p":1,"s":0},{"w":"represent","z":"体现；代表","p":1,"s":1},{"w":"disclose","z":"透露","p":1,"s":0},{"w":"retort","z":"反驳","p":1,"s":0},{"w":"ward","z":"避开","p":1,"s":1},{"w":"reverse","z":"反转","p":1,"s":1},{"w":"expel","z":"驱逐","p":1,"s":0},{"w":"conclude","z":"推断；结束","p":1,"s":1},{"w":"supplement","z":"补充","p":1,"s":1},{"w":"resolve","z":"解决","p":1,"s":0},{"w":"advocate","z":"提倡","p":1,"s":1},{"w":"descend","z":"下降","p":1,"s":0},{"w":"furnish","z":"提供；布置","p":1,"s":0},{"w":"refute","z":"反驳","p":1,"s":1},{"w":"aggravate","z":"加剧","p":1,"s":0},{"w":"terminate","z":"终止","p":1,"s":0},{"w":"assess","z":"评估","p":1,"s":1},{"w":"convey","z":"表达","p":1,"s":1},{"w":"advise","z":"建议","p":2,"s":1},{"w":"devise","z":"设计","p":2,"s":0},{"w":"thrill","z":"使激动","p":2,"s":0},{"w":"deter","z":"阻止","p":2,"s":0},{"w":"divert","z":"转移","p":2,"s":0},{"w":"undo","z":"撤销","p":2,"s":0},{"w":"compute","z":"计算","p":2,"s":0},{"w":"commission","z":"委托","p":2,"s":1},{"w":"shed","z":"脱落","p":2,"s":1},{"w":"erode","z":"侵蚀","p":2,"s":0},{"w":"learn","z":"学习","p":2,"s":0},{"w":"constitute","z":"构成","p":2,"s":0},{"w":"crack","z":"开裂","p":2,"s":0},{"w":"conserve","z":"保存；节约","p":2,"s":0},{"w":"flush","z":"冲洗；脸红","p":2,"s":0},{"w":"boost","z":"提高","p":2,"s":0},{"w":"decay","z":"腐烂","p":2,"s":0},{"w":"correspond","z":"一致；通信","p":2,"s":1},{"w":"provide","z":"提供","p":2,"s":0},{"w":"proceed","z":"继续","p":2,"s":1},{"w":"cling","z":"紧抓；依附","p":2,"s":0},{"w":"abolish","z":"废除","p":2,"s":0},{"w":"relieve","z":"缓解","p":2,"s":1},{"w":"avert","z":"避免","p":2,"s":0},{"w":"merge","z":"合并","p":2,"s":0},{"w":"cooperate","z":"合作","p":2,"s":0},{"w":"incorporate","z":"纳入","p":2,"s":1},{"w":"arise","z":"出现；起因于","p":2,"s":0},{"w":"conduct","z":"指挥；行为","p":2,"s":1},{"w":"ascend","z":"上升","p":2,"s":0},{"w":"rip","z":"撕裂","p":2,"s":0},{"w":"hover","z":"盘旋","p":2,"s":0},{"w":"intrigue","z":"激起兴趣","p":2,"s":1},{"w":"discard","z":"抛弃","p":2,"s":1},{"w":"resist","z":"抵抗","p":2,"s":1},{"w":"split","z":"分裂","p":2,"s":0},{"w":"unveil","z":"公布","p":2,"s":0},{"w":"dismiss","z":"解散；解雇","p":2,"s":1},{"w":"cultivate","z":"培养","p":2,"s":1},{"w":"designate","z":"指定","p":2,"s":0},{"w":"revolve","z":"围绕","p":2,"s":1},{"w":"drift","z":"漂流","p":2,"s":0},{"w":"contradict","z":"反驳；相矛盾","p":2,"s":0},{"w":"relate","z":"联系","p":2,"s":1},{"w":"compliment","z":"赞美","p":2,"s":0},{"w":"escalate","z":"升级","p":2,"s":0},{"w":"drain","z":"排水；耗尽","p":2,"s":0},{"w":"determine","z":"确定","p":2,"s":1},{"w":"charge","z":"收费；指控","p":2,"s":0},{"w":"mediate","z":"调解","p":2,"s":0},{"w":"restrict","z":"限制","p":2,"s":1},{"w":"interpret","z":"解释","p":2,"s":1},{"w":"evacuate","z":"疏散","p":2,"s":1},{"w":"regulate","z":"管理；调节","p":2,"s":0},{"w":"digest","z":"消化","p":2,"s":0},{"w":"infer","z":"推断","p":2,"s":0},{"w":"hinder","z":"阻碍","p":2,"s":1},{"w":"conquer","z":"征服","p":2,"s":0},{"w":"perceive","z":"认为；察觉","p":2,"s":1},{"w":"emphasize","z":"强调","p":2,"s":0},{"w":"incline","z":"倾向","p":2,"s":0},{"w":"contract","z":"合同；收缩","p":2,"s":0},{"w":"restore","z":"恢复","p":2,"s":0},{"w":"derail","z":"脱轨","p":2,"s":0},{"w":"defect","z":"缺陷；背叛","p":2,"s":0},{"w":"eject","z":"弹出；驱逐","p":2,"s":0},{"w":"reserve","z":"保留；预订","p":3,"s":0},{"w":"transparent","z":"透明的","p":3,"s":0},{"w":"diverse","z":"多样的","p":3,"s":0},{"w":"contrary","z":"相反的","p":3,"s":0},{"w":"accustomed","z":"习惯的","p":3,"s":0},{"w":"extinct","z":"灭绝的","p":3,"s":0},{"w":"poke","z":"戳","p":3,"s":0},{"w":"relevant","z":"相关的","p":3,"s":0},{"w":"reap","z":"收割","p":3,"s":0},{"w":"breed","z":"繁殖；培育","p":3,"s":0},{"w":"desperate","z":"绝望的","p":3,"s":0},{"w":"remote","z":"遥远的","p":3,"s":0},{"w":"radical","z":"根本的","p":3,"s":0},{"w":"accurate","z":"准确的","p":3,"s":0},{"w":"adverse","z":"不利的","p":3,"s":0},{"w":"initial","z":"最初的","p":3,"s":0},{"w":"access","z":"进入；通道","p":3,"s":0},{"w":"deprive","z":"剥夺","p":3,"s":0},{"w":"adopt","z":"采纳；收养","p":3,"s":0},{"w":"flourish","z":"繁荣","p":3,"s":0},{"w":"invade","z":"入侵","p":3,"s":0},{"w":"dominate","z":"支配","p":3,"s":0},{"w":"arouse","z":"唤起","p":3,"s":0},{"w":"paralyze","z":"使瘫痪","p":3,"s":0},{"w":"reveal","z":"揭示","p":3,"s":1},{"w":"refrain","z":"克制","p":3,"s":0},{"w":"rival","z":"对手；竞争","p":3,"s":0},{"w":"reflect","z":"反映；反思","p":3,"s":0},{"w":"involve","z":"涉及","p":3,"s":0},{"w":"prevail","z":"盛行","p":3,"s":0},{"w":"disrupt","z":"扰乱","p":3,"s":0},{"w":"render","z":"使成为；提供","p":3,"s":0},{"w":"verify","z":"核实","p":3,"s":0},{"w":"imitate","z":"模仿","p":3,"s":0},{"w":"draft","z":"草稿；起草","p":3,"s":0},{"w":"insult","z":"侮辱","p":3,"s":0},{"w":"plunge","z":"投入；骤降","p":3,"s":0},{"w":"expend","z":"花费","p":3,"s":0},{"w":"protest","z":"抗议","p":3,"s":1},{"w":"infect","z":"感染","p":3,"s":0},{"w":"melt","z":"融化","p":3,"s":0},{"w":"glimpse","z":"瞥见","p":3,"s":0},{"w":"cast","z":"投掷；扮演","p":3,"s":0},{"w":"dedicate","z":"致力于","p":3,"s":0},{"w":"illustrate","z":"说明","p":3,"s":0},{"w":"drill","z":"钻；训练","p":3,"s":0},{"w":"process","z":"处理；过程","p":3,"s":0},{"w":"accumulate","z":"积累","p":3,"s":1},{"w":"assure","z":"使确信","p":3,"s":0},{"w":"default","z":"违约；默认","p":3,"s":0},{"w":"deposit","z":"存放；押金","p":3,"s":0},{"w":"drown","z":"淹没","p":3,"s":0},{"w":"criticize","z":"批评","p":3,"s":0},{"w":"convert","z":"转换","p":3,"s":0},{"w":"compete","z":"竞争","p":3,"s":0},{"w":"slight","z":"轻微的","p":3,"s":0},{"w":"incur","z":"招致","p":3,"s":0},{"w":"bare","z":"赤裸的","p":3,"s":0},{"w":"squeeze","z":"挤压","p":3,"s":0},{"w":"resign","z":"辞职","p":3,"s":0},{"w":"regard","z":"认为；看待","p":3,"s":0},{"w":"curb","z":"抑制","p":3,"s":0},{"w":"hatch","z":"孵化","p":3,"s":0},{"w":"surge","z":"激增","p":3,"s":0},{"w":"resume","z":"继续；恢复","p":3,"s":0},{"w":"star","z":"主演；凝视","p":3,"s":1},{"w":"denote","z":"表示","p":3,"s":0},{"w":"crush","z":"压碎","p":3,"s":0},{"w":"center","z":"集中","p":3,"s":0},{"w":"resent","z":"怨恨","p":3,"s":1},{"w":"transfer","z":"转移","p":3,"s":0},{"w":"neglect","z":"忽视","p":3,"s":1},{"w":"drag","z":"拖","p":3,"s":0},{"w":"accuse","z":"指控","p":3,"s":1},{"w":"initiate","z":"发起","p":3,"s":0},{"w":"compel","z":"强迫","p":3,"s":0},{"w":"persist","z":"坚持","p":4,"s":1},{"w":"yield","z":"出产；屈服","p":4,"s":0},{"w":"detect","z":"察觉","p":4,"s":1},{"w":"contain","z":"包含；抑制","p":4,"s":1},{"w":"seek","z":"寻求","p":4,"s":0},{"w":"recruit","z":"招募","p":4,"s":0},{"w":"restrain","z":"抑制","p":4,"s":0},{"w":"compromise","z":"妥协","p":4,"s":1},{"w":"assert","z":"断言","p":5,"s":1},{"w":"offend","z":"冒犯","p":5,"s":0},{"w":"suppose","z":"认为","p":5,"s":0},{"w":"demonstrate","z":"证明；表明","p":5,"s":1},{"w":"survey","z":"调查","p":5,"s":1},{"w":"conflict","z":"冲突","p":5,"s":0},{"w":"argue","z":"争论；主张","p":5,"s":0},{"w":"detain","z":"拘留","p":5,"s":0},{"w":"resort","z":"求助；诉诸","p":5,"s":1},{"w":"assume","z":"假定","p":5,"s":0},{"w":"appreciate","z":"欣赏；感激","p":5,"s":1},{"w":"contrast","z":"对比","p":5,"s":1},{"w":"disgust","z":"厌恶","p":5,"s":0},{"w":"intervene","z":"干预","p":5,"s":0},{"w":"acquire","z":"获得","p":5,"s":0},{"w":"obtain","z":"获得","p":5,"s":0},{"w":"complain","z":"抱怨","p":5,"s":0},{"w":"grasp","z":"抓住；理解","p":5,"s":0},{"w":"retain","z":"保留","p":5,"s":1},{"w":"correlate","z":"相关","p":5,"s":0},{"w":"instruct","z":"指导","p":5,"s":1},{"w":"swell","z":"肿胀","p":5,"s":0},{"w":"amend","z":"修正","p":5,"s":0},{"w":"extract","z":"提取","p":5,"s":0},{"w":"tender","z":"提出；温柔的","p":5,"s":1},{"w":"intimate","z":"暗示","p":5,"s":1},{"w":"consume","z":"消耗","p":5,"s":0},{"w":"pattern","z":"模式","p":5,"s":0},{"w":"emerge","z":"浮现","p":5,"s":1},{"w":"recognize","z":"认出","p":5,"s":0},{"w":"propose","z":"提议","p":5,"s":1},{"w":"retreat","z":"撤退","p":5,"s":0},{"w":"obscure","z":"模糊的","p":5,"s":0},{"w":"discriminate","z":"歧视；区分","p":5,"s":0},{"w":"prompt","z":"促使","p":5,"s":0},{"w":"revive","z":"复苏","p":5,"s":0},{"w":"irritate","z":"激怒","p":5,"s":0},{"w":"emit","z":"发出","p":5,"s":0},{"w":"deplete","z":"耗尽","p":5,"s":0},{"w":"receive","z":"收到","p":5,"s":1},{"w":"imply","z":"暗示","p":5,"s":0},{"w":"violate","z":"违反","p":5,"s":0},{"w":"extend","z":"延伸","p":5,"s":0},{"w":"register","z":"注册","p":5,"s":1},{"w":"presume","z":"假定","p":5,"s":1},{"w":"figure","z":"认为；数字","p":5,"s":0},{"w":"alleviate","z":"减轻","p":5,"s":1},{"w":"staff","z":"职员","p":5,"s":1},{"w":"investigate","z":"调查","p":5,"s":1},{"w":"contest","z":"争夺","p":5,"s":0},{"w":"promise","z":"承诺","p":5,"s":0},{"w":"contend","z":"声称；竞争","p":5,"s":0},{"w":"deduce","z":"推断","p":5,"s":0},{"w":"prospect","z":"前景","p":5,"s":0},{"w":"cognize","z":"认知","p":5,"s":0},{"w":"recognise","z":"认出","p":5,"s":0},{"w":"evade","z":"逃避","p":5,"s":0},{"w":"loop","z":"循环","p":5,"s":0},{"w":"comply","z":"遵守","p":5,"s":1},{"w":"divide","z":"分开","p":5,"s":0},{"w":"entail","z":"包含","p":5,"s":1},{"w":"nurture","z":"培育","p":5,"s":0},{"w":"slide","z":"滑动","p":5,"s":0},{"w":"combine","z":"结合","p":5,"s":0}],"form":[{"t":"-fer 家族","d":"confer 授予｜infer 推断｜refer 提到｜transfer 转移","ws":["confer","infer","refer","transfer"]},{"t":"-tain 家族","d":"contain 包含｜detain 拘留｜retain 保留｜obtain 获得","ws":["contain","detain","retain","obtain"]},{"t":"-ceive 家族","d":"deceive 欺骗｜perceive 认为｜receive 收到（还有 conceive 设想）","ws":["deceive","perceive","receive"]},{"t":"-sume 家族","d":"assume 假定｜consume 消耗｜presume 假定｜resume 继续","ws":["assume","consume","presume","resume"]},{"t":"-pose 家族","d":"compose 组成｜propose 提议｜suppose 认为（还有 expose 暴露）","ws":["compose","propose","suppose"]},{"t":"-duce 家族","d":"deduce 推断｜induce 引诱（还有 reduce 减少、produce 生产）","ws":["deduce","induce"]},{"t":"-pel 家族","d":"compel 强迫｜expel 驱逐（还有 repel 击退）","ws":["compel","expel"]},{"t":"-ject / -fect","d":"eject 弹出｜inject 注射｜infect 感染｜defect 缺陷","ws":["eject","inject","infect","defect"]},{"t":"-clude 家族","d":"conclude 推断/结束｜exclude 排除（还有 include 包括）","ws":["conclude","exclude"]},{"t":"-tract 家族","d":"contract 合同/收缩｜extract 提取（还有 attract 吸引、distract 分心）","ws":["contract","extract"]},{"t":"-ceed / -cede","d":"proceed 继续进行｜concede 承认/让步（还有 exceed 超过）","ws":["proceed","concede"]},{"t":"-veil 家族","d":"unveil 公布｜reveal 揭示（veil 面纱）","ws":["unveil","reveal"]},{"t":"-sist 家族","d":"persist 坚持｜resist 抵抗（还有 insist 坚持、consist 组成）","ws":["persist","resist"]},{"t":"-vade 家族","d":"invade 入侵｜evade 逃避","ws":["invade","evade"]},{"t":"-vert 家族","d":"avert 避免｜convert 转换｜divert 转移","ws":["avert","convert","divert"]},{"t":"-volve 家族","d":"involve 涉及｜revolve 围绕（还有 evolve 进化）","ws":["involve","revolve"]},{"t":"-serve 家族","d":"reserve 保留/预订｜conserve 保存/节约（还有 preserve 保护）","ws":["reserve","conserve"]},{"t":"merge / emerge","d":"merge 合并｜emerge 浮现（e- 表“向外”）","ws":["merge","emerge"]},{"t":"-scend 家族","d":"ascend 上升｜descend 下降（de- 表“向下”）","ws":["ascend","descend"]},{"t":"-ish 三兄弟","d":"abolish 废除｜furnish 提供/布置｜flourish 繁荣","ws":["abolish","furnish","flourish"]},{"t":"-ify 双胞胎","d":"verify 核实｜rectify 纠正","ws":["verify","rectify"]},{"t":"-inate 家族","d":"designate 指定｜dominate 支配｜terminate 终止","ws":["designate","dominate","terminate"]},{"t":"-imate / -itate","d":"imitate 模仿｜intimate 暗示｜irritate 激怒","ws":["imitate","intimate","irritate"]},{"t":"dict- 家族","d":"dictate 口述/支配｜dedicate 致力于｜indicate 表明","ws":["dictate","dedicate","indicate"]},{"t":"ass- 家族","d":"assess 评估｜assert 断言｜assume 假定｜assure 使确信","ws":["assess","assert","assume","assure"]},{"t":"render / tender","d":"render 使成为｜tender 提出/温柔的（只差一个字母）","ws":["render","tender"]},{"t":"resort / retort","d":"resort 求助｜retort 反驳（只差一个字母）","ws":["resort","retort"]},{"t":"reserve / reverse","d":"reserve 保留｜reverse 反转（s / v 之差）","ws":["reserve","reverse"]},{"t":"resolve / revolve","d":"resolve 解决｜revolve 围绕（solve / volve）","ws":["resolve","revolve"]},{"t":"lean / learn","d":"lean 倾斜｜learn 学习（多一个 r）","ws":["lean","learn"]},{"t":"reap / rip","d":"reap 收割｜rip 撕裂","ws":["reap","rip"]},{"t":"drift / draft","d":"drift 漂流｜draft 草稿（i / a 之差）","ws":["drift","draft"]},{"t":"arise / arouse","d":"arise 出现｜arouse 唤起（rise / rouse）","ws":["arise","arouse"]},{"t":"contrary / contrast","d":"contrary 相反的｜contrast 对比（contr- 相反）","ws":["contrary","contrast"]},{"t":"defect / detect","d":"defect 缺陷｜detect 察觉（de- 开头，只差一字母）","ws":["defect","detect"]},{"t":"represent / resent","d":"represent 体现｜resent 怨恨（re- 开头，长得很像）","ws":["represent","resent"]},{"t":"terminate / determine","d":"terminate 终止｜determine 确定（-termine 长得像）","ws":["terminate","determine"]},{"t":"expend / extend","d":"expend 花费｜extend 延伸（只差一个字母）","ws":["expend","extend"]},{"t":"impact / impart","d":"impact 影响｜impart 传达（impa- 开头）","ws":["impact","impart"]},{"t":"initial / initiate","d":"initial 最初的｜initiate 发起（init- 词根）","ws":["initial","initiate"]},{"t":"reinforce / enforce","d":"reinforce 加强｜enforce 执行（force 家族）","ws":["reinforce","enforce"]},{"t":"evacuate / evade","d":"evacuate 疏散｜evade 逃避（eva- 开头）","ws":["evacuate","evade"]},{"t":"advise / devise","d":"advise 建议｜devise 设计（只差一个字母）","ws":["advise","devise"]},{"t":"convey / convert","d":"convey 传达｜convert 转换（conv- 开头）","ws":["convey","convert"]},{"t":"comply / imply","d":"comply 遵守｜imply 暗示（-ply / -ply）","ws":["comply","imply"]}],"mean":[{"t":"增多 · 加强 · 扩大","d":"boost 提升（数值/信心）｜reinforce 加固/增援｜escalate 事态升级｜supplement 补充｜aggravate 使恶化/加剧｜promote 促进｜flourish 繁荣｜surge 激增｜swell 膨胀｜accumulate 积累｜extend 延伸","ws":["boost","reinforce","escalate","supplement","aggravate","promote","flourish","surge","swell","accumulate","extend"]},{"t":"减少 · 缓解 · 削弱","d":"alleviate / relieve 都指减轻（alleviate 更正式）｜deplete / drain 耗尽｜erode 侵蚀→削弱｜decay 腐烂→衰退｜curb 抑制","ws":["alleviate","relieve","deplete","drain","erode","decay","curb"]},{"t":"阻止 · 限制 · 克制","d":"hinder 妨碍｜restrict 限制范围｜restrain 抑制（情绪/动作）｜refrain 克制自己（refrain from）｜deter 威慑阻止｜avert 避免（avert a crisis）｜ward off 避开｜paralyze 使瘫痪","ws":["hinder","restrict","restrain","refrain","deter","avert","ward","paralyze","detain"]},{"t":"抵抗 · 抗议 · 反驳","d":"resist 抵抗｜protest 抗议｜refute 驳倒论点｜contradict 与…矛盾/反驳｜retort 回嘴","ws":["resist","protest","refute","contradict","retort"]},{"t":"指责 · 批评 · 冒犯","d":"accuse sb. of 指控｜criticize 批评｜insult 侮辱｜offend 冒犯｜disgust 使厌恶｜resent 怨恨（resent doing）｜complain 抱怨｜violate 违反","ws":["accuse","criticize","insult","offend","disgust","resent","complain","violate","rage"]},{"t":"提倡 · 提议 · 建议","d":"advocate 提倡（政策/理念）｜propose 提议｜advise 建议（advise sb. to do）","ws":["advocate","propose","advise","adopt"]},{"t":"表明 · 揭示 · 传达","d":"demonstrate 论证/演示｜indicate 表明（迹象）｜reveal / disclose 揭示/透露｜denote 表示（符号）｜represent 体现/代表｜illustrate 举例说明｜convey / impart 传达｜interpret 解释｜imply / intimate 暗示｜unveil 公布｜reflect 反映","ws":["demonstrate","indicate","reveal","disclose","denote","represent","illustrate","convey","impart","interpret","imply","intimate","unveil","reflect","emphasize"]},{"t":"获得 · 取得","d":"acquire 获得（能力/知识，渐进）｜obtain 得到（正式）","ws":["acquire","obtain","possess","receive"]},{"t":"给予 · 提供 · 授予","d":"grant 授予/准予｜confer 授予（学位/荣誉）｜provide 提供｜tender 正式提出（辞呈/建议）｜furnish 提供/布置","ws":["grant","confer","provide","tender","furnish"]},{"t":"保留 · 保存","d":"retain 保留（记忆/特征）｜reserve 保留/预订｜conserve 节约/保护","ws":["retain","reserve","conserve"]},{"t":"放弃 · 排除 · 废除","d":"discard 丢弃｜shed 脱落/摆脱｜eliminate 消除｜exclude 排除｜dismiss 解散/解雇/驳回｜abolish 废除（制度）｜resign 辞职｜exempt 豁免","ws":["discard","shed","eliminate","exclude","dismiss","abolish","resign","exempt","expel","eject","deprive","undo"]},{"t":"开始 · 引发 · 招致","d":"initiate 发起｜arouse 唤起（兴趣/怀疑）｜prompt 促使｜incur 招致（损失/债务）｜arise 出现/起因于","ws":["initiate","arouse","prompt","incur","arise","induce"]},{"t":"决定 · 结束 · 解决","d":"terminate 终止（合同）｜conclude 结束/推断｜resolve 解决/决心｜expire 到期","ws":["terminate","conclude","resolve","expire","determine"]},{"t":"转变 · 转移","d":"convert 转换（形式/信仰）｜divert 转移（注意力/资金）｜transfer 转移/调动｜reverse 反转｜migrate 迁移","ws":["convert","divert","transfer","reverse","migrate"]},{"t":"认为 · 假定 · 推断","d":"assume 假定（无根据地）｜presume 推测（有一定依据）｜suppose 认为｜perceive 认为/察觉｜regard…as 视为｜figure 认为（口语）｜deduce / infer 推断｜conclude 得出结论","ws":["assume","presume","suppose","perceive","regard","figure","deduce","infer","conclude"]},{"t":"调查 · 询问 · 寻求","d":"investigate 调查（案件）｜survey 调查（问卷）｜enquire 询问｜seek 寻求｜resort to 诉诸/求助","ws":["investigate","survey","enquire","seek","resort","appeal"]},{"t":"计算 · 评估","d":"compute 计算｜assess 评估（价值/损失）","ws":["compute","assess"]},{"t":"管理 · 支配 · 协调","d":"conduct 指挥/实施｜coordinate 协调｜regulate 管理/调节｜dominate 支配｜dictate 支配/口述｜designate 指定｜staff 配备人员","ws":["conduct","coordinate","regulate","dominate","dictate","designate","staff","conquer","invade","instruct","drill"]},{"t":"合作 · 合并 · 纳入","d":"cooperate 合作｜incorporate 纳入/合并｜merge 合并｜combine 结合","ws":["cooperate","incorporate","merge","combine"]},{"t":"分裂 · 分开 · 派遣","d":"split 分裂｜divide 分开/划分｜dispatch 派遣/发送","ws":["split","divide","dispatch"]},{"t":"竞争 · 冲突 · 对比","d":"compete 竞争｜contest 争夺/质疑｜contend 竞争/声称｜rival 与…匹敌｜conflict 冲突｜contrast 对比","ws":["compete","contest","contend","rival","conflict","contrast"]},{"t":"声称 · 断言 · 争论","d":"assert 断言（自信地）｜contend 声称（正式）｜argue 争论/主张","ws":["assert","contend","argue","concede"]},{"t":"忽视 · 忽略","d":"neglect 忽视/疏于（neglect to do）","ws":["neglect"]},{"t":"欺骗","d":"deceive 欺骗（deceive sb. into doing）","ws":["deceive"]},{"t":"逃避 · 撤退 · 下降","d":"evade 逃避（责任/税）｜retreat 撤退｜descend 下降","ws":["evade","retreat","descend","evacuate"]},{"t":"上升 · 出现","d":"ascend 上升｜arise 出现｜emerge 浮现","ws":["ascend","arise","emerge"]},{"t":"忍耐 · 坚持 · 继续","d":"endure 忍耐｜persist 坚持｜strive 奋斗｜cling 紧抓/依恋｜proceed 继续｜resume 继续/恢复","ws":["endure","persist","strive","cling","proceed","resume"]},{"t":"抓住 · 理解","d":"grasp 抓住/理解｜grip 紧握/吸引","ws":["grasp","grip","fetch"]},{"t":"认知 · 察觉 · 认出","d":"recognize = recognise 认出｜cognize 认知","ws":["recognize","recognise","cognize","learn","detect","glimpse","discriminate","verify"]},{"t":"刺激 · 激怒 · 使兴奋","d":"arouse 唤起｜intrigue 激起好奇｜irritate 激怒｜thrill 使激动｜prompt 促使","ws":["arouse","intrigue","irritate","thrill","prompt"]},{"t":"恢复 · 纠正 · 改进","d":"restore 恢复｜rectify 纠正｜amend 修正（文件/法律）｜refine 提炼/改进｜revive 复苏｜retrieve 取回","ws":["restore","rectify","amend","refine","revive","retrieve"]},{"t":"消耗 · 花费","d":"consume 消耗｜expend 花费（精力/金钱）","ws":["consume","expend"]},{"t":"产出 · 屈服","d":"yield 出产/屈服（yield to）","ws":["yield","reap"]},{"t":"培养 · 孵化","d":"cultivate 培养（能力）｜nurture 培育｜hatch 孵化/策划","ws":["cultivate","nurture","hatch","breed"]},{"t":"处理 · 迎合","d":"cater 迎合（cater to）｜process 处理","ws":["cater","process"]},{"t":"关联 · 包含","d":"contain 包含/抑制｜entail 包含（必然涉及）｜involve 涉及｜incorporate 纳入","ws":["contain","entail","involve","incorporate","relate","correlate"]},{"t":"归因 · 引用 · 提到","d":"attribute A to B 归因｜cite 引用（论据）｜quote 引用（原话）｜refer to 提到","ws":["attribute","cite","quote","refer"]},{"t":"习惯 · 适应","d":"accustomed 习惯的（be accustomed to）","ws":["accustomed"]},{"t":"预测 · 前景","d":"prospect 前景/可能性","ws":["prospect"]},{"t":"旋转 · 循环 · 盘旋","d":"revolve 围绕｜loop 循环｜hover 盘旋","ws":["revolve","loop","hover"]},{"t":"破裂 · 挤压 · 压碎","d":"poke 戳｜squeeze 挤压｜crush 压碎","ws":["poke","squeeze","crush","crack","rip"]},{"t":"猛冲 · 拖 · 砍 · 摇摆","d":"dash 猛冲｜drag 拖｜slash 猛砍｜sway 摇摆","ws":["dash","drag","slash","sway"]},{"t":"渡 · 漂 · 滑","d":"ferry 渡运｜drift 漂流｜slide 滑动","ws":["ferry","drift","slide"]},{"t":"注射 · 感染 · 过滤 · 吸收","d":"inject 注射｜infect 感染｜filter 过滤｜absorb 吸收｜emit 发出","ws":["inject","infect","filter","absorb","emit","digest"]},{"t":"融化 · 淹没 · 投入","d":"melt 融化｜drown 淹没｜plunge 投入/骤降","ws":["melt","drown","plunge"]},{"t":"承诺 · 遵守 · 一致","d":"promise 承诺｜comply with 遵守｜violate 违反","ws":["promise","comply","violate","correspond"]},{"t":"委托 · 指定","d":"commission 委托｜designate 指定","ws":["commission","designate"]},{"t":"构成 · 组成 · 使成为","d":"constitute 构成｜compose 组成（be composed of）","ws":["constitute","compose","devise","render"]},{"t":"使确信","d":"assure 使确信（assure sb. of sth.）","ws":["assure"]},{"t":"形容词 · 状态","d":"adverse 不利的｜desperate 绝望的｜extinct 灭绝的｜obscure 模糊的｜bare 赤裸的｜slight 轻微的｜radical 根本的｜remote 遥远的｜transparent 透明的｜diverse 多样的｜contrary 相反的｜relevant 相关的｜accurate 准确的｜initial 最初的","ws":["adverse","desperate","extinct","obscure","bare","slight","radical","remote","transparent","diverse","contrary","relevant","accurate","initial"]},{"t":"一词多性 · 名词/动词同形","d":"access 进入/通道｜impact 影响｜defect 缺陷｜default 违约/默认｜deposit 存放/押金｜charge 收费/指控｜contract 合同/收缩｜draft 草稿/起草｜process 处理/过程｜figure 认为/数字｜pattern 模式｜loop 循环｜staff 职员｜star 主演｜contrast 对比｜conflict 冲突｜disgust 厌恶｜compromise 妥协｜commission 委托｜prospect 前景","ws":["access","impact","defect","default","deposit","charge","contract","draft","process","figure","pattern","loop","staff","star","contrast","conflict","disgust","compromise","commission","prospect"]},{"t":"强迫 · 执行","d":"compel 强迫｜enforce 执行/强制（force 家族）","ws":["compel","enforce"]},{"t":"调解 · 干预","d":"mediate 调解｜intervene 干预（inter- 在…之间）","ws":["mediate","intervene"]},{"t":"倾向 · 盛行","d":"incline 倾向｜prevail 盛行（pre- 在前）","ws":["incline","prevail"]},{"t":"扰乱 · 脱轨","d":"disrupt 扰乱｜derail 脱轨（de- 偏离）","ws":["disrupt","derail"]},{"t":"欣赏 · 赞美","d":"appreciate 欣赏｜compliment 赞美（compliment 也可作“赞美的话”）","ws":["appreciate","compliment"]},{"t":"零散 · 单独记","d":"这些词暂时归不进上面的词群，单独过一遍。","ws":["lean","pave","flush","imitate","cast","dedicate","center","recruit","extract","register"]}]};</script>
+<script>
+(function(){
+"use strict";
+const WORDS = DATA.words, FORM = DATA.form, MEAN = DATA.mean;
+const N = WORDS.length, STARN = WORDS.filter(x=>x.s).length;
+const WP = {}; WORDS.forEach(x=>WP[x.w]=x);
+const FO = {}, MO = {};
+FORM.forEach(g=>g.ws.forEach(w=>{(FO[w]=FO[w]||[]).push(g)}));
+MEAN.forEach(g=>g.ws.forEach(w=>{(MO[w]=MO[w]||[]).push(g)}));
+
+const KEY='c6verbs.v1';
+let S={st:{},plan:{}};
+try{const raw=localStorage.getItem(KEY); if(raw){const o=JSON.parse(raw); if(o&&o.st)S.st=o.st; if(o&&o.plan)S.plan=o.plan;}}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function stOf(w){return S.st[w]===undefined?-1:S.st[w]}
+function setSt(w,v){S.st[w]=v;save();hdr()}
+function hdr(){
+  const learned=WORDS.filter(x=>stOf(x.w)===2).length;
+  document.getElementById('hstat').textContent='已掌握 '+learned+' / '+N+'　★ '+STARN;
+  document.getElementById('hbar').style.width=(learned/N*100).toFixed(1)+'%';
+}
+function shuffle(a){for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a}
+function speak(w){try{const u=new SpeechSynthesisUtterance(w);u.lang='en-US';u.rate=.9;speechSynthesis.cancel();speechSynthesis.speak(u);}catch(e){}}
+
+/* ---------- 导航 ---------- */
+const VIEWS=['cards','quiz','groups','star','plan'];
+function go(v){
+  VIEWS.forEach(k=>document.getElementById('v-'+k).classList.toggle('on',k===v));
+  document.querySelectorAll('.tabs button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));
+  if(v==='groups')renderGroups();
+  if(v==='star')renderStar();
+  if(v==='quiz'&&!Q.items.length)newQuiz(null);
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+document.querySelectorAll('.tabs button').forEach(b=>b.addEventListener('click',()=>go(b.dataset.view)));
+
+/* ================= 卡片 ================= */
+let pool=[], ci=0, flipped=false, tally={0:0,1:0,2:0};
+const card=document.getElementById('card');
+
+function buildPool(){
+  const sc=document.getElementById('scope').value;
+  let arr;
+  if(sc==='star')arr=WORDS.filter(x=>x.s);
+  else if(sc==='new')arr=WORDS.filter(x=>stOf(x.w)!==2);
+  else if(sc.charAt(0)==='p'&&sc.length===2)arr=WORDS.filter(x=>x.p===+sc.charAt(1));
+  else arr=WORDS.slice();
+  arr=arr.slice();
+  if(document.getElementById('shuf').checked)shuffle(arr);
+  pool=arr;ci=0;tally={0:0,1:0,2:0};
+  document.getElementById('csummary').classList.add('hidden');
+  card.classList.remove('hidden');
+  document.querySelector('.markrow').classList.remove('hidden');
+  renderCard();
+}
+function renderCard(){
+  if(ci>=pool.length){showSummary();return;}
+  const x=pool[ci];
+  flipped=false;card.classList.remove('flip');
+  card.classList.remove('pop'); void card.offsetWidth; card.classList.add('pop');
+  document.getElementById('cpage').textContent='P'+x.p;
+  document.getElementById('cpage2').textContent='P'+x.p;
+  document.getElementById('cword').textContent=x.w;
+  document.getElementById('cword').className='word'+(x.w.length>10?' long':'');
+  document.getElementById('cword2').textContent=x.w;
+  document.getElementById('czh').textContent=x.z;
+  ['cstar','cstar2'].forEach(id=>document.getElementById(id).classList.toggle('hidden',!x.s));
+  const tg=[];
+  (FO[x.w]||[]).forEach(g=>tg.push('<span class="tag">形近 · '+g.t+'</span>'));
+  (MO[x.w]||[]).forEach(g=>tg.push('<span class="tag m">义近 · '+g.t+'</span>'));
+  document.getElementById('ctags').innerHTML=tg.join('');
+  document.getElementById('cpos').textContent=(ci+1)+' / '+pool.length;
+  document.getElementById('cbar').style.width=(ci/pool.length*100)+'%';
+}
+function toggleFlip(){
+  if(ci>=pool.length)return;
+  flipped=!flipped;card.classList.toggle('flip',flipped);
+}
+card.addEventListener('click',e=>{ if(e.target.closest('.spk'))return; toggleFlip(); });
+document.getElementById('spk1').addEventListener('click',e=>{e.stopPropagation();speak(pool[ci]?pool[ci].w:'')});
+document.getElementById('spk2').addEventListener('click',e=>{e.stopPropagation();speak(pool[ci]?pool[ci].w:'')});
+
+function mark(v){
+  if(ci>=pool.length)return;
+  if(!flipped){toggleFlip();return;}   // 先看答案再打分
+  const x=pool[ci]; setSt(x.w,v); tally[v]++;
+  ci++;
+  if(ci<pool.length)renderCard(); else showSummary();
+}
+document.getElementById('m0').addEventListener('click',()=>mark(0));
+document.getElementById('m1').addEventListener('click',()=>mark(1));
+document.getElementById('m2').addEventListener('click',()=>mark(2));
+document.getElementById('skipBtn').addEventListener('click',()=>{if(ci<pool.length){ci++;ci<pool.length?renderCard():showSummary();}});
+
+function showSummary(){
+  card.classList.add('hidden');
+  document.querySelector('.markrow').classList.add('hidden');
+  const done=tally[0]+tally[1]+tally[2];
+  const el=document.getElementById('csummary');
+  el.classList.remove('hidden');
+  document.getElementById('sumTitle').textContent = done? '这一轮过完了' : '没有可背的词';
+  document.getElementById('sumText').innerHTML='共 '+(done||pool.length)+' 张 · <b style="color:#c62828">不会 '+tally[0]+'</b> · 模糊 '+tally[1]+' · 会了 '+tally[2];
+  document.getElementById('cpos').textContent=pool.length+' / '+pool.length;
+  document.getElementById('cbar').style.width='100%';
+}
+document.getElementById('againBtn').addEventListener('click',buildPool);
+document.getElementById('weakBtn').addEventListener('click',()=>{
+  pool=pool.filter(x=>stOf(x.w)!==2);
+  if(!pool.length){alert('这一轮没有“不会/模糊”的词，直接换下一批吧！');return;}
+  ci=0;tally={0:0,1:0,2:0};
+  document.getElementById('csummary').classList.add('hidden');
+  card.classList.remove('hidden');
+  document.querySelector('.markrow').classList.remove('hidden');
+  renderCard();
+});
+document.getElementById('scope').addEventListener('change',buildPool);
+document.getElementById('shuf').addEventListener('change',buildPool);
+
+document.addEventListener('keydown',e=>{
+  if(!document.getElementById('v-cards').classList.contains('on'))return;
+  if(e.target.tagName==='SELECT'||e.target.tagName==='INPUT')return;
+  if(e.code==='Space'||e.key==='Enter'){e.preventDefault();toggleFlip();}
+  else if(e.key==='1')mark(0);
+  else if(e.key==='2')mark(1);
+  else if(e.key==='3')mark(2);
+  else if(e.key==='ArrowRight'){if(ci<pool.length){ci++;ci<pool.length?renderCard():showSummary();}}
+});
+
+/* ================= 测验 ================= */
+const Q={items:[],i:0,score:0,wrong:[],dir:'en2zh',answered:false};
+
+function pick(arr){return arr[Math.floor(Math.random()*arr.length)]}
+function makeQ(scope){
+  let w=null,g=null;
+  if(scope==='form'&&FORM.length){g=pick(FORM);w=WP[pick(g.ws)];}
+  else if(scope==='mean'&&MEAN.length){g=pick(MEAN);w=WP[pick(g.ws)];}
+  else if(scope==='star'){const s=WORDS.filter(x=>x.s);w=pick(s);if(MO[w.w])g=MO[w.w][0];}
+  else{w=pick(WORDS);if(MO[w.w])g=MO[w.w][0];}
+  if(!w){w=pick(WORDS);g=(MO[w.w]||[])[0]||null;}
+  const opts=[w];
+  let cand=(g?g.ws:[]).map(k=>WP[k]).filter(o=>o&&o.w!==w.w&&o.z!==w.z);
+  shuffle(cand);
+  for(const o of cand){if(opts.length>=4)break;if(!opts.some(q=>q.w===o.w||q.z===o.z))opts.push(o);}
+  let guard=0;
+  while(opts.length<4&&guard++<200){
+    const o=pick(WORDS);
+    if(!opts.some(q=>q.w===o.w||q.z===o.z))opts.push(o);
+  }
+  shuffle(opts);
+  return {w:w,opts:opts,g:g};
+}
+function newQuiz(list){
+  Q.items=list&&list.length?list:(function(){const a=[];for(let k=0;k<10;k++)a.push(makeQ(document.getElementById('qscope').value));return a})();
+  Q.i=0;Q.score=0;Q.wrong=[];Q.answered=false;
+  document.getElementById('qresult').classList.add('hidden');
+  document.getElementById('qstage').classList.remove('hidden');
+  renderQ();
+}
+function renderQ(){
+  const q=Q.items[Q.i]; if(!q){return finishQuiz();}
+  Q.answered=false;
+  document.getElementById('qprog').textContent=(Q.i+1)+' / '+Q.items.length;
+  document.getElementById('qscore').textContent='✓ '+Q.score+'　✗ '+Q.wrong.length;
+  const qw=document.getElementById('qword');
+  qw.textContent = Q.dir==='en2zh'? q.w.w : q.w.z;
+  qw.className='qword'+(Q.dir==='en2zh'?'':' zh');
+  const box=document.getElementById('qopts');
+  box.innerHTML='';
+  q.opts.forEach(o=>{
+    const b=document.createElement('button');
+    b.className='opt'+(Q.dir==='en2zh'?' zhopt':'');
+    b.textContent = Q.dir==='en2zh'? o.z : o.w;
+    b.addEventListener('click',()=>answer(o,b));
+    box.appendChild(b);
+  });
+  const ex=document.getElementById('qexp');ex.classList.add('hidden');ex.innerHTML='';
+  document.getElementById('qnext').classList.add('hidden');
+}
+function answer(o,btn){
+  if(Q.answered)return;
+  Q.answered=true;
+  const q=Q.items[Q.i];
+  const ok=o.w===q.w.w;
+  if(ok)Q.score++; else Q.wrong.push(q.w.w);
+  document.querySelectorAll('#qopts .opt').forEach(b=>{
+    b.disabled=true;
+    const t=b.textContent;
+    if((Q.dir==='en2zh'?q.w.z:q.w.w)===t)b.classList.add('ok');
+  });
+  if(!ok)btn.classList.add('no');
+  document.getElementById('qscore').textContent='✓ '+Q.score+'　✗ '+Q.wrong.length;
+  const ex=document.getElementById('qexp');
+  let gt='';
+  if(q.g){gt='<div style="margin-top:6px"><b>'+q.g.t+'</b>：'+q.g.d+'</div>';}
+  ex.innerHTML='<div><b>'+q.w.w+'</b> '+q.w.z+'</div>'+gt;
+  ex.classList.remove('hidden');
+  document.getElementById('qnext').classList.remove('hidden');
+}
+document.getElementById('qnext').addEventListener('click',()=>{
+  Q.i++;
+  if(Q.i>=Q.items.length)finishQuiz(); else renderQ();
+});
+function finishQuiz(){
+  document.getElementById('qstage').classList.add('hidden');
+  const r=document.getElementById('qresult');r.classList.remove('hidden');
+  document.getElementById('qbig').textContent=Q.score;
+  document.getElementById('qlbl').textContent='答对 / '+Q.items.length;
+  const wr=document.getElementById('qwrong');
+  wr.innerHTML=Q.wrong.map(w=>'<span>'+w+' '+WP[w].z+'</span>').join('')||'<span style="background:#e9f4ea;color:#2e7d32">全对，漂亮！</span>';
+  document.getElementById('qagain').onclick=()=>newQuiz(null);
+  document.getElementById('qonlywrong').onclick=()=>{
+    if(!Q.wrong.length){alert('没有错词，去背下一组吧');return;}
+    const list=Q.wrong.map(w=>makeQForWord(w));
+    newQuiz(list);
+  };
+}
+function makeQForWord(w0){
+  const w=WP[w0];
+  const g=(MO[w.w]||[])[0]||(FO[w.w]||[])[0]||null;
+  const opts=[w];
+  let cand=(g?g.ws:[]).map(k=>WP[k]).filter(o=>o&&o.w!==w.w&&o.z!==w.z);
+  shuffle(cand);
+  for(const o of cand){if(opts.length>=4)break;if(!opts.some(q=>q.w===o.w||q.z===o.z))opts.push(o);}
+  let guard=0;
+  while(opts.length<4&&guard++<200){const o=pick(WORDS);if(!opts.some(q=>q.w===o.w||q.z===o.z))opts.push(o);}
+  shuffle(opts);
+  return {w:w,opts:opts,g:g};
+}
+document.getElementById('qagain').onclick=()=>newQuiz(null);   // 绑定放在 finishQuiz 里，避免重复
+document.getElementById('qrestart').addEventListener('click',()=>newQuiz(null));
+document.querySelectorAll('#qdir button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#qdir button').forEach(x=>x.classList.toggle('on',x===b));
+  Q.dir=b.dataset.d;
+  if(Q.items.length&&!document.getElementById('qstage').classList.contains('hidden'))renderQ();
+}));
+
+/* ================= 词群 ================= */
+let gmode='form';
+document.querySelectorAll('#gtab button').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('#gtab button').forEach(x=>x.classList.toggle('on',x===b));
+  gmode=b.dataset.g;renderGroups();
+}));
+function groupHTML(g){
+  const chips=g.ws.map(w=>{
+    const o=WP[w]; if(!o)return '';
+    return '<button class="chip'+(o.s?' star':'')+'" data-w="'+o.w+'" title="点击发音"><b>'+o.w+'</b><em>'+o.z+'</em></button>';
+  }).join('');
+  return '<div class="gcard"><h3>'+g.t+' <span class="n">'+g.ws.length+' 词</span></h3><div class="d">'+g.d+'</div><div class="chips">'+chips+'</div></div>';
+}
+function renderGroups(){
+  const list=gmode==='form'?FORM:MEAN;
+  document.getElementById('glist').innerHTML=list.map(groupHTML).join('');
+  document.getElementById('gcount').textContent=list.length+' 组';
+  document.getElementById('gtip').textContent = gmode==='form'
+    ? '同一组里的词拼写只差一两个字母，考场上最容易看错——成组记，记的是“差异点”。'
+    : '同一组里的词中文意思相近，翻译/写作时最容易选错——成组记，记的是“辨析点”。点击任意词可发音。';
+}
+document.getElementById('glist').addEventListener('click',e=>{
+  const c=e.target.closest('.chip'); if(c)speak(c.dataset.w);
+});
+
+/* ================= 区中之区 ================= */
+function renderStar(){
+  const byPage={1:[],2:[],3:[],4:[],5:[]};
+  WORDS.filter(x=>x.s).forEach(x=>byPage[x.p].push(x));
+  const names={1:'第 1 页',2:'第 2 页',3:'第 3 页',4:'第 4 页',5:'第 5 页'};
+  let html='';
+  [1,2,3,4,5].forEach(p=>{
+    if(!byPage[p].length)return;
+    html+='<div class="starsec"><h4>'+names[p]+' · '+byPage[p].length+' 个</h4>';
+    byPage[p].forEach(x=>{
+      html+='<div class="starrow'+(stOf(x.w)===2?' done':'')+'" data-w="'+x.w+'"><b>'+x.w+'</b><span>'+x.z+'</span></div>';
+    });
+    html+='</div>';
+  });
+  document.getElementById('starlist').innerHTML=html;
+}
+document.getElementById('starlist').addEventListener('click',e=>{
+  const r=e.target.closest('.starrow'); if(!r)return;
+  const w=r.dataset.w;
+  setSt(w,stOf(w)===2?0:2);
+  r.classList.toggle('done',stOf(w)===2);
+});
+document.getElementById('starStart').addEventListener('click',()=>{
+  document.getElementById('scope').value='star';
+  buildPool();go('cards');
+});
+
+/* ================= 计划 ================= */
+const STEPS=[
+  ['1','先扫一遍“外形相似”词群','不用背，只看每组“差在哪”，让眼睛先混个脸熟。','约 20 分钟'],
+  ['2','再扫一遍“意思相近”词群','重点看每组的辨析小字，中文意思相近的，记住区别点。','约 25 分钟'],
+  ['3','区中之区 · 卡片过 3 遍','范围选「★区中之区」，不会的点“不会”，第二遍只练不会的。','约 35 分钟'],
+  ['4','中 → 英 测验 10 题','能看着中文写出英文，才算真会；错词自动进错题。','约 20 分钟'],
+  ['5','睡前 10 分钟：错词回看','只看今天标记“不会/模糊”的，不要再看新词。','10 分钟']
+];
+function renderPlan(){
+  document.getElementById('planlist').innerHTML=STEPS.map((s,i)=>{
+    const on=S.plan[i];
+    return '<div class="step"><div class="no">'+s[0]+'</div><div style="flex:1"><h4>'+s[1]+'</h4><p>'+s[2]+'</p>'+
+      '<label><input type="checkbox" data-i="'+i+'" '+(on?'checked':'')+'> 这一步完成了</label></div><div class="t">'+s[3]+'</div></div>';
+  }).join('');
+}
+document.getElementById('planlist').addEventListener('change',e=>{
+  if(e.target.matches('input[type=checkbox]')){S.plan[e.target.dataset.i]=e.target.checked;save();}
+});
+document.getElementById('resetBtn').addEventListener('click',()=>{
+  if(!confirm('确定清空所有“会/不会”记录和计划勾选吗？'))return;
+  S={st:{},plan:{}};save();hdr();renderStar();renderPlan();buildPool();
+});
+
+/* ================= 初始化 ================= */
+document.getElementById('ftotal').textContent=N;
+document.getElementById('fstar').textContent=STARN;
+document.querySelector('#scope option[value="all"]').textContent='全部 '+N+' 词';
+document.querySelector('#scope option[value="star"]').textContent='★ 区中之区（'+STARN+'）';
+hdr();buildPool();renderStar();renderPlan();renderGroups();
+})();
+</script>
+</body>
+</html>

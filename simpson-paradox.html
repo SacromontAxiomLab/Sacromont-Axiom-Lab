@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>辛普森悖论</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48cmVjdCB4PSIxMCIgeT0iMTIiIHdpZHRoPSIzMCIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiNmZmE5NGQiLz48cmVjdCB4PSIxMCIgeT0iMjYiIHdpZHRoPSIzMCIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiNmZmE5NGQiLz48cmVjdCB4PSIxMCIgeT0iNDIiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiNmZmE5NGQiLz48cmVjdCB4PSIzNCIgeT0iMTIiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiM0ZmMzZjciLz48cmVjdCB4PSIzNCIgeT0iMjYiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiM0ZmMzZjciLz48cmVjdCB4PSIzNCIgeT0iNDIiIHdpZHRoPSIzMCIgaGVpZ2h0PSIxMCIgcng9IjMiIGZpbGw9IiM0ZmMzZjciLz48L3N2Zz4=">
+<style>
+  :root{
+    --bg:#060a12;
+    --line:rgba(255,255,255,.08);
+    --text:#e7eefb;
+    --muted:#8394b0;
+    --a:#ffa94d;
+    --b:#4fc3f7;
+    --cyan:#4fe3d0;
+    --warn:#ff6b8a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 620px at 12% -10%, rgba(160,100,30,.15), transparent 60%),
+      radial-gradient(760px 520px at 95% 0%, rgba(30,90,150,.15), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:20px 20px 32px;
+  }
+  .wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0 0 6px}
+  h1 span{color:var(--cyan)}
+  header p{margin:0;color:var(--muted);font-size:13.5px}
+  .badge{
+    font-size:12.5px;padding:8px 14px;border-radius:11px;
+    background:rgba(79,227,208,.07);border:1px solid rgba(79,227,208,.22);
+    color:#9fe6dc;
+  }
+
+  main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:stretch}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38);
+  }
+
+  .stage{position:relative;overflow:hidden;display:flex;min-height:600px}
+  #scene{width:100%;height:100%;display:block}
+
+  .panel{padding:16px;display:flex;flex-direction:column;gap:14px}
+  .grp{display:flex;flex-direction:column;gap:8px}
+  .grp-title{font-size:11.5px;letter-spacing:.14em;color:#6f7f9e;text-transform:uppercase}
+
+  .slider{display:flex;flex-direction:column;gap:6px}
+  .slider label{display:flex;justify-content:space-between;font-size:12px;color:#b6c4dc}
+  .slider b{color:var(--text);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--cyan);height:4px}
+
+  .chips{display:flex;flex-direction:column;gap:6px}
+  .chip{
+    font-size:12px;padding:8px 10px;border-radius:8px;cursor:pointer;text-align:center;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c2cee4;
+    font-family:inherit;transition:.15s;
+  }
+  .chip:hover{background:rgba(79,227,208,.12);border-color:rgba(79,227,208,.4)}
+  .chip.on{background:rgba(79,227,208,.18);border-color:rgba(79,227,208,.55);color:#d9fdf7}
+
+  .note{
+    font-size:11.5px;color:#66779a;line-height:1.7;
+    border-top:1px dashed rgba(255,255,255,.1);padding-top:10px;margin-top:auto;
+  }
+  .note b{color:#9fb0cc;font-weight:600}
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>辛普森悖论 <span>· 每个组都赢，总体却输</span></h1>
+      <p>同样的两款药，分组看是一回事，合起来看又是另一回事</p>
+    </div>
+    <div class="badge">拖两组里“重症病人”的比例</div>
+  </header>
+
+  <main>
+    <section class="card stage">
+      <canvas id="scene"></canvas>
+    </section>
+
+    <aside class="card panel">
+      <div class="grp">
+        <div class="grp-title">病人是怎么分组的</div>
+        <div class="slider">
+          <label><span style="color:#ffa94d">A 药</span> 组里重症占 <b id="paVal">85%</b></label>
+          <input type="range" id="paRange" min="0" max="100" step="1" value="85">
+        </div>
+        <div class="slider">
+          <label><span style="color:#4fc3f7">B 药</span> 组里重症占 <b id="pbVal">15%</b></label>
+          <input type="range" id="pbRange" min="0" max="100" step="1" value="15">
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">一键切换</div>
+        <div class="chips" id="presets">
+          <button class="chip" data-pa="50" data-pb="50">公平分配（无悖论）</button>
+          <button class="chip on" data-pa="85" data-pb="15">经典悖论（A 收重症）</button>
+          <button class="chip" data-pa="15" data-pb="85">反过来（B 收重症）</button>
+        </div>
+      </div>
+
+      <div class="note">
+        <b>药效是固定的</b>：A 药治轻症 90%、治重症 60%；B 药 85% / 55%。<br>
+        A 药在<b>每一个组里都更好</b>。你只能改“谁被分到了哪种药”。
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 数据
+     ============================================================ */
+  const RATE = {
+    a: { mild: 0.90, severe: 0.60 },
+    b: { mild: 0.85, severe: 0.55 }
+  };
+
+  const S = { pa: 0.85, pb: 0.15 };
+
+  // 显示用的平滑值
+  const disp = { aMild: 0.9, aSev: 0.6, bMild: 0.85, bSev: 0.55, aAll: 0.7, bAll: 0.7,
+                 pa: 0.85, pb: 0.15 };
+
+  const cv = document.getElementById('scene');
+  const ctx = cv.getContext('2d');
+  let W = 1, H = 1, DPR = 1;
+
+  const TARGET = { aMild: 0.90, aSev: 0.60, bMild: 0.85, bSev: 0.55 };
+
+  function overall(p, r) { return p * r.severe + (1 - p) * r.mild; }
+
+  /* ============================================================
+     2. 尺寸
+     ============================================================ */
+  function fit() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    if (cv.width !== Math.round(w * DPR) || cv.height !== Math.round(h * DPR)) {
+      cv.width = Math.round(w * DPR);
+      cv.height = Math.round(h * DPR);
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    W = w; H = h;
+  }
+
+  /* ============================================================
+     3. 动画
+     ============================================================ */
+  function ease(now, target, k) { return now + (target - now) * k; }
+
+  function tick() {
+    const k = 0.16;
+    const aAll = overall(S.pa, RATE.a);
+    const bAll = overall(S.pb, RATE.b);
+    disp.aMild = ease(disp.aMild, TARGET.aMild, k);
+    disp.aSev = ease(disp.aSev, TARGET.aSev, k);
+    disp.bMild = ease(disp.bMild, TARGET.bMild, k);
+    disp.bSev = ease(disp.bSev, TARGET.bSev, k);
+    disp.aAll = ease(disp.aAll, aAll, k);
+    disp.bAll = ease(disp.bAll, bAll, k);
+    disp.pa = ease(disp.pa, S.pa, k);
+    disp.pb = ease(disp.pb, S.pb, k);
+  }
+
+  /* ============================================================
+     4. 绘制
+     ============================================================ */
+  function roundRect(x, y, w, h, r) {
+    r = Math.min(r, h / 2, Math.abs(w) / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  }
+
+  function bar(x, y, w, h, val, color) {
+    // 轨道
+    ctx.fillStyle = 'rgba(255,255,255,.05)';
+    roundRect(x, y, w, h, h / 2);
+    ctx.fill();
+
+    // 实际长度
+    const L = Math.max(3, w * val);
+    ctx.fillStyle = color;
+    roundRect(x, y, L, h, h / 2);
+    ctx.fill();
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    const padX = 34;
+    const labelW = 96;
+    const x0 = padX + labelW;
+    const barW = Math.max(120, W - x0 - 130);
+
+    // 判定
+    const aAll = overall(S.pa, RATE.a);
+    const bAll = overall(S.pb, RATE.b);
+    const aWinsSub = RATE.a.mild > RATE.b.mild && RATE.a.severe > RATE.b.severe;
+    const aWinsAll = aAll > bAll;
+    const paradox = aWinsSub && !aWinsAll;
+
+    // 顶部横幅
+    const bannerY = 26;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.font = '600 15px "Segoe UI","Microsoft YaHei",sans-serif';
+
+    if (paradox) {
+      const txt = '辛普森悖论：A 药在两个组都更好，总体却输了';
+      ctx.fillStyle = 'rgba(255,107,138,.14)';
+      roundRect(padX, bannerY - 18, Math.min(W - padX * 2, ctx.measureText(txt).width + 34), 36, 10);
+      ctx.fill();
+      ctx.fillStyle = '#ff8fa8';
+      ctx.fillText(txt, padX + 17, bannerY + 1);
+    } else {
+      const txt = aWinsAll ? '没有悖论：A 药总体也赢' : '没有悖论：总体和分组结论一致';
+      ctx.fillStyle = 'rgba(79,227,208,.12)';
+      roundRect(padX, bannerY - 18, Math.min(W - padX * 2, ctx.measureText(txt).width + 34), 36, 10);
+      ctx.fill();
+      ctx.fillStyle = '#7ee7d8';
+      ctx.fillText(txt, padX + 17, bannerY + 1);
+    }
+
+    // 说明
+    ctx.font = '12px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.fillStyle = 'rgba(150,175,210,.62)';
+    ctx.fillText('A 组：' + Math.round(S.pa * 100) + '% 是重症　　B 组：' + Math.round(S.pb * 100) + '% 是重症',
+                 padX, bannerY + 34);
+
+    // 三行
+    const rows = [
+      { label: '轻症病人', a: disp.aMild, b: disp.bMild, comp: null },
+      { label: '重症病人', a: disp.aSev, b: disp.bSev, comp: null },
+      { label: '所有病人', a: disp.aAll, b: disp.bAll, comp: { pa: disp.pa, pb: disp.pb } }
+    ];
+
+    const top = 122;
+    const rowH = (H - top - 42) / 3;
+    const barH = 24;
+    const gap = 14;
+
+    rows.forEach((r, i) => {
+      const y = top + i * rowH;
+      const isAll = i === 2;
+
+      // 行标题
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      ctx.font = (isAll ? '700 ' : '600 ') + (isAll ? '14px' : '13px') + ' "Segoe UI","Microsoft YaHei",sans-serif';
+      ctx.fillStyle = isAll ? '#e6eefb' : 'rgba(170,190,220,.85)';
+      ctx.fillText(r.label, padX + labelW - 16, y + barH + gap / 2);
+
+      // 分隔线
+      if (isAll) {
+        ctx.strokeStyle = 'rgba(255,255,255,.10)';
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath();
+        ctx.moveTo(padX, y - 14);
+        ctx.lineTo(W - padX, y - 14);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // A 条
+      bar(x0, y, barW, barH, r.a, '#ffa94d');
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.font = '700 13px "Segoe UI",sans-serif';
+      ctx.fillStyle = '#ffc078';
+      ctx.fillText(Math.round(r.a * 100) + '%', x0 + barW + 12, y + barH / 2 + 0.5);
+
+      // B 条
+      bar(x0, y + barH + gap, barW, barH, r.b, '#4fc3f7');
+      ctx.fillStyle = '#8fd7fa';
+      ctx.fillText(Math.round(r.b * 100) + '%', x0 + barW + 12, y + barH + gap + barH / 2 + 0.5);
+
+      // 组内胜者标记（放在最右侧，避免压住行标题）
+      const aWin = r.a > r.b;
+      ctx.font = '600 11px "Segoe UI",sans-serif';
+      ctx.fillStyle = aWin ? 'rgba(255,169,77,.9)' : 'rgba(79,195,247,.9)';
+      ctx.textAlign = 'right';
+      ctx.fillText(aWin ? 'A 赢' : 'B 赢', W - padX, y + barH + gap / 2);
+      ctx.textAlign = 'left';
+
+      // 总体行：加一条构成条
+      if (r.comp) {
+        const cy = y + barH * 2 + gap + 12;
+        const ch = 7;
+        // A 的构成
+        const wa = barW;
+        ctx.fillStyle = 'rgba(255,255,255,.05)';
+        roundRect(x0, cy, wa, ch, ch / 2); ctx.fill();
+        ctx.fillStyle = 'rgba(248,113,113,.55)';
+        roundRect(x0, cy, wa * r.comp.pa, ch, ch / 2); ctx.fill();
+        ctx.fillStyle = 'rgba(110,231,183,.55)';
+        const mx = x0 + wa * r.comp.pa;
+        roundRect(mx, cy, wa * (1 - r.comp.pa), ch, ch / 2); ctx.fill();
+
+        // B 的构成
+        const cy2 = cy + ch + 8;
+        ctx.fillStyle = 'rgba(255,255,255,.05)';
+        roundRect(x0, cy2, wa, ch, ch / 2); ctx.fill();
+        ctx.fillStyle = 'rgba(248,113,113,.55)';
+        roundRect(x0, cy2, wa * r.comp.pb, ch, ch / 2); ctx.fill();
+        ctx.fillStyle = 'rgba(110,231,183,.55)';
+        const mx2 = x0 + wa * r.comp.pb;
+        roundRect(mx2, cy2, wa * (1 - r.comp.pb), ch, ch / 2); ctx.fill();
+
+        ctx.font = '11px "Segoe UI","Microsoft YaHei",sans-serif';
+        ctx.fillStyle = 'rgba(150,175,210,.55)';
+        ctx.textAlign = 'left';
+        ctx.fillText('病人构成', x0 - 76, cy + 6);
+        ctx.fillText('病人构成', x0 - 76, cy2 + 6);
+
+        // 图例
+        ctx.fillStyle = 'rgba(248,113,113,.75)';
+        ctx.fillText('■', x0, cy2 + ch + 22);
+        ctx.fillStyle = 'rgba(150,175,210,.6)';
+        ctx.fillText('重症', x0 + 15, cy2 + ch + 22);
+        ctx.fillStyle = 'rgba(110,231,183,.75)';
+        ctx.fillText('■', x0 + 58, cy2 + ch + 22);
+        ctx.fillStyle = 'rgba(150,175,210,.6)';
+        ctx.fillText('轻症', x0 + 73, cy2 + ch + 22);
+      }
+    });
+  }
+
+  /* ============================================================
+     5. 主循环
+     ============================================================ */
+  function loop() {
+    fit();
+    tick();
+    draw();
+    requestAnimationFrame(loop);
+  }
+
+  /* ============================================================
+     6. UI
+     ============================================================ */
+  const $ = id => document.getElementById(id);
+
+  $('paRange').addEventListener('input', e => {
+    S.pa = Number(e.target.value) / 100;
+    $('paVal').textContent = e.target.value + '%';
+    syncChips();
+  });
+  $('pbRange').addEventListener('input', e => {
+    S.pb = Number(e.target.value) / 100;
+    $('pbVal').textContent = e.target.value + '%';
+    syncChips();
+  });
+
+  function syncChips() {
+    document.querySelectorAll('.chip').forEach(c => {
+      c.classList.toggle('on',
+        Number(c.dataset.pa) === Math.round(S.pa * 100) &&
+        Number(c.dataset.pb) === Math.round(S.pb * 100));
+    });
+  }
+
+  document.querySelectorAll('.chip').forEach(c => {
+    c.addEventListener('click', () => {
+      S.pa = Number(c.dataset.pa) / 100;
+      S.pb = Number(c.dataset.pb) / 100;
+      $('paRange').value = S.pa * 100;
+      $('pbRange').value = S.pb * 100;
+      $('paVal').textContent = Math.round(S.pa * 100) + '%';
+      $('pbVal').textContent = Math.round(S.pb * 100) + '%';
+      syncChips();
+    });
+  });
+
+  loop();
+})();
+</script>
+
+</body>
+</html>

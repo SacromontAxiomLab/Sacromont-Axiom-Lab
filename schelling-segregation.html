@@ -1,0 +1,568 @@
+﻿<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>谢林隔离模型</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48cmVjdCB4PSIxMCIgeT0iMTAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiNmZjhhNWMiLz48cmVjdCB4PSIyNiIgeT0iMTAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiNmZjhhNWMiLz48cmVjdCB4PSI0MiIgeT0iMTAiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM1Y2M4ZmYiLz48cmVjdCB4PSIxMCIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiNmZjhhNWMiLz48cmVjdCB4PSIyNiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM1Y2M4ZmYiLz48cmVjdCB4PSI0MiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM1Y2M4ZmYiLz48cmVjdCB4PSIxMCIgeT0iNDIiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiNmZjhhNWMiLz48cmVjdCB4PSIyNiIgeT0iNDIiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM1Y2M4ZmYiLz48cmVjdCB4PSI0MiIgeT0iNDIiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjIiIGZpbGw9IiM1Y2M4ZmYiLz48L3N2Zz4=">
+<style>
+  :root{
+    --bg:#060a12;
+    --line:rgba(255,255,255,.08);
+    --text:#e7eefb;
+    --muted:#8394b0;
+    --a:#ff8a5c;
+    --b:#5cc8ff;
+    --cyan:#4fe3d0;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 620px at 12% -10%, rgba(150,80,40,.16), transparent 60%),
+      radial-gradient(760px 520px at 95% 0%, rgba(30,90,150,.16), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:20px 20px 32px;
+  }
+  .wrap{max-width:1320px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0 0 6px}
+  h1 span{color:var(--cyan)}
+  header p{margin:0;color:var(--muted);font-size:13.5px}
+  .badge{
+    font-size:12.5px;padding:8px 14px;border-radius:11px;
+    background:rgba(79,227,208,.07);border:1px solid rgba(79,227,208,.22);
+    color:#9fe6dc;
+  }
+
+  main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:stretch}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38);
+  }
+
+  .stage{position:relative;overflow:hidden;display:flex;min-height:620px}
+  #scene{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .toolhint{font-size:11px;color:#66779a;line-height:1.5}
+
+  .panel{padding:16px;display:flex;flex-direction:column;gap:14px}
+  .grp{display:flex;flex-direction:column;gap:8px}
+  .grp-title{font-size:11.5px;letter-spacing:.14em;color:#6f7f9e;text-transform:uppercase}
+
+  .slider{display:flex;flex-direction:column;gap:6px}
+  .slider label{display:flex;justify-content:space-between;font-size:12px;color:#b6c4dc}
+  .slider b{color:var(--text);font-variant-numeric:tabular-nums}
+  input[type=range]{width:100%;accent-color:var(--cyan);height:4px}
+
+  .chips{display:flex;gap:6px}
+  .chip{
+    flex:1;font-size:12px;padding:7px 8px;border-radius:8px;cursor:pointer;text-align:center;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c2cee4;
+    font-family:inherit;transition:.15s;
+  }
+  .chip:hover{background:rgba(79,227,208,.12);border-color:rgba(79,227,208,.4)}
+  .chip.on{background:rgba(79,227,208,.18);border-color:rgba(79,227,208,.55);color:#d9fdf7}
+
+  .stat{
+    background:rgba(255,255,255,.035);border:1px solid var(--line);
+    border-radius:12px;padding:9px 12px;display:flex;flex-direction:column;gap:6px;
+  }
+  .stat .row{display:flex;justify-content:space-between;align-items:baseline}
+  .stat .row span{font-size:11.5px;color:var(--muted)}
+  .stat .row b{font-size:14px;font-variant-numeric:tabular-nums}
+
+  #chart{width:100%;height:64px;display:block;border-radius:10px;background:rgba(255,255,255,.03);border:1px solid var(--line)}
+
+  .btns{display:flex;gap:8px;margin-top:auto}
+  .btns button{
+    flex:1;padding:9px 8px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--text);font-size:12.5px;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .btns button:hover{background:rgba(79,227,208,.14);border-color:rgba(79,227,208,.4)}
+
+  @media (max-width:980px){
+    main{grid-template-columns:1fr}
+    .stage{min-height:440px}
+  }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>谢林隔离模型 <span>· 轻微的偏好，极端的结局</span></h1>
+      <p>每个人只要求“邻居里同族别太少”，整座城市却会自己分开</p>
+    </div>
+    <div class="badge">拖阈值，看城市重新洗牌</div>
+  </header>
+
+  <main>
+    <section class="card stage">
+      <canvas id="scene"></canvas>
+    </section>
+
+    <aside class="card panel">
+      <div class="grp">
+        <div class="grp-title">设定</div>
+        <div class="slider">
+          <label>同族邻居至少占 <b id="tVal">30%</b></label>
+          <input type="range" id="tRange" min="0" max="80" step="1" value="30">
+        </div>
+        <div class="slider">
+          <label>空房子比例 <b id="eVal">10%</b></label>
+          <input type="range" id="eRange" min="0" max="30" step="1" value="10">
+        </div>
+        <div class="slider">
+          <label>橙色占比 <b id="mVal">50%</b></label>
+          <input type="range" id="mRange" min="5" max="95" step="1" value="50">
+        </div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">画笔</div>
+        <div class="chips" id="tools">
+          <button class="chip on" data-tool="0">空</button>
+          <button class="chip" data-tool="1">橙</button>
+          <button class="chip" data-tool="2">蓝</button>
+        </div>
+        <div class="toolhint">在画布上点或拖动就能摆人 · 右键擦掉</div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">实测</div>
+        <div class="stat">
+          <div class="row"><span>同族邻居平均占比</span><b id="segVal">—</b></div>
+          <div class="row"><span>随机混合时会是多少</span><b id="baseVal">—</b></div>
+          <div class="row"><span>不满意的人</span><b id="unhVal">—</b></div>
+        </div>
+        <canvas id="chart"></canvas>
+      </div>
+
+      <div class="btns">
+        <button id="bPause">暂停</button>
+        <button id="bReset">重新洗牌</button>
+      </div>
+    </aside>
+  </main>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 状态
+     ============================================================ */
+  const S = {
+    tau: 0.30,          // 满意度阈值
+    empty: 0.10,        // 空置率
+    mix: 0.50,          // 橙色占比
+    tool: 0,            // 0=空 1=橙 2=蓝
+    running: true,
+    gen: 0,
+    base: 0.5,
+    hist: []
+  };
+
+  const CS = 15;              // 格子边长（px）
+  let cols = 1, rows = 1;
+  let grid = null;            // 0 空 / 1 橙 / 2 蓝
+  let mask = null;            // 1 = 不满意
+  let empties = [];           // 空格索引
+  let seg = 0, unh = 0;
+
+  let W = 1, H = 1, DPR = 1, offX = 0, offY = 0;
+
+  const cv = document.getElementById('scene');
+  const ctx = cv.getContext('2d');
+  const ch = document.getElementById('chart');
+  const cctx = ch.getContext('2d');
+
+  const COL = [null, '#ff8a5c', '#5cc8ff'];
+
+  /* ============================================================
+     2. 初始化
+     ============================================================ */
+  function makeGrid() {
+    cols = Math.max(8, Math.floor((W - 24) / CS));
+    rows = Math.max(8, Math.floor((H - 24) / CS));
+    offX = (W - cols * CS) / 2;
+    offY = (H - rows * CS) / 2;
+    grid = new Uint8Array(cols * rows);
+    mask = new Uint8Array(cols * rows);
+    shuffle();
+  }
+
+  function shuffle() {
+    empties.length = 0;
+    for (let i = 0; i < cols * rows; i++) {
+      const r = Math.random();
+      if (r < S.empty) { grid[i] = 0; empties.push(i); }
+      else grid[i] = Math.random() < S.mix ? 1 : 2;
+    }
+    S.hist.length = 0;
+    S.gen = 0;
+    measure();
+  }
+
+  /* ============================================================
+     3. 邻居与满意度
+     ============================================================ */
+  function neighborStats(i) {
+    const x = i % cols, y = (i / cols) | 0;
+    let same = 0, total = 0;
+    const t = grid[i];
+    for (let dy = -1; dy <= 1; dy++) {
+      const yy = y + dy;
+      if (yy < 0 || yy >= rows) continue;
+      for (let dx = -1; dx <= 1; dx++) {
+        if (dx === 0 && dy === 0) continue;
+        const xx = x + dx;
+        if (xx < 0 || xx >= cols) continue;
+        const v = grid[yy * cols + xx];
+        if (v === 0) continue;
+        total++;
+        if (v === t) same++;
+      }
+    }
+    return [same, total];
+  }
+
+  function isHappy(i) {
+    const [same, total] = neighborStats(i);
+    if (total === 0) return true;
+    return same / total >= S.tau;
+  }
+
+  function measure() {
+    let sum = 0, cnt = 0, unhappy = 0, occ = 0;
+    let orange = 0, blue = 0;
+    for (let i = 0; i < grid.length; i++) {
+      mask[i] = 0;
+      if (!grid[i]) continue;
+      occ++;
+      if (grid[i] === 1) orange++; else blue++;
+      const [same, total] = neighborStats(i);
+      if (total > 0) {
+        const f = same / total;
+        sum += f; cnt++;
+        if (f < S.tau) { unhappy++; mask[i] = 1; }
+      }
+    }
+    seg = cnt ? sum / cnt : 0;
+    unh = occ ? unhappy / occ : 0;
+    // 随机混合时，人和同类做邻居的概率 = p² + (1−p)²
+    const p = orange / Math.max(1, orange + blue);
+    S.base = p * p + (1 - p) * (1 - p);
+  }
+
+  /* ============================================================
+     4. 一步：所有不满意的人搬去随机空房
+     ============================================================ */
+  function step() {
+    const movers = [];
+    for (let i = 0; i < grid.length; i++) {
+      if (!grid[i]) continue;
+      if (!isHappy(i)) movers.push(i);
+    }
+    if (!movers.length) { measure(); S.gen++; pushHist(); return; }
+
+    // 打乱搬家顺序
+    for (let i = movers.length - 1; i > 0; i--) {
+      const j = (Math.random() * (i + 1)) | 0;
+      const t = movers[i]; movers[i] = movers[j]; movers[j] = t;
+    }
+
+    for (const i of movers) {
+      const t = grid[i];
+      if (!t) continue;
+      if (isHappy(i)) continue;
+      if (!empties.length) break;
+      const k = (Math.random() * empties.length) | 0;
+      const e = empties[k];
+      empties[k] = empties[empties.length - 1];
+      empties.pop();
+      grid[e] = t;
+      grid[i] = 0;
+      empties.push(i);
+    }
+
+    S.gen++;
+    measure();
+    pushHist();
+  }
+
+  function pushHist() {
+    S.hist.push(seg);
+    if (S.hist.length > 400) S.hist.shift();
+  }
+
+  /* ============================================================
+     5. 绘制
+     ============================================================ */
+  function fit() {
+    DPR = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    if (cv.width !== Math.round(w * DPR) || cv.height !== Math.round(h * DPR)) {
+      cv.width = Math.round(w * DPR);
+      cv.height = Math.round(h * DPR);
+    }
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+    if (w !== W || h !== H) { W = w; H = h; makeGrid(); }
+  }
+
+  function draw() {
+    ctx.clearRect(0, 0, W, H);
+
+    const pad = 1.2;
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const v = grid[j * cols + i];
+        if (!v) continue;
+        const x = offX + i * CS, y = offY + j * CS;
+        ctx.fillStyle = COL[v];
+        ctx.globalAlpha = 0.92;
+        ctx.fillRect(x + pad, y + pad, CS - pad * 2, CS - pad * 2);
+      }
+    }
+    ctx.globalAlpha = 1;
+
+    // 不满意的人：白点
+    ctx.fillStyle = 'rgba(255,255,255,.85)';
+    for (let j = 0; j < rows; j++) {
+      for (let i = 0; i < cols; i++) {
+        const idx = j * cols + i;
+        if (!mask[idx]) continue;
+        const x = offX + i * CS + CS / 2, y = offY + j * CS + CS / 2;
+        ctx.beginPath();
+        ctx.arc(x, y, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+  }
+
+  function drawChart() {
+    const r = ch.getBoundingClientRect();
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const w = Math.max(1, Math.round(r.width)), h = Math.max(1, Math.round(r.height));
+    if (ch.width !== Math.round(w * dpr) || ch.height !== Math.round(h * dpr)) {
+      ch.width = Math.round(w * dpr);
+      ch.height = Math.round(h * dpr);
+    }
+    cctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cctx.clearRect(0, 0, w, h);
+
+    const pad = 8;
+    const plotW = w - pad * 2, plotH = h - pad * 2;
+    const n = S.hist.length;
+    if (n < 2) return;
+
+    // 50% 参考线（随机混居的同族比例大约就在这）
+    cctx.beginPath();
+    cctx.moveTo(pad, pad + (1 - S.base) * plotH);
+    cctx.lineTo(pad + plotW, pad + (1 - S.base) * plotH);
+    cctx.strokeStyle = 'rgba(255,255,255,.10)';
+    cctx.setLineDash([3, 4]);
+    cctx.lineWidth = 1;
+    cctx.stroke();
+    cctx.setLineDash([]);
+
+    cctx.beginPath();
+    for (let i = 0; i < n; i++) {
+      const x = pad + (i / (Math.max(60, n) - 1)) * plotW;
+      const y = pad + (1 - S.hist[i]) * plotH;
+      i ? cctx.lineTo(x, y) : cctx.moveTo(x, y);
+    }
+    cctx.strokeStyle = '#4fe3d0';
+    cctx.lineWidth = 1.6;
+    cctx.lineJoin = 'round';
+    cctx.stroke();
+  }
+
+  /* ============================================================
+     6. UI
+     ============================================================ */
+  const $ = id => document.getElementById(id);
+
+  function refreshStats() {
+    $('segVal').textContent = (seg * 100).toFixed(0) + '%';
+    $('baseVal').textContent = (S.base * 100).toFixed(0) + '%';
+    $('unhVal').textContent = (unh * 100).toFixed(0) + '%';
+  }
+
+  $('tRange').addEventListener('input', e => {
+    S.tau = Number(e.target.value) / 100;
+    $('tVal').textContent = e.target.value + '%';
+  });
+
+  $('eRange').addEventListener('input', e => {
+    S.empty = Number(e.target.value) / 100;
+    $('eVal').textContent = e.target.value + '%';
+    shuffle();
+  });
+
+  $('mRange').addEventListener('input', e => {
+    S.mix = Number(e.target.value) / 100;
+    $('mVal').textContent = e.target.value + '%';
+    shuffle();
+  });
+
+  document.querySelectorAll('.chip[data-tool]').forEach(b => {
+    b.addEventListener('click', () => {
+      S.tool = Number(b.dataset.tool);
+      document.querySelectorAll('.chip[data-tool]').forEach(c => c.classList.toggle('on', c === b));
+    });
+  });
+
+  $('bPause').addEventListener('click', e => {
+    S.running = !S.running;
+    e.currentTarget.textContent = S.running ? '暂停' : '继续';
+  });
+
+  $('bReset').addEventListener('click', () => shuffle());
+
+  /* ---------------- 画布上画格子 ---------------- */
+  let painting = false;
+
+  function cellAt(clientX, clientY) {
+    const r = cv.getBoundingClientRect();
+    const x = Math.floor((clientX - r.left - offX) / CS);
+    const y = Math.floor((clientY - r.top - offY) / CS);
+    if (x < 0 || y < 0 || x >= cols || y >= rows) return -1;
+    return y * cols + x;
+  }
+
+  function paint(clientX, clientY, erase) {
+    const i = cellAt(clientX, clientY);
+    if (i < 0) return;
+    const v = erase ? 0 : S.tool;
+    if (grid[i] === v) return;
+
+    if (v === 0 && grid[i] !== 0) {
+      grid[i] = 0;
+      empties.push(i);
+    } else if (v !== 0) {
+      if (grid[i] === 0) {
+        const k = empties.indexOf(i);
+        if (k >= 0) { empties[k] = empties[empties.length - 1]; empties.pop(); }
+      }
+      grid[i] = v;
+    }
+    measure();
+  }
+
+  cv.addEventListener('pointerdown', e => {
+    e.preventDefault();
+    painting = true;
+    cv.setPointerCapture(e.pointerId);
+    paint(e.clientX, e.clientY, e.button === 2 || S.tool === 0 && e.altKey);
+  });
+  cv.addEventListener('pointermove', e => {
+    if (painting) paint(e.clientX, e.clientY, e.button === 2 || e.altKey);
+  });
+  const endPaint = () => { painting = false; };
+  cv.addEventListener('pointerup', endPaint);
+  cv.addEventListener('pointercancel', endPaint);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ============================================================
+     7. 主循环
+     ============================================================ */
+  let last = 0, acc = 0;
+  const STEP = 0.14;          // 每 140ms 一步
+
+  function loop(now) {
+    fit();
+    const dt = last ? Math.min(0.05, (now - last) / 1000) : 0;
+    last = now;
+
+    if (S.running) {
+      acc += dt;
+      let guard = 0;
+      while (acc >= STEP && guard++ < 4) { step(); acc -= STEP; }
+    }
+
+    draw();
+    drawChart();
+    refreshStats();
+    requestAnimationFrame(loop);
+  }
+
+  fit();
+  shuffle();
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
+

@@ -1,0 +1,839 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>幽灵堵车 · SacroMont</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48cmVjdCB4PSIxMCIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiM0ZmUzZDAiLz48cmVjdCB4PSIyNiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZmQ1NGEiLz48cmVjdCB4PSI0MiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZjRkNmUiLz48L3N2Zz4=">
+<style>
+  :root{--bg:#060a12;--line:rgba(255,255,255,.09);--text:#e7eefb;--muted:#8394b0;--teal:#4fe3d0;--red:#ff4d6e}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%}
+  body{background:var(--bg);color:var(--text);font-family:"Segoe UI","Microsoft YaHei",system-ui,sans-serif;display:flex;flex-direction:column;overflow:hidden}
+  header{display:flex;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+  .pic{width:34px;height:34px;border-radius:9px;flex:0 0 34px;display:block}
+  .ttl h1{font-size:21px;margin:0 0 4px;letter-spacing:.01em;line-height:1.15}
+  .ttl h1 span{font-size:13px;font-weight:400;color:var(--muted);letter-spacing:.08em;margin-left:6px}
+  .ttl .hint{font-size:12.5px;margin:0;line-height:1.4}
+  .brand{display:flex;align-items:center;gap:9px}
+  .dot{width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 12px var(--red)}
+  h1{font-size:21px;margin:0}
+  .hint{font-size:12.5px;color:var(--muted);margin:0}
+  .grow{flex:1}
+  .scenes{display:flex;gap:6px;flex-wrap:wrap}
+  button{font:inherit;font-size:12px;color:#c8d6ea;background:rgba(255,255,255,.05);border:1px solid var(--line);
+         border-radius:9px;padding:6px 12px;cursor:pointer;transition:.15s}
+  button:hover{border-color:rgba(79,227,208,.5);color:#eafdfa}
+  button.on{border-color:rgba(79,227,208,.65);background:rgba(79,227,208,.15);color:#eafdfa}
+  main{flex:1;display:flex;min-height:0}
+  .stage{flex:1;position:relative;min-width:0}
+  canvas{display:block;width:100%;height:100%}
+  .panel{width:268px;flex:0 0 268px;border-left:1px solid var(--line);padding:14px 15px;display:flex;flex-direction:column;gap:13px;background:rgba(255,255,255,.012);overflow-y:auto}
+  .lab{font-size:11px;letter-spacing:.12em;color:var(--muted);text-transform:uppercase;margin-bottom:6px;display:flex;justify-content:space-between}
+  .lab b{color:var(--teal);font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums}
+  input[type=range]{-webkit-appearance:none;width:100%;height:3px;border-radius:2px;background:rgba(255,255,255,.12);outline:none}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:13px;height:13px;border-radius:50%;background:var(--teal);cursor:pointer;box-shadow:0 0 10px rgba(79,227,208,.6)}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+  .stat{background:rgba(255,255,255,.03);border:1px solid var(--line);border-radius:9px;padding:7px 10px}
+  .stat span{display:block;font-size:10.5px;letter-spacing:.1em;color:#64748f;text-transform:uppercase;margin-bottom:3px}
+  .stat b{font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+  .tip{font-size:10.5px;color:#5f7091;line-height:1.7;margin-top:auto}
+  @media (max-width:860px){main{flex-direction:column}.panel{width:100%;flex:0 0 auto;border-left:0;border-top:1px solid var(--line);flex-direction:row;flex-wrap:wrap;gap:10px}.stats{grid-template-columns:1fr 1fr}}
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<header>
+  <img class="pic" src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48cmVjdCB4PSIxMCIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiM0ZmUzZDAiLz48cmVjdCB4PSIyNiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZmQ1NGEiLz48cmVjdCB4PSI0MiIgeT0iMjYiIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgcng9IjMiIGZpbGw9IiNmZjRkNmUiLz48L3N2Zz4=" alt="">
+  <div class="ttl">
+    <h1>幽灵堵车 <span>· 路网</span></h1>
+    <p class="hint" id="hint">没有事故、没有红绿灯，堵车照样自己长出来</p>
+  </div>
+  <div class="grow"></div>
+  <div class="scenes" id="scenes"></div>
+  <button id="btnPause">暂停</button>
+</header>
+<main>
+  <div class="stage"><canvas id="cv"></canvas></div>
+  <aside class="panel">
+    <div>
+      <div class="lab">最高车速 <b id="v0">65</b></div>
+      <input id="p0" type="range" min="20" max="110" value="65">
+    </div>
+    <div>
+      <div class="lab">随机刹车 <b id="v1">1.0%</b></div>
+      <input id="p1" type="range" min="0" max="60" value="10">
+    </div>
+    <div>
+      <div class="lab">跟车时距 <b id="v2">0.95</b></div>
+      <input id="p2" type="range" min="20" max="220" value="95">
+    </div>
+    <div>
+      <div class="lab">最小车距 <b id="v3">7</b></div>
+      <input id="p3" type="range" min="2" max="30" value="7">
+    </div>
+    <div>
+      <div class="lab">车辆密度 <b id="v4">45%</b></div>
+      <input id="p4" type="range" min="8" max="100" value="45">
+    </div>
+    <div class="stats">
+      <div class="stat"><span>车辆</span><b id="s0">0</b></div>
+      <div class="stat"><span>均速</span><b id="s1">0</b></div>
+      <div class="stat"><span>停驶</span><b id="s2">0%</b></div>
+      <div class="stat"><span>拥堵波</span><b id="s3">0</b></div>
+    </div>
+    <div class="tip">
+      时空图：横轴是路的位置，越往上越新。<br><br>
+      红色斜带就是拥堵波——车往前开，波往后传。
+    </div>
+  </aside>
+</main>
+<script>
+(function(){
+  "use strict";
+  var cv = document.getElementById('cv'), ctx = cv.getContext('2d');
+  var W = 0, H = 0, DPR = 1;
+
+  /* ---- 可调参数 ---- */
+  var P = { vmax: 65, pBrake: 0.010, T: 0.95, s0: 7, density: 0.45 };
+  var BRAKE_DUR = 0.7, BRAKE_RATIO = 0.32;
+  var ACC = 42, DEC = 55;          // 加速度 / 舒适减速度
+  var CAR_LEN = 13;
+
+  var mode = 'straight';
+  var simTime = 0;   // 用于检测路口死锁           // straight | net
+  var paused = false, last = 0, frameNo = 0;
+
+  /* ================= 直路模型 ================= */
+  var L = 900;                    // 路长（世界单位）
+  var line = [];                   // {s,v,v0,bt}
+  var st = { cv: document.createElement('canvas'), ctx: null, w: 0, h: 0 };
+
+  function initStraight(){
+    line = [];
+    var spacing = Math.max(23, 50 - 34*P.density);
+    var n = Math.max(2, Math.round(L / spacing));
+    for (var i = 0; i < n; i++){
+      line.push({ s: i * L/n, v: P.vmax*0.6, v0: P.vmax, bt: 0 });
+    }
+    clearChart();
+  }
+
+  function stepStraight(dt){
+    line.sort(function(a,b){ return a.s - b.s; });
+    var n = line.length;
+    for (var i = 0; i < n; i++){
+      var c = line[i], lead = line[(i+1) % n];
+      var gap = lead.s - c.s; if (gap <= 0) gap += L;
+      gap -= CAR_LEN;
+
+      // 随机刹车：踏板踩一下，限速暂时降下来
+      if (Math.random() < P.pBrake * dt * 60){ c.bt = BRAKE_DUR; }
+      if (c.bt > 0) c.bt -= dt;
+      var v0eff = c.bt > 0 ? c.v0 * BRAKE_RATIO : c.v0;
+
+      gap = Math.max(0.6, gap);
+      var vL = lead.v;
+      var sStar = P.s0 + c.v*P.T + c.v*(c.v - vL) / (2*Math.sqrt(ACC*DEC*0.8));
+      var free = gap > 150;
+      var acc = ACC * (1 - Math.pow(c.v/v0eff, 4) - (free ? 0 : Math.pow(sStar/gap, 2)));
+      if (acc < -DEC*3) acc = -DEC*3;
+      c.v = Math.max(0, c.v + acc*dt);
+    }
+    for (var j = 0; j < n; j++){
+      var cc = line[j];
+      cc.s += cc.v * dt;
+      if (cc.s >= L){ cc.s -= L; cc.v0 = P.vmax; cc.bt = 0; }
+    }
+  }
+
+  function colorOf(v, vmax){
+    var t = Math.max(0, Math.min(1, v / vmax));
+    t = Math.pow(t, 0.62);                       // 提亮中低速，快慢更分得开
+    var r, g, b;
+    if (t < 0.5){                                 // 红 → 琥珀
+      var k = t/0.5;
+      r = 255; g = Math.round(60 + 150*k); b = Math.round(80 + 40*k);
+    } else {                                      // 琥珀 → 青
+      var k2 = (t-0.5)/0.5;
+      r = Math.round(255 - 175*k2); g = Math.round(210 + 30*k2); b = Math.round(120 + 90*k2);
+    }
+    return [r, g, b];
+  }
+
+  /* ================= 时空图 ================= */
+  function chartRect(){
+    var top = H * 0.30;
+    return { x: 0, y: top, w: W, h: Math.max(40, H - top - 8) };
+  }
+  function clearChart(){
+    var r = chartRect();
+    st.cv.width = Math.max(1, Math.round(r.w));
+    st.cv.height = Math.max(1, Math.round(r.h));
+    st.ctx = st.cv.getContext('2d');
+    st.ctx.fillStyle = '#04070d';
+    st.ctx.fillRect(0, 0, st.cv.width, st.cv.height);
+  }
+  function drawChartRow(){
+    if (mode !== 'straight' || !st.ctx) return;
+    var w = st.cv.width, h = st.cv.height;
+    st.ctx.drawImage(st.cv, 0, 1);
+    st.ctx.fillStyle = 'rgba(4,7,13,1)';
+    st.ctx.fillRect(0, 0, w, 1);
+    for (var i = 0; i < line.length; i++){
+      var c = line[i];
+      var col = colorOf(c.v, P.vmax);
+      st.ctx.fillStyle = 'rgb(' + col[0] + ',' + col[1] + ',' + col[2] + ')';
+      st.ctx.fillRect((c.s / L) * w - 1, 0, 2.2, 1);
+    }
+  }
+
+  /* ================= 路网 ================= */
+  var scene = null, view = { s:1, ox:0, oy:0 };
+  var ROAD_W = 30;
+  var STOP = 16;    // 停止线离路口中心的距离
+
+  function node(x,y){ return { x:x, y:y, lock:0, lockBy:null }; }
+  function linePts(x1,y1,x2,y2,n){ n=n||26; var a=[]; for(var i=0;i<=n;i++){var t=i/n; a.push([x1+(x2-x1)*t, y1+(y2-y1)*t]);} return a; }
+  function arcPts(cx,cy,r,a0,a1,n){ n=n||28; var a=[]; for(var i=0;i<=n;i++){var t=a0+(a1-a0)*i/n; a.push([cx+r*Math.cos(t), cy+r*Math.sin(t)]);} return a; }
+  function plen(p){ var s=0; for(var i=1;i<p.length;i++) s+=Math.hypot(p[i][0]-p[i-1][0], p[i][1]-p[i-1][1]); return s; }
+  function makeScene(nodes, specs){
+    var edges = specs.map(function(sp){
+      return { from:sp.from, to:sp.to, pts:sp.pts, len:plen(sp.pts), cars:[], ring:!!sp.ring };
+    });
+    nodes.forEach(function(n,i){
+      n.ins = edges.filter(function(e){ return e.to===i; });
+      n.outs = edges.filter(function(e){ return e.from===i; });
+      n.passthrough = (n.ins.length===1 && n.outs.length===1);
+    });
+    // 反向成对的边，各偏半个车道，避免对向车叠在一起
+    edges.forEach(function(e, i){
+      e.off = 0;
+      for (var k = 0; k < edges.length; k++){
+        var o = edges[k];
+        if (o !== e && o.from === e.to && o.to === e.from && Math.abs(o.len - e.len) < 1 && e.ring === o.ring){
+          e.off = (i < k ? 1 : -1) * ROAD_W * 0.26;
+          e.mate = o;                       // 对向车道，允许并排
+          break;
+        }
+      }
+    });
+    var sc = { nodes:nodes, edges:edges };
+    sc.sources = edges.filter(function(e){ return nodes[e.from].ins.length === 0; });
+    sc.sinks = edges.filter(function(e){ return nodes[e.to].outs.length === 0; });
+    return sc;
+  }
+  function buildHighway(){
+    var nodes=[node(150,140),node(850,140),node(850,480),node(150,480)];
+    return makeScene(nodes,[
+      {from:0,to:1,pts:linePts(150,140,850,140,30)},
+      {from:1,to:2,pts:arcPts(850,310,170,-Math.PI/2,Math.PI/2,30)},
+      {from:2,to:3,pts:linePts(850,480,150,480,30)},
+      {from:3,to:0,pts:arcPts(150,310,170,Math.PI/2,Math.PI*1.5,30)}
+    ]);
+  }
+  // 单向路口：进的车从两条臂来，只往一条臂出去（交叉口 / 汇流口）
+  function oneWayScene(inArms, outArms){
+    var C = node(500,310);
+    var nodes = [C], specs = [];
+    inArms.forEach(function(a){
+      nodes.push(node(a[0], a[1]));
+      var id = nodes.length-1;
+      specs.push({ from:id, to:0, pts:linePts(a[0],a[1],500,310,24) });
+    });
+    outArms.forEach(function(a){
+      nodes.push(node(a[0], a[1]));
+      var id = nodes.length-1;
+      specs.push({ from:0, to:id, pts:linePts(500,310,a[0],a[1],24) });
+    });
+    return makeScene(nodes, specs);
+  }
+  function buildRound(){
+    var R=150,CX=500,CY=310,nodes=[],specs=[];
+    for(var i=0;i<4;i++){ var a=-Math.PI/2+i*Math.PI/2; nodes.push(node(CX+R*Math.cos(a),CY+R*Math.sin(a))); }
+    for(var k=0;k<4;k++){ var a0=-Math.PI/2+k*Math.PI/2,a1=a0+Math.PI/2;   // 终点必须落在下一个节点上
+      specs.push({from:k,to:(k+1)%4,pts:arcPts(CX,CY,R,a0,a1,26),ring:true}); }
+    var dirs=[[0,-1],[1,0],[0,1],[-1,0]];
+    var ins=[0,2], outs=[1,3];                 // 上、下进；右、左出
+    ins.forEach(function(j){
+      var nd=node(CX+dirs[j][0]*300, CY+dirs[j][1]*300); nodes.push(nd);
+      var idx=nodes.length-1;
+      specs.push({ from:idx, to:j, pts:linePts(nd.x,nd.y,nodes[j].x,nodes[j].y,22) });
+    });
+    outs.forEach(function(j){
+      var nd=node(CX+dirs[j][0]*300, CY+dirs[j][1]*300); nodes.push(nd);
+      var idx=nodes.length-1;
+      specs.push({ from:j, to:idx, pts:linePts(nodes[j].x,nodes[j].y,nd.x,nd.y,22) });
+    });
+    var sc=makeScene(nodes,specs);
+    sc.ringNodes=[0,1,2,3]; sc.exitNodes=outs; sc.roundabout=true; return sc;
+  }
+
+  var SCENES = [
+    { id:'straight', name:'单向直路', build:null },
+    { id:'highway',  name:'高速环线', build:buildHighway },
+    { id:'cross',    name:'十字路口', build:function(){ return oneWayScene([[500,60],[60,310]], [[500,560],[940,310]]); } },
+    { id:'t',        name:'T 字汇流', build:function(){ return oneWayScene([[500,70],[60,310]], [[940,310]]); } },
+    { id:'round',    name:'环岛',     build:buildRound }
+  ];
+
+  function spawnNet(sc){
+    sc.edges.forEach(function(e){ e.cars.length=0; });
+    var spacing = Math.max(23, 50 - 34*P.density) * (sc.roundabout ? 1.45 : 1);
+    sc.edges.filter(function(e){ return e.len>60; }).forEach(function(e){
+      var n = Math.max(1, Math.floor(e.len/spacing));
+      var startS = sc.nodes[e.from].passthrough ? 0 : 34;   // 路口出边不要在路口里生成
+      var span = Math.max(20, e.len - startS);
+      for (var i=0;i<n;i++){
+        e.cars.push({
+          s: startS + (i+0.5)*span/n, v:P.vmax*0.6, edge:e,
+          v0:P.vmax, bt:0,
+          exitNode: sc.roundabout ? sc.exitNodes[(Math.random()*sc.exitNodes.length)|0] : -1
+        });
+      }
+    });
+  }
+
+  // 路口是否被上一辆还没走远的车占着
+  // 环岛：进口车必须等环内上游出现空隙才进（gap acceptance）
+  function ringGapOk(sc, nodeIdx, need){
+    var rIn = null;
+    var ins = sc.nodes[nodeIdx].ins;
+    for (var i = 0; i < ins.length; i++) if (ins[i].ring){ rIn = ins[i]; break; }
+    if (!rIn) return true;
+    for (var k = 0; k < rIn.cars.length; k++){
+      if (rIn.len + 24 - rIn.cars[k].s < need) return false;   // 上游这段里有车
+    }
+    return true;
+  }
+
+  function junctionBusy(nd, c){
+    var hc = nd.holdCar;
+    if (!hc || hc === c) return false;
+    return !!hc.inBox;
+  }
+
+  function stopAt(c, e, limit){
+    var best = limit;
+    for (var i=0;i<e.cars.length;i++){
+      var o = e.cars[i];
+      if (o === c) continue;
+      if (o.s > c.s && o.s < best) best = Math.min(best, o.s - CAR_LEN - 1);
+    }
+    c.s = Math.max(0, Math.min(c.s, best));
+    c.v = 0;
+  }
+
+  function nextEdgeFor(sc, car, e, nodeIdx){
+    var outs = sc.nodes[nodeIdx].outs.filter(function(x){ return x.to !== e.from; });
+    if (!outs.length) outs = sc.nodes[nodeIdx].outs;
+    if (!outs.length) return null;
+    if (sc.roundabout && sc.ringNodes.indexOf(nodeIdx)>=0){
+      if (car.exitNode === nodeIdx){
+        var ex = outs.filter(function(x){ return !x.ring; })[0];
+        if (ex) return ex;
+      }
+      var rg = outs.filter(function(x){ return x.ring; })[0];
+      if (rg) return rg;
+    }
+    return outs[(Math.random()*outs.length)|0];
+  }
+
+  // 世界坐标（含车道偏移），与渲染完全一致
+  function worldPos(e, s){
+    var t = Math.max(0, Math.min(1, s/e.len));
+    var f = t * (e.pts.length-1);
+    var i = Math.floor(f), r = f - i;
+    var a = e.pts[i], b = e.pts[Math.min(e.pts.length-1, i+1)];
+    var x = a[0] + (b[0]-a[0])*r, y = a[1] + (b[1]-a[1])*r;
+    if (e.off){
+      var ang = Math.atan2(b[1]-a[1], b[0]-a[0]) + Math.PI/2;
+      x += Math.cos(ang)*e.off; y += Math.sin(ang)*e.off;
+    }
+    return { x:x, y:y };
+  }
+
+  // 前进限制：车最多贴到前车尾部，永远不倒车
+  var MIN_GAP = 15;
+  function clampForward(){
+    for (var i = 0; i < scene.edges.length; i++){
+      var e = scene.edges[i];
+      var cars = e.cars;
+      for (var k = 1; k < cars.length; k++){
+        var lead = cars[k], rear = cars[k-1];
+        var maxS = lead.s - CAR_LEN - 1.5;
+        if (rear.s > maxS) { rear.s = Math.max(0, maxS); rear.v = Math.min(rear.v, 2); }
+      }
+      if (cars.length > 1){
+        var first = cars[0], last = cars[cars.length-1];
+        var wrapped = last.s - e.len + first.s;
+        if (wrapped > 0 && wrapped < CAR_LEN + 1.5) first.s = Math.max(0, last.s - e.len + CAR_LEN + 1.5);
+      }
+    }
+  }
+
+  function resolveCollisions(){
+    var cell = 24, pts = [];
+    for (var i = 0; i < scene.edges.length; i++){
+      var e = scene.edges[i];
+      for (var k = 0; k < e.cars.length; k++){
+        var c = e.cars[k];
+        var p = worldPos(e, Math.min(c.s, e.len));
+        pts.push({ e:e, c:c, x:p.x, y:p.y });
+      }
+    }
+    var grid = {};
+    for (var q = 0; q < pts.length; q++){
+      var key = Math.floor(pts[q].x/cell) + ',' + Math.floor(pts[q].y/cell);
+      (grid[key] = grid[key] || []).push(q);
+    }
+    for (var a = 0; a < pts.length; a++){
+      var A = pts[a];
+      var gx = Math.floor(A.x/cell), gy = Math.floor(A.y/cell);
+      for (var dx = -1; dx <= 1; dx++){
+        for (var dy = -1; dy <= 1; dy++){
+          var bucket = grid[(gx+dx) + ',' + (gy+dy)];
+          if (!bucket) continue;
+          for (var m = 0; m < bucket.length; m++){
+            var bi = bucket[m];
+            if (bi <= a) continue;
+            var B = pts[bi];
+            if (A.e === B.e) {}                                   // 同车道要比
+            else if (A.e.mate === B.e) continue;                  // 对向车道，并排是正常的
+            var d = Math.hypot(B.x - A.x, B.y - A.y);
+            if (d >= MIN_GAP) continue;
+            // 谁退：同车道 s 大的；不同车道速度小的先退
+            var back, other;
+            if (A.e === B.e){ if (A.c.s < B.c.s){ back = A; } else { back = B; } }
+            else if ((A.c.v || 0) <= (B.c.v || 0)){ back = A; } else { back = B; }
+            back.c.v = 0;                                  // 只刹车，不动位置（绝不倒退）
+            if (back.c.prevS !== undefined && back.c.s > back.c.prevS) back.c.s = back.c.prevS;   // 撤销本帧前进
+          }
+        }
+      }
+    }
+  }
+
+  function stepNet(dt){
+    var sc = scene;
+    simTime += dt;
+
+    // 环岛占位登记：谁正在进环，这个路口就归它，环内车必须停
+    if (sc.roundabout){
+      sc.nodes.forEach(function(nd){
+        if (nd.passthrough) return;
+        var found = null;
+        for (var ii = 0; ii < nd.ins.length; ii++){
+          var e2 = nd.ins[ii];
+          for (var jj = 0; jj < e2.cars.length; jj++){
+            var c2 = e2.cars[jj];
+            if (c2.entering){ found = c2; break; }
+          }
+          if (found) break;
+        }
+        nd.holdCar = found;
+      });
+    }
+    sc.nodes.forEach(function(n){
+      if (n.lock>0) n.lock -= dt;
+      var hc = n.holdCar;
+      if (hc && (!hc.inBox || (hc.afterJ && hc.s > STOP*1.4))) n.holdCar = null;
+      else if (hc && simTime - (n.holdSince||0) > 5 && hc.v < 1){
+        hc.inBox = false; n.holdCar = null;      // 死锁兜底：卡住太久了，放下一辆
+      }
+    });
+    var all=[]; sc.edges.forEach(function(e){ e.cars.forEach(function(c){ all.push({c:c,e:e}); }); });
+
+    all.forEach(function(it){
+      var c=it.c, e=it.e;
+      var leader=null, best=1e9;
+      for (var i=0;i<e.cars.length;i++){
+        var o=e.cars[i]; if (o===c) continue;
+        var d=o.s-c.s; if (d>0 && d<best){ best=d; leader=o; }
+      }
+      if (Math.random() < P.pBrake*dt*60) c.bt = BRAKE_DUR;
+      if (c.bt>0) c.bt -= dt;
+      var v0eff = c.bt>0 ? c.v0*BRAKE_RATIO : c.v0;
+
+      var gap, vL;
+      if (leader){ gap=best-CAR_LEN; vL=leader.v; }
+      else {
+        var nd=sc.nodes[e.to];
+        var blocked = false;
+        if (!nd.passthrough){
+          if (sc.roundabout){
+            if (!e.ring){
+              blocked = !ringGapOk(sc, e.to, 62) && (c.waited||0) < 5;   // 进环让行；等太久就强行插
+              if (!blocked && c.s > e.len - STOP*1.6) c.entering = true;  // 决定进 = 立刻占位
+            } else {
+              var hc0 = nd.holdCar;
+              if (hc0 && hc0.entering && hc0 !== c) blocked = true;   // 有人正在进环，停下等它
+            }
+          } else {
+            blocked = junctionBusy(nd, c);
+          }
+        }
+        var ne=blocked?null:nextEdgeFor(sc,c,e,e.to);
+        var isSink=(!blocked && !ne && nd.outs.length===0);
+        if (isSink){
+          gap=1e6; vL=c.v;                     // 路的尽头：直接开出去离场，别当成障碍物
+        } else if (!blocked && ne){
+          var f2=ne.cars.length?ne.cars.reduce(function(a,b){return a.s<b.s?a:b;}):null;
+          if (f2 && f2.s < CAR_LEN+P.s0){ gap=Math.max(0.8,(e.len-STOP)-c.s); vL=0; }
+          else if (f2){ gap=(e.len-c.s)+f2.s-CAR_LEN; vL=f2.v; }
+          else { gap=1e6; vL=c.v; }
+        } else { gap=Math.max(0.8,(e.len-STOP)-c.s); vL=0; }
+      }
+      gap=Math.max(0.6,gap);
+      var sStar=P.s0 + c.v*P.T + c.v*(c.v-vL)/(2*Math.sqrt(ACC*DEC*0.8));
+      var free=gap>150;                                  // 前方 150 米没人：全速巡航
+      var acc=ACC*(1-Math.pow(c.v/v0eff,4)-(free?0:Math.pow(sStar/gap,2)));
+      if (acc<-DEC*3) acc=-DEC*3;
+      c.nv=Math.max(0,c.v+acc*dt);
+    });
+    all.forEach(function(it){ it.c.prevS = it.c.s; it.c.v=it.c.nv; it.c.s+=it.c.v*dt; });
+    all.forEach(function(it){
+      it.c.waited = (it.c.v < 1) ? (it.c.waited||0) + dt : 0;
+      if (it.c.entering && it.e.ring && it.c.s > 30) it.c.entering = false;   // 已经在环里跑起来了，释放
+    });
+
+    sc.edges.forEach(function(e){ e.cars.sort(function(a,b){return a.s-b.s;}); });
+    all.forEach(function(it){
+      var c=it.c, e=it.e;
+      if (c.s < e.len) return;
+      var nd=sc.nodes[e.to];
+      var ne=nextEdgeFor(sc,c,e,e.to);
+      if (sc.roundabout){
+        if (!e.ring && !ringGapOk(sc, e.to, 62) && (c.waited||0) < 5){ stopAt(c, e, e.len-STOP); return; }
+      } else if (!nd.passthrough && junctionBusy(nd, c)){ stopAt(c, e, e.len-STOP); return; }
+      if (!ne){
+        // 到尽头了：这辆车离开路网，从源头补一辆进来
+        var ri = e.cars.indexOf(c);
+        if (ri >= 0) e.cars.splice(ri, 1);
+        sc.nodes.forEach(function(nn){ if (nn.holdCar === c) nn.holdCar = null; });
+        if (sc.sources.length){
+          var se = sc.sources[(Math.random()*sc.sources.length)|0];
+          var f3 = se.cars.length ? se.cars.reduce(function(a2,b2){ return a2.s<b2.s?a2:b2; }) : null;
+          if (!f3 || f3.s > CAR_LEN + P.s0){
+            se.cars.push({ s:0, v:P.vmax*0.7, v0:P.vmax, bt:0, edge:se,
+              exitNode: sc.roundabout ? sc.exitNodes[(Math.random()*sc.exitNodes.length)|0] : -1 });
+          } else {
+            sc.pending = Math.min(60, (sc.pending||0) + 1);   // 源头堵着，先记下，别凭空少一辆
+          }
+        }
+        return;
+      }
+      var first=ne.cars.length?ne.cars.reduce(function(a,b){return a.s<b.s?a:b;}):null;
+      var needRoom = (e.ring && ne.ring) ? 16 : (CAR_LEN + P.s0 + (sc.roundabout ? 44 : 0));
+      if (first && first.s < needRoom){ stopAt(c, e, e.len-STOP); return; }
+      var idx=e.cars.indexOf(c); if (idx>=0) e.cars.splice(idx,1);
+      c.s=Math.max(0,c.s-e.len); c.edge=ne; ne.cars.push(c);
+      if (!nd.passthrough){ c.afterJ = true; }   // 锁到车基本离开路口
+    });
+    sc.edges.forEach(function(e){ e.cars.sort(function(a,b){return a.s-b.s;}); });
+
+    // 路口放行：等得最久的先走（避免某条路永远抢不到）
+    sc.nodes.forEach(function(nd, ni){
+      if (sc.roundabout) return;
+      if (nd.passthrough || nd.holdCar) return;
+      var bestC = null, bestE = null, bestW = -1;
+      nd.ins.forEach(function(e2){
+        for (var i2 = 0; i2 < e2.cars.length; i2++){
+          var c2 = e2.cars[i2];
+          if (c2.inBox) continue;
+          if (c2.s < e2.len - STOP*1.6) continue;
+          var w2 = c2.waited || 0;
+          if (w2 > bestW){ bestW = w2; bestC = c2; bestE = e2; }
+        }
+      });
+      if (!bestC) return;
+      // 谁等得久谁先走；出口满了也让进（否则会互相等成死锁），由超时机制兜底
+      nd.holdCar = bestC; bestC.inBox = true; bestC.afterJ = false;
+      nd.holdSince = simTime;
+    });
+
+    resolveCollisions();
+
+    // 补发：源头有空位就把排队等入场的车放进来
+    if (sc.pending > 0 && sc.sources.length){
+      for (var guard = 0; guard < 60 && sc.pending > 0; guard++){
+        var se2 = sc.sources[(Math.random()*sc.sources.length)|0];
+        var f4 = se2.cars.length ? se2.cars.reduce(function(a3,b3){ return a3.s<b3.s?a3:b3; }) : null;
+        if (f4 && f4.s <= CAR_LEN + P.s0) break;
+        se2.cars.push({ s:0, v:P.vmax*0.7, v0:P.vmax, bt:0, edge:se2,
+          exitNode: sc.roundabout ? sc.exitNodes[(Math.random()*sc.exitNodes.length)|0] : -1 });
+        sc.pending--;
+      }
+    }
+  }
+
+  /* ================= 渲染 ================= */
+  function fitNet(){
+    var minX=1e9,maxX=-1e9,minY=1e9,maxY=-1e9;
+    scene.edges.forEach(function(e){ e.pts.forEach(function(p){
+      minX=Math.min(minX,p[0]); maxX=Math.max(maxX,p[0]);
+      minY=Math.min(minY,p[1]); maxY=Math.max(maxY,p[1]); }); });
+    var pad=44;
+    view.s=Math.min((W-pad*2)/(maxX-minX),(H-pad*2)/(maxY-minY));
+    view.ox=(W-(maxX-minX)*view.s)/2-minX*view.s;
+    view.oy=(H-(maxY-minY)*view.s)/2-minY*view.s;
+  }
+  function T2(x,y){ return [x*view.s+view.ox, y*view.s+view.oy]; }
+  function posOn(e,s){
+    var t=Math.max(0,Math.min(1,s/e.len)), f=t*(e.pts.length-1);
+    var i=Math.floor(f), r=f-i, a=e.pts[i], b=e.pts[Math.min(e.pts.length-1,i+1)];
+    return { x:a[0]+(b[0]-a[0])*r, y:a[1]+(b[1]-a[1])*r, ang:Math.atan2(b[1]-a[1],b[0]-a[0]) };
+  }
+
+  function drawStraight(){
+    ctx.fillStyle = '#05080f'; ctx.fillRect(0, 0, W, H);   // 先清屏，别让上一个场景的残影留下
+    var cw = Math.max(6, CAR_LEN*(W/L));      // 车长严格按路面比例
+    var ch = Math.max(6, cw*0.5);             // 车宽 = 车长的一半
+    var roadH = Math.max(24, ch*3);
+    var roadTop = H*0.11;
+    ctx.fillStyle = 'rgba(20,28,42,1)';
+    ctx.fillRect(0, roadTop, W, roadH);
+    ctx.strokeStyle='rgba(255,255,255,.05)'; ctx.lineWidth=1;
+    ctx.beginPath(); ctx.moveTo(0,roadTop); ctx.lineTo(W,roadTop); ctx.moveTo(0,roadTop+roadH); ctx.lineTo(W,roadTop+roadH); ctx.stroke();
+    ctx.setLineDash([9,12]); ctx.strokeStyle='rgba(255,255,255,.07)';
+    ctx.beginPath(); ctx.moveTo(0, roadTop+roadH/2); ctx.lineTo(W, roadTop+roadH/2); ctx.stroke();
+    ctx.setLineDash([]);
+
+    for (var i=0;i<line.length;i++){
+      var c=line[i], x=(c.s/L)*W;
+      var col=colorOf(c.v,P.vmax);
+      ctx.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';
+      if (c.v < 2){ ctx.shadowColor='rgb('+col[0]+','+col[1]+','+col[2]+')'; ctx.shadowBlur=10; }
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x-cw/2, roadTop+roadH/2-ch/2, cw, ch, 2);
+      else ctx.rect(x-cw/2, roadTop+roadH/2-ch/2, cw, ch);
+      ctx.fill();
+      ctx.shadowBlur=0;
+    }
+
+    // 速度图例
+    var lx = W - 190, ly = roadTop + roadH + 22;
+    var grad = ctx.createLinearGradient(lx, 0, lx + 150, 0);
+    for (var gI = 0; gI <= 10; gI++){
+      var cc = colorOf(P.vmax * gI/10, P.vmax);
+      grad.addColorStop(gI/10, 'rgb(' + cc[0] + ',' + cc[1] + ',' + cc[2] + ')');
+    }
+    ctx.fillStyle = grad; ctx.fillRect(lx, ly, 150, 5);
+    ctx.fillStyle = 'rgba(131,148,176,.6)';
+    ctx.font = '10px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.textAlign = 'right'; ctx.fillText('慢', lx - 6, ly + 6);
+    ctx.textAlign = 'left';  ctx.fillText('快 ' + P.vmax, lx + 156, ly + 6);
+    ctx.textAlign = 'left';
+
+    // 时空图
+    var r = chartRect();
+    ctx.fillStyle='#04070d'; ctx.fillRect(0, r.y, W, r.h);
+    if (st.cv && st.cv.width>1){
+      ctx.drawImage(st.cv, 0, 0, st.cv.width, st.cv.height, 0, r.y, W, r.h);
+    }
+    ctx.fillStyle = 'rgba(5,8,15,.85)'; ctx.fillRect(0, r.y, W, 18);
+    ctx.strokeStyle='rgba(255,255,255,.08)';
+    ctx.beginPath(); ctx.moveTo(0,r.y); ctx.lineTo(W,r.y); ctx.stroke();
+    ctx.fillStyle='rgba(131,148,176,.65)';
+    ctx.font='10px "Segoe UI","Microsoft YaHei",sans-serif';
+    ctx.fillText('时空图 · 越往上越新', 12, r.y+13);
+    ctx.textAlign='right';
+    ctx.fillText('红色斜带 = 拥堵波往上游传', W-12, r.y+13);
+    ctx.textAlign='left';
+  }
+
+  function offPts(e){
+    if (!e.off) return e.pts;
+    var out = [], n = e.pts.length;
+    for (var i = 0; i < n; i++){
+      var a = e.pts[Math.max(0,i-1)], b = e.pts[Math.min(n-1,i+1)];
+      var dx = b[0]-a[0], dy = b[1]-a[1], m = Math.hypot(dx,dy) || 1;
+      out.push([e.pts[i][0] - dy/m*e.off, e.pts[i][1] + dx/m*e.off]);
+    }
+    return out;
+  }
+  function drawNet(){
+    ctx.fillStyle='#05080f'; ctx.fillRect(0,0,W,H);
+    scene.edges.forEach(function(e){
+      ctx.beginPath();
+      offPts(e).forEach(function(p,i){ var q=T2(p[0],p[1]); i?ctx.lineTo(q[0],q[1]):ctx.moveTo(q[0],q[1]); });
+      ctx.lineCap='round'; ctx.lineJoin='round';
+      ctx.strokeStyle='rgba(20,28,42,1)'; ctx.lineWidth=ROAD_W*view.s; ctx.stroke();
+      ctx.strokeStyle='rgba(255,255,255,.045)'; ctx.lineWidth=1; ctx.setLineDash([7,11]); ctx.stroke(); ctx.setLineDash([]);
+    });
+    scene.nodes.forEach(function(n){
+      if (n.passthrough) return;
+      var q=T2(n.x,n.y);
+      ctx.beginPath(); ctx.arc(q[0],q[1],ROAD_W*view.s*0.62,0,Math.PI*2);
+      ctx.fillStyle='#141c2a'; ctx.fill();
+      ctx.strokeStyle='rgba(79,227,208,.2)'; ctx.lineWidth=1; ctx.stroke();
+    });
+    scene.edges.forEach(function(e){
+      e.cars.forEach(function(c){
+        var p=posOn(e,Math.min(c.s,e.len));
+        var nx2 = (p.ang + Math.PI/2);
+        var p2 = { x:p.x + Math.cos(nx2)*e.off, y:p.y + Math.sin(nx2)*e.off };
+        var q=T2(p2.x,p2.y);
+        var col=colorOf(c.v,P.vmax);
+        ctx.save(); ctx.translate(q[0],q[1]); ctx.rotate(p.ang);
+        var l=CAR_LEN*view.s, wd=ROAD_W*view.s*0.42;
+        ctx.beginPath();
+        if (ctx.roundRect) ctx.roundRect(-l/2,-wd/2,l,wd,2.5); else ctx.rect(-l/2,-wd/2,l,wd);
+        ctx.fillStyle='rgb('+col[0]+','+col[1]+','+col[2]+')';
+        if (c.v<2){ ctx.shadowColor='rgb('+col[0]+','+col[1]+','+col[2]+')'; ctx.shadowBlur=9; }
+        ctx.fill(); ctx.restore();
+      });
+    });
+  }
+
+  function metrics(){
+    var n=0,vsum=0,stopped=0,jam=0;
+    if (mode==='straight'){
+      var arr=line.slice().sort(function(a,b){return a.s-b.s;}), run=0;
+      arr.forEach(function(c){ n++; vsum+=c.v; if (c.v < 4) stopped++;
+        if (c.v < c.v0*0.3) run++; else { if (run>=4) jam++; run=0; } });
+      if (run>=4) jam++;
+    } else {
+      scene.edges.forEach(function(e){ var run=0;
+        e.cars.forEach(function(c){ n++; vsum+=c.v; if (c.v < 4) stopped++;
+          if (c.v < c.v0*0.3) run++; else { if (run>=4) jam++; run=0; } });
+        if (run>=4) jam++;
+      });
+    }
+    document.getElementById('s0').textContent=n;
+    document.getElementById('s1').textContent=n?(vsum/n).toFixed(0):'0';
+    document.getElementById('s2').textContent=n?Math.round(stopped/n*100)+'%':'0%';
+    document.getElementById('s3').textContent=jam;
+  }
+
+  /* ================= 场景切换 ================= */
+  var current=0;
+  function loadScene(i){
+    current=i;
+    var sc=SCENES[i];
+    mode = sc.id==='straight' ? 'straight' : 'net';
+    if (mode==='straight'){ initStraight(); }
+    else { scene=sc.build(); spawnNet(scene); fitNet(); }
+    document.querySelectorAll('#scenes button').forEach(function(b,k){ b.classList.toggle('on',k===i); });
+    document.getElementById('hint').textContent = mode==='straight'
+      ? '没有事故、没有红绿灯，堵车照样自己长出来'
+      : '路口不会抢道，车照样堵——排队会往上游倒灌';
+  }
+  var scenesEl=document.getElementById('scenes');
+  SCENES.forEach(function(s,i){
+    if (s.hidden) return;
+    var b=document.createElement('button');
+    b.textContent=s.name;
+    b.addEventListener('click',function(){ loadScene(i); });
+    scenesEl.appendChild(b);
+  });
+
+  /* ================= 控件 ================= */
+  function bind(id, fn){ document.getElementById(id).addEventListener('input', fn); }
+  bind('p0', function(e){ P.vmax=+e.target.value; document.getElementById('v0').textContent=P.vmax; });
+  bind('p1', function(e){ P.pBrake=+e.target.value/1000; document.getElementById('v1').textContent=(+e.target.value/10).toFixed(1)+'%'; });
+  bind('p2', function(e){ P.T=+e.target.value/100; document.getElementById('v2').textContent=P.T.toFixed(2); });
+  bind('p3', function(e){ P.s0=+e.target.value; document.getElementById('v3').textContent=P.s0; });
+  bind('p4', function(e){
+    P.density=+e.target.value/100;
+    document.getElementById('v4').textContent=e.target.value+'%';
+    if (mode==='straight') initStraight(); else { spawnNet(scene); }
+  });
+  document.getElementById('btnPause').addEventListener('click', function(e){
+    paused=!paused; e.target.textContent=paused?'继续':'暂停'; e.target.classList.toggle('on',paused);
+  });
+
+  function resize(){
+    DPR=Math.min(window.devicePixelRatio||1,2);
+    var r=cv.getBoundingClientRect();
+    W=r.width; H=r.height;
+    cv.width=Math.round(W*DPR); cv.height=Math.round(H*DPR);
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    if (mode==='straight') clearChart();
+    else if (scene) fitNet();
+  }
+  window.addEventListener('resize', resize);
+
+  function loop(now){
+    var dt = last ? Math.min((now-last)/1000, 0.05) : 0.016;
+    last = now;
+    if (!paused){
+      // 每帧推进两步：动画上的车速翻倍，物理不变（相当于 2 倍速播放）
+      if (mode==='straight'){ stepStraight(dt); stepStraight(dt); drawChartRow(); }
+      else { stepNet(dt); stepNet(dt); }
+      if (++frameNo % 12 === 0) metrics();
+    }
+    if (mode==='straight') drawStraight(); else drawNet();
+    requestAnimationFrame(loop);
+  }
+
+  resize();
+  loadScene(0);
+  metrics();
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>

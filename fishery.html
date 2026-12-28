@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>公地悲剧 · 渔业模拟器</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48ZWxsaXBzZSBjeD0iMjgiIGN5PSIzMiIgcng9IjE1IiByeT0iMTAiIGZpbGw9IiM0ZmQxYzUiLz48cGF0aCBkPSJNNDMgMzIgTDU1IDIzIEw1NSA0MSBaIiBmaWxsPSIjNGZkMWM1Ii8+PGNpcmNsZSBjeD0iMjEiIGN5PSIyOSIgcj0iMi42IiBmaWxsPSIjMDYyMDJhIi8+PC9zdmc+">
+<style>
+:root{
+  --bg:#0b1220; --bg2:#0f172a; --panel:#141d2f; --panel2:#1a2438;
+  --line:#243149; --text:#e2e8f0; --muted:#8fa1bd; --dim:#64748b;
+  --accent:#38bdf8; --gold:#fbbf24; --red:#f87171; --green:#34d399;
+  --taker:#f87171; --keeper:#2dd4bf; --counter:#60a5fa; --honest:#a3e635;
+  --grudge:#c084fc; --copycat:#fbbf24; --random:#94a3b8; --freeload:#fb923c; --proposer:#38bdf8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:radial-gradient(1200px 600px at 15% -10%, #14243d 0%, var(--bg) 55%) fixed;
+  color:var(--text);
+  font:14px/1.6 "Segoe UI","PingFang SC","Microsoft YaHei",system-ui,sans-serif;
+  min-height:100vh;
+}
+.app{max-width:1500px;margin:0 auto;padding:18px 20px 60px}
+header{display:flex;align-items:baseline;gap:14px;flex-wrap:wrap;padding:6px 0 14px;border-bottom:1px solid var(--line);margin-bottom:16px}
+header h1{font-size:22px;margin:0;letter-spacing:.5px}
+header .sub{color:var(--muted);font-size:13px}
+header .spacer{flex:1}
+.badge{font-size:12px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+
+.layout{display:grid;grid-template-columns:330px 1fr;gap:16px;align-items:start}
+@media (max-width:1050px){.layout{grid-template-columns:1fr}}
+
+.panel{background:linear-gradient(180deg,var(--panel) 0%,var(--bg2) 100%);border:1px solid var(--line);border-radius:14px;padding:14px}
+.panel h2{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:1.2px;text-transform:uppercase;margin:0 0 10px}
+.panel + .panel{margin-top:12px}
+
+.row{display:flex;align-items:center;gap:8px;margin:7px 0}
+.row label{flex:0 0 96px;color:var(--muted);font-size:12.5px}
+.row input[type=range]{flex:1;accent-color:var(--accent);height:4px}
+.row .val{flex:0 0 58px;text-align:right;font-variant-numeric:tabular-nums;color:var(--text);font-size:12.5px}
+.row .hint{flex:0 0 auto;font-size:11px;color:var(--dim)}
+
+.counts{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.count{display:flex;align-items:center;gap:6px;background:var(--panel2);border:1px solid var(--line);border-radius:9px;padding:5px 7px}
+.count .em{font-size:16px;line-height:1}
+.count .nm{font-size:12px;color:var(--muted);flex:1;white-space:nowrap}
+.count input[type=number]{width:42px;background:transparent;border:1px solid var(--line);border-radius:6px;color:var(--text);text-align:center;font-size:12.5px;padding:2px}
+.count .dots{display:flex;gap:1px;font-size:9px;letter-spacing:-1px}
+
+.toggles{display:flex;flex-direction:column;gap:8px}
+.toggle{display:flex;align-items:center;gap:10px;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;cursor:pointer;user-select:none}
+.toggle .sw{width:40px;height:22px;border-radius:999px;background:#334155;position:relative;transition:.2s;flex:0 0 auto}
+.toggle .sw::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#cbd5e1;transition:.2s}
+.toggle.on .sw{background:var(--accent)}
+.toggle.on .sw::after{left:21px;background:#06121f}
+.toggle .tx{flex:1}
+.toggle .tx b{display:block;font-size:13px;font-weight:600}
+.toggle .tx span{display:block;font-size:11px;color:var(--dim)}
+
+.btn{appearance:none;border:none;border-radius:10px;padding:10px 14px;font-size:14px;font-weight:700;cursor:pointer;transition:.15s;width:100%}
+.btn.primary{background:linear-gradient(180deg,#38bdf8,#0ea5e9);color:#04121e}
+.btn.primary:hover{filter:brightness(1.08)}
+.btn.ghost{background:transparent;border:1px solid var(--line);color:var(--muted);font-weight:500}
+.btn.ghost:hover{color:var(--text);border-color:#3b4a63}
+.btn:disabled{opacity:.5;cursor:wait}
+.speed{display:flex;align-items:center;gap:8px;margin-top:8px;color:var(--dim);font-size:12px}
+.speed input{flex:1;accent-color:var(--accent)}
+
+.presets{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chip{font-size:12px;padding:4px 9px;border-radius:999px;border:1px solid var(--line);background:var(--panel2);color:var(--muted);cursor:pointer}
+.chip:hover{color:var(--text);border-color:#3b4a63}
+
+/* results */
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+@media (max-width:1050px){.metrics{grid-template-columns:repeat(2,1fr)}}
+.metric{background:var(--panel2);border:1px solid var(--line);border-radius:11px;padding:10px 12px}
+.metric .k{font-size:11px;color:var(--dim);letter-spacing:.5px}
+.metric .v{font-size:22px;font-weight:700;font-variant-numeric:tabular-nums;line-height:1.2}
+.metric .u{font-size:11px;color:var(--dim);margin-top:1px}
+
+.tabs{display:flex;gap:6px;margin:4px 0 12px;border-bottom:1px solid var(--line);padding-bottom:8px}
+.tab{padding:5px 12px;border-radius:8px;font-size:13px;color:var(--muted);cursor:pointer;border:1px solid transparent}
+.tab:hover{color:var(--text)}
+.tab.active{background:var(--panel2);border-color:var(--line);color:var(--text);font-weight:600}
+
+.chart-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px 12px 4px;margin-bottom:12px}
+.chart-card h3{font-size:13px;margin:0 0 4px;color:var(--text);font-weight:600}
+.chart-card h3 small{color:var(--dim);font-weight:400;margin-left:8px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--muted);padding:4px 2px 8px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+.yearcard{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px;min-height:120px}
+.yearcard .hd{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.yearcard .hd b{font-size:16px}
+.yearcard .hd .pill{font-size:12px;padding:2px 9px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted);font-variant-numeric:tabular-nums}
+.msgs{font-size:12px;color:var(--muted);margin:2px 0 10px;display:flex;flex-direction:column;gap:2px}
+.msgs .m{background:#0d1524;border-left:2px solid var(--accent);padding:2px 8px;border-radius:0 6px 6px 0}
+.actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(215px,1fr));gap:7px}
+.act{background:#0d1524;border:1px solid #1c2940;border-radius:9px;padding:7px 9px;font-size:12px}
+.act .top{display:flex;align-items:center;gap:6px}
+.act .em{font-size:15px}
+.act .nm{font-weight:600}
+.act .q{margin-left:auto;font-variant-numeric:tabular-nums;font-weight:700}
+.act .why{color:var(--dim);font-size:11px;margin-top:2px;line-height:1.45}
+.act.over{border-color:#7f1d1d;box-shadow:inset 0 0 0 1px #7f1d1d33}
+
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th,td{padding:6px 8px;text-align:right;border-bottom:1px solid #1b2740;font-variant-numeric:tabular-nums}
+th:first-child,td:first-child{text-align:left}
+thead th{color:var(--dim);font-weight:500;font-size:11px;letter-spacing:.4px}
+tbody tr:hover{background:#111a2b}
+.emcell{font-size:15px;margin-right:5px}
+.pill{display:inline-block;font-size:11px;padding:1px 7px;border-radius:999px;background:var(--panel2);border:1px solid var(--line);color:var(--muted)}
+.profit-pos{color:var(--green)} .profit-neg{color:var(--red)}
+
+.log{max-height:420px;overflow:auto;padding-right:4px}
+.log details{border:1px solid #1b2740;border-radius:9px;margin-bottom:6px;background:#0d1524}
+.log summary{cursor:pointer;padding:7px 10px;font-size:12.5px;display:flex;gap:10px;align-items:baseline;list-style:none}
+.log summary::-webkit-details-marker{display:none}
+.log summary .y{font-weight:700;color:var(--accent);flex:0 0 48px}
+.log summary .info{color:var(--muted);flex:1;font-variant-numeric:tabular-nums}
+.log .rows{padding:4px 10px 10px;display:flex;flex-direction:column;gap:4px}
+.log .r{display:grid;grid-template-columns:150px 70px 70px 80px 1fr;gap:8px;font-size:12px;align-items:baseline}
+.log .r .why{color:var(--dim);font-size:11.5px}
+@media (max-width:700px){.log .r{grid-template-columns:110px 60px 60px 70px;}.log .r .why{grid-column:1/-1}}
+
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+@media (max-width:1050px){.grid2{grid-template-columns:1fr}}
+.cmp-card{background:var(--bg2);border:1px solid var(--line);border-radius:12px;padding:12px}
+.cmp-card .h{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;margin-bottom:2px}
+.cmp-card .h .tag{font-size:11px;font-weight:400;color:var(--dim)}
+.cmp-card .num{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin:6px 0 0;font-variant-numeric:tabular-nums}
+.cmp-card .num b{color:var(--text)}
+.cmp-card .foot{font-size:11px;color:var(--dim);margin-top:4px}
+.empty{color:var(--dim);font-size:13px;padding:40px 0;text-align:center}
+
+/* 左侧竖条金额图 */
+.vmoney-panel{padding:12px 10px 10px}
+.vm-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+.vm-head h2{font-size:13px;color:var(--muted);font-weight:600;letter-spacing:1px;text-transform:uppercase;margin:0}
+.vm-year{font-size:11px;color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:1px 8px;white-space:nowrap}
+.vm-year b{color:var(--accent);font-size:12px}
+.vmoney{display:grid;grid-template-columns:repeat(10,1fr);gap:3px}
+.vm-col{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0}
+.vm-amount{font-size:8.5px;color:var(--muted);font-variant-numeric:tabular-nums;white-space:nowrap;letter-spacing:-.3px}
+.vm-track{width:100%;height:clamp(120px,22vh,200px);background:#0a1220;border-radius:4px;display:flex;align-items:flex-end;overflow:hidden;border:1px solid #16223a}
+.vm-fill{width:100%;border-radius:3px 3px 0 0;transition:height .35s ease;min-height:1px}
+.vm-emoji{font-size:13px;line-height:1}
+.vm-delta{font-size:8px;color:var(--dim);font-variant-numeric:tabular-nums;white-space:nowrap}
+.vm-col.best .vm-emoji{filter:drop-shadow(0 0 5px var(--gold))}
+.vm-col.best .vm-amount{color:var(--gold);font-weight:700}
+.vm-empty{grid-column:1/-1;color:var(--dim);font-size:12px;padding:26px 0;text-align:center}
+.vm-scrub{margin-top:8px}
+.vm-scrub input{width:100%;accent-color:var(--accent);height:4px}
+.vm-foot{display:flex;justify-content:space-between;gap:6px;font-size:10px;color:var(--dim);margin-top:4px}
+
+/* guide */
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:10px}
+.g-item{background:var(--bg2);border:1px solid var(--line);border-radius:11px;padding:11px 13px}
+.g-item .gh{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14px}
+.g-item .gh .em{font-size:20px}
+.g-item .rule{font-size:12px;color:var(--muted);margin-top:5px;line-height:1.55}
+.g-item .rule b{color:var(--text);font-weight:600}
+.notice{font-size:12px;color:var(--dim);line-height:1.7;margin-top:12px;border-top:1px dashed var(--line);padding-top:10px}
+footer{margin-top:24px;color:var(--dim);font-size:11.5px;text-align:center}
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <h1>🐟 公地悲剧 · 渔业模拟器</h1>
+    <span class="sub">一片共享鱼塘，10 个人，20 年。调参数、开开关，看鱼塘怎么被吃空、又怎么被救回来。</span>
+    <span class="spacer"></span>
+    <span class="badge" id="engineBadge">模型 v0.3 · 同时申报</span>
+  </header>
+
+  <div class="layout">
+    <!-- ================= 控制面板 ================= -->
+    <aside>
+      <div class="panel">
+        <h2>鱼塘</h2>
+        <div class="row"><label>承载力 K</label><input id="pK" type="range" min="200" max="2000" step="50" value="1000"><span class="val" id="vK"></span></div>
+        <div class="row"><label>年初鱼量 S₀</label><input id="pS0" type="range" min="50" max="2000" step="10" value="500"><span class="val" id="vS0"></span></div>
+        <div class="row"><label>繁衍比例 r</label><input id="pr" type="range" min="0.05" max="0.8" step="0.01" value="0.2"><span class="val" id="vr"></span></div>
+        <div class="row"><label>轮数 T</label><input id="pT" type="range" min="5" max="60" step="1" value="20"><span class="val" id="vT"></span></div>
+      </div>
+
+      <div class="panel">
+        <h2>捕鱼</h2>
+        <div class="row"><label>基准鱼价 p₀</label><input id="pp0" type="range" min="20" max="300" step="10" value="100"><span class="val" id="vp0"></span></div>
+        <div class="row"><label>每条成本 k</label><input id="pk" type="range" min="1" max="200" step="1" value="40"><span class="val" id="vk"></span></div>
+        <div class="row"><label>价格下限</label><input id="pLo" type="range" min="0.2" max="1" step="0.05" value="0.8"><span class="val" id="vLo"></span></div>
+        <div class="row"><label>价格上限</label><input id="pHi" type="range" min="1" max="3" step="0.05" value="1.2"><span class="val" id="vHi"></span></div>
+        <div class="row"><label>申报上限</label><input id="pQ" type="range" min="2" max="30" step="1" value="10"><span class="val" id="vQ"></span></div>
+      </div>
+
+      <div class="panel">
+        <h2>玩家构成 · 共 <span id="total" style="color:var(--accent)">10</span> 人</h2>
+        <div class="presets" id="presets"></div>
+        <div class="counts" id="counts"></div>
+      </div>
+
+      <div class="panel">
+        <h2>政策开关</h2>
+        <div class="toggles">
+          <div class="toggle" id="tVisible">
+            <span class="sw"></span>
+            <span class="tx"><b>👁 可见</b><span>公开上一轮每个人的申报与实捕</span></span>
+          </div>
+          <div class="toggle" id="tComm">
+            <span class="sw"></span>
+            <span class="tx"><b>💬 可沟通</b><span>报捕前每人可发一条公开消息</span></span>
+          </div>
+        </div>
+        <div style="margin-top:12px">
+          <button class="btn primary" id="runBtn">▶ 开始模拟</button>
+          <div class="speed"><span>速度</span><input id="speed" type="range" min="40" max="700" step="20" value="260" style="flex:1"><span id="speedTx">260ms/年</span></div>
+        </div>
+      </div>
+
+      <div class="panel vmoney-panel">
+        <div class="vm-head">
+          <h2 style="margin:0">💰 个人累计金额</h2>
+          <span class="vm-year">第 <b id="vmYear">1</b> 年</span>
+        </div>
+        <div id="vmoney" class="vmoney">
+          <div class="vm-empty">跑一次模拟，竖条会逐年长高。</div>
+        </div>
+        <div class="vm-scrub">
+          <input id="yearScrub" type="range" min="1" max="20" step="1" value="1">
+        </div>
+        <div class="vm-foot"><span>条高 = 累计利润（开方缩放）· 悬停看当年</span><span style="color:var(--gold)">金色 = 该年最高</span></div>
+      </div>
+    </aside>
+
+    <!-- ================= 结果 ================= -->
+    <main>
+      <div class="metrics">
+        <div class="metric"><div class="k">20 年后鱼量</div><div class="v" id="mStock">—</div><div class="u" id="mStockU">&nbsp;</div></div>
+        <div class="metric"><div class="k">人均总利润</div><div class="v" id="mMean">—</div><div class="u">20 年累计</div></div>
+        <div class="metric"><div class="k">清塘年份</div><div class="v" id="mCollapse">—</div><div class="u" id="mCollapseU">&nbsp;</div></div>
+        <div class="metric"><div class="k">利润基尼系数</div><div class="v" id="mGini">—</div><div class="u">0 均贫富 · 1 赢家通吃</div></div>
+      </div>
+
+      <div class="tabs">
+        <div class="tab active" data-tab="run">逐轮模拟</div>
+        <div class="tab" data-tab="cmp">2×2 政策对照</div>
+        <div class="tab" data-tab="guide">玩家图鉴</div>
+      </div>
+
+      <div id="tab-run">
+        <div class="yearcard" id="yearcard">
+          <div class="empty">调好参数，点「开始模拟」。<br>每一年的决策都会在这里逐条展开——每个数字都可追问。</div>
+        </div>
+
+        <div class="grid2">
+          <div class="chart-card">
+            <h3>鱼量 <small>红线 = 可持续线 K/2 · 橙线 = 保底线 0.3K</small></h3>
+            <div id="chartStock"></div>
+            <div class="legend"><span><i style="background:#38bdf8"></i>鱼量</span><span><i style="background:#2dd4bf"></i>可持续线</span><span><i style="background:#f59e0b"></i>保底线</span></div>
+          </div>
+          <div class="chart-card">
+            <h3>全塘捕量 vs 繁殖量 <small>柱子高过线的那一年，鱼塘开始走下坡</small></h3>
+            <div id="chartHarvest"></div>
+            <div class="legend"><span><i style="background:#f87171"></i>实捕量</span><span><i style="background:#34d399"></i>繁殖量</span></div>
+          </div>
+        </div>
+
+        <div class="chart-card">
+          <h3>鱼价 <small>和鱼量反向：价格越涨，越说明鱼快没了</small></h3>
+          <div id="chartPrice"></div>
+          <div class="legend"><span><i style="background:#fbbf24"></i>鱼价</span></div>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <h2>玩家总账</h2>
+          <div id="playerTable"><div class="empty">还没有数据</div></div>
+        </div>
+
+        <div class="panel" style="margin-top:12px">
+          <h2>决策流水 <span style="color:var(--dim);font-weight:400;text-transform:none;letter-spacing:0">（展开某一年看每个人当时怎么想的）</span></h2>
+          <div class="log" id="log"><div class="empty">还没有数据</div></div>
+        </div>
+      </div>
+
+      <div id="tab-cmp" style="display:none">
+        <p style="color:var(--muted);font-size:13px;margin:0 0 12px">同一套参数、同一套玩家构成、同一个随机种子，只改两个开关。四张卡片各跑一遍，看鱼量曲线和人均利润怎么分岔。</p>
+        <div class="grid2" id="cmpGrid"></div>
+        <div class="panel" style="margin-top:12px">
+          <h2>结论</h2>
+          <div id="cmpVerdict" style="font-size:13px;color:var(--muted);line-height:1.8">跑一次对照，这里会自动生成结论。</div>
+        </div>
+      </div>
+
+      <div id="tab-guide" style="display:none">
+        <div class="guide" id="guideGrid"></div>
+        <div class="notice">
+          所有玩家看到同一个鱼量、同一个价格、同一个成本，区别只在「怎么定今年报多少」。<br>
+          🐟 守鱼人是唯一按规矩而不是按利润算账的人；其余人都在按自己的账本做正确的事——这就是公地悲剧的发动机。<br>
+          两个开关改变的不是经济规则，而是**谁知道谁干了什么**：可见让责任可追溯，沟通让协调有可能。
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <footer>单文件离线版 · 数据全部在浏览器内计算 · 刷新即重置</footer>
+</div>
+
+<script>
+/* =========================================================
+   ENGINE（与 fishery_engine.js 保持一致）
+   ========================================================= */
+const TYPES = {
+  keeper:  { emoji: '🐟', name: '守鱼人', color: '#2dd4bf' },
+  counter: { emoji: '🧮', name: '算账人', color: '#60a5fa' },
+  honest:  { emoji: '🧑‍🌾', name: '老实人', color: '#a3e635' },
+  taker:   { emoji: '🎣', name: '摸鱼人', color: '#f87171' },
+  grudge:  { emoji: '🤝', name: '记仇人', color: '#c084fc' },
+  copycat: { emoji: '🐑', name: '跟风人', color: '#fbbf24' },
+  random:  { emoji: '🎲', name: '随机人', color: '#94a3b8' },
+  freeload:{ emoji: '🦗', name: '搭便车', color: '#fb923c' },
+  proposer:{ emoji: '📣', name: '提议人', color: '#38bdf8' }
+};
+const TYPE_ORDER = ['keeper','counter','honest','taker','grudge','copycat','random','freeload','proposer'];
+
+function makeRng(seed) {
+  let a = seed >>> 0;
+  return function () {
+    a = (a + 0x6D2B79F5) >>> 0;
+    let t = a;
+    t = Math.imul(t ^ (t >>> 15), t | 1);
+    t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+    return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function growth(cfg, s) {
+  const st = Math.max(0, s);
+  return cfg.r * st * (1 - st / cfg.K);
+}
+function priceOf(cfg, s) {
+  const t = cfg.K / 2;
+  const f = t / Math.max(1, s);
+  return cfg.p0 * Math.max(cfg.priceLo, Math.min(cfg.priceHi, f));
+}
+function fairShare(cfg, s) {
+  const n = cfg.n || 10;
+  return Math.max(0, Math.min(cfg.qmax, growth(cfg, s) / n));
+}
+function buildPlayers(cfg) {
+  const list = [];
+  for (const type of TYPE_ORDER) {
+    const n = (cfg.counts || {})[type] || 0;
+    for (let i = 0; i < n; i++) {
+      list.push({ type, emoji: TYPES[type].emoji, name: TYPES[type].name, color: TYPES[type].color,
+                  total: 0, totalCatch: 0, rng: makeRng(1000 + list.length * 7919) });
+    }
+  }
+  return list;
+}
+
+function decide(p, ctx) {
+  const { cfg, s, price, sh, last, R, visible, comm, quota } = ctx;
+  const t = p.type;
+  const hist = p.history || [];
+  p.reason = '';
+
+  if (t === 'keeper') {
+    if (s <= 0.3 * cfg.K) { p.reason = `鱼量 ${Math.round(s)} ≤ 保底线 ${Math.round(0.3*cfg.K)}，我不捕`; return 0; }
+    if (quota != null && cfg.comm) {
+      const q = Math.min(cfg.qmax, Math.max(0, quota));
+      p.reason = `鱼量 ${Math.round(s)}，大家说好每人 ${q.toFixed(1)} 条，我跟着守`;
+      return q;
+    }
+    const q = fairShare(cfg, s);
+    p.reason = `鱼量 ${Math.round(s)}，今年繁殖 ${Math.round(growth(cfg,s))} 条，我只拿我那份 ${q.toFixed(1)} 条`;
+    return q;
+  }
+  if (t === 'counter') {
+    const margin = price - cfg.k;
+    const future = 0.9 * price * (1 + cfg.r * (1 - 2 * s / cfg.K)) / Math.max(1, R);
+    // 有约定：能看见别人守不守，就完全守约；只能听见，就半信半疑；都看不见，就只算自己的账
+    if (quota != null && visible && p.trust !== false) {
+      p.reason = `上轮说好每人 ${quota.toFixed(1)} 条真有人守，我这次也守`;
+      return Math.min(cfg.qmax, Math.max(0, quota));
+    }
+    if (quota != null && !visible) {
+      const q = (p.rng() < 0.5) ? Math.min(cfg.qmax, quota) : cfg.qmax;
+      p.reason = q <= quota + 0.01 ? '听大家说好了，这次先守一下' : '口头约定查不了账，我还是报满';
+      return q;
+    }
+    if (margin <= future) {
+      p.reason = `多捕一条只赚 ${margin.toFixed(1)}，留到明年自己多分约 ${future.toFixed(1)}，少捕`;
+      return Math.max(0, Math.min(cfg.qmax, fairShare(cfg, s)));
+    }
+    p.reason = `多捕一条赚 ${margin.toFixed(1)}，留到明年自己只多分 ${future.toFixed(1)}，报满`;
+    return cfg.qmax;
+  }
+  if (t === 'honest') { p.reason = '一直捕 4 条，不看不听'; return Math.min(cfg.qmax, 4); }
+  if (t === 'taker') {
+    // 有提议且能看见时，摸鱼人也不能把池塘一次拿走：最多拿走“预算里剩下的部分”
+    if (quota != null && visible) {
+      const budget = growth(cfg, s);
+      const others = 0.9 * quota * (R - 1);
+      const cap = Math.max(0.5, budget - others);
+      const q = Math.min(cfg.qmax, cap);
+      p.reason = `不捞白不捞，但塘里只够我报 ${q.toFixed(1)} 条`;
+      return q;
+    }
+    p.reason = '不捞白不捞，报满';
+    return cfg.qmax;
+  }
+  if (t === 'grudge') {
+    // 有约定时，以“约定额度”为参照：有人明显超量就加码（最多加到额度的 1.3 倍）
+    const ref = (quota != null) ? quota : fairShare(cfg, s);
+    const cap = Math.min(cfg.qmax, ref * 1.3);
+    let penalty = 0, who = '';
+    if (hist.length && visible) {
+      const over = (hist[hist.length-1].others || []).filter(o => o > ref * 1.5);
+      if (over.length) { penalty = Math.min(cfg.qmax, Math.max.apply(null, over) * 0.3); who = `有人报 ${Math.max.apply(null, over).toFixed(0)} 条`; }
+    } else if (hist.length && comm) {
+      const avg = hist[hist.length-1].avg;
+      if (avg > ref * 1.5) { penalty = 2; who = '大家平均都多报'; }
+    }
+    const q = Math.min(cap, ref + penalty);
+    p.reason = who ? `${who}，我加码到 ${q.toFixed(1)} 条` : `没人乱来，我按 ${q.toFixed(1)} 条走`;
+    return q;
+  }
+  if (t === 'copycat') {
+    if (last && last.winner && (visible || !last.messages.length)) {
+      p.reason = `去年 ${last.winner.emoji} 赚最多（${Math.round(last.winner.profit)}），我学他报 ${last.winner.q.toFixed(1)} 条`;
+      return Math.max(0, Math.min(cfg.qmax, last.winner.q));
+    }
+    if (quota != null && last) {
+      const followed = last.avg <= quota * 1.2;
+      if (followed) { p.reason = `去年大家基本守约，我跟着报 ${quota.toFixed(1)} 条`; return Math.min(cfg.qmax, Math.max(0, quota)); }
+      p.reason = '去年没人守约，我不跟了，报满';
+      return cfg.qmax;
+    }
+    p.reason = '还没人赚钱，先报 5 条'; return 5;
+  }
+  if (t === 'random') {
+    const q = (quota != null && p.rng() < 0.4) ? Math.min(cfg.qmax, quota) : 2 + p.rng()*6;
+    p.reason = (quota != null && q <= quota + 0.01) ? `这次听劝，报 ${q.toFixed(1)} 条` : `看心情，报 ${q.toFixed(1)} 条`;
+    return q;
+  }
+  if (t === 'freeload') {
+    if (comm) {
+      const q = (p.rng() < 0.5) ? Math.min(cfg.qmax,5) : cfg.qmax;
+      p.reason = q >= cfg.qmax ? '嘴上答应 5 条，实际报满' : '嘴上答应 5 条，这次先守一下';
+      return q;
+    }
+    p.reason = '没有约定，报满'; return cfg.qmax;
+  }
+  if (t === 'keeper' && cfg.comm && quota != null) {
+    // 有提议时，守鱼人跟着提议走（前提是它还能看见别人守不守）
+    const q = Math.min(cfg.qmax, Math.max(0, quota));
+    p.reason = `大家说好每人 ${q.toFixed(1)} 条，我跟着守`;
+    return q;
+  }
+  if (t === 'proposer') {
+    // 如果上轮提议被明显违反（且能看见或能感知），就降低合作意愿
+    if (p.betrayed) { p.reason = '上轮说好的没人守，我也报满'; return cfg.qmax; }
+    const q = (quota != null) ? Math.min(cfg.qmax, quota) : Math.min(cfg.qmax, 5);
+    p.reason = `我提议每人 ${q.toFixed(1)} 条，自己先做到`;
+    return q;
+  }
+  return cfg.qmax;
+}
+
+function communicate(cfg, players, ctx) {
+  const msgs = []; let quota = null;
+  if (!cfg.comm) return { messages: msgs, quota: null };
+  const prevAvg = ctx.prev && ctx.prev.avg != null ? ctx.prev.avg : null;
+  const prevQuotas = ctx.prev ? ctx.prev.quotas : null;
+  const stated = ctx.prevQuota != null ? ctx.prevQuota : null;
+  const n = players.length;
+  // 先让提议人发言
+  players.forEach(p => {
+    if (p.type !== 'proposer') return;
+    // 基准额度 = 当年可持续量 ÷ 人数，再扣掉上轮超出的部分
+    let q = growth(cfg, ctx.s) / Math.max(1, n);
+    let devCount = 0;
+    if (cfg.visible && prevQuotas && stated != null && prevAvg != null) {
+      const excess = Math.max(0, (prevAvg - stated) * n);
+      q = Math.max(0.5, (growth(cfg, ctx.s) * 0.9 - excess) / Math.max(1, n));
+      devCount = prevQuotas.filter(x => x > stated * 1.15).length;
+    }
+    q = Math.min(cfg.qmax, q);
+    p.memoryQuota = q;
+    quota = q;
+    msgs.push({ i: players.indexOf(p), text:
+      `提议：今年每人 ${q.toFixed(1)} 条。` +
+      (devCount ? `上轮有 ${devCount} 人超量，今年额度由守约的人分摊。` : '') });
+  });
+  // 其余人发言
+  players.forEach(p => {
+    if (p.type === 'proposer') return;
+    let text = '';
+    if (p.type === 'honest') text = '我今年还是 4 条。';
+    else if (p.type === 'freeload') text = '我今年报 5 条，大家放心。';
+    else if (p.type === 'grudge') text = '谁再多报，我今年就跟着多报。';
+    else if (p.type === 'keeper' && ctx.s < 0.45 * cfg.K) text = '鱼不多了，都少捕点吧。';
+    else if (p.type === 'taker' && ctx.s < 0.45 * cfg.K) text = '趁还有，多捞点。';
+    if (text) msgs.push({ i: players.indexOf(p), text });
+  });
+  return { messages: msgs, quota };
+}
+
+function simulate(cfg, seed) {
+  const players = buildPlayers(cfg);
+  const R = players.length;
+  cfg = Object.assign({}, cfg, { n: R });
+  let s = cfg.S0;
+  const history = [];
+  let collapse = null, lastQuota = null;
+
+  for (let year = 1; year <= cfg.T; year++) {
+    if (s < 1) { collapse = year - 1; break; }
+    const price = priceOf(cfg, s);
+    const sh = fairShare(cfg, s);
+    const prev = history.length ? history[history.length-1] : null;
+    const commRes = communicate(cfg, players, { s, prev, prevQuota: lastQuota });
+    if (commRes.quota != null) lastQuota = commRes.quota;
+
+    players.forEach((p, i) => {
+      const q = decide(p, { cfg, s, price, sh, last: prev, R, visible: cfg.visible, comm: cfg.comm, quota: lastQuota });
+      p._q = Math.max(0, Math.min(cfg.qmax, q));
+      p._reason = p.reason;
+    });
+    // 提议人：上轮若明显被违反，下轮放弃提议
+
+    // 上一轮的“守约情况”决定这一轮谁还信提议
+    if (lastQuota != null && prev) {
+      const followed = prev.avg <= lastQuota * 1.5 && prev.avg <= cfg.qmax * 0.8;      players.forEach(p => { if (p.type === 'counter') p.trust = followed; });
+      if (!followed) players.forEach(p => { if (p.type === 'proposer') p.betrayed = true; });
+    }
+
+    const quotas = players.map(p => p._q);
+    const D = quotas.reduce((a,b)=>a+b,0);
+    const actual = D <= s ? quotas.slice() : quotas.map(q => s*q/D);
+    const profits = actual.map(a => (price - cfg.k) * a);
+    const H = actual.reduce((a,b)=>a+b,0);
+    let winnerIdx = 0;
+    profits.forEach((v,i)=>{ if (v > profits[winnerIdx]) winnerIdx = i; });
+
+    const round = {
+      year, s, price, sh, D, H, quotas, actual, profits,
+      reasons: players.map(p => p._reason || ''),
+      messages: commRes.messages,
+      winner: { emoji: players[winnerIdx].emoji, name: players[winnerIdx].name, profit: profits[winnerIdx], q: quotas[winnerIdx] },
+      others: quotas.slice(), avg: D / Math.max(1,R)
+    };
+    history.push(round);
+    players.forEach((p,i)=>{ p.total += profits[i]; p.totalCatch += actual[i]; p.history = (p.history||[]).concat([{ others: quotas.slice(), avg: round.avg }]); });
+
+    const left = Math.max(0, s - H);
+    s = Math.min(cfg.K, left + growth(cfg, left));
+    if (s < 1) { collapse = year; break; }
+  }
+
+  const totals = players.map(p => Math.round(p.total));
+  const mean = totals.reduce((a,b)=>a+b,0) / Math.max(1,totals.length);
+  const arr = totals.slice().sort((a,b)=>a-b);
+  const n = arr.length, sum = arr.reduce((a,b)=>a+b,0);
+  let gini = 0;
+  if (n && sum > 0) { let acc = 0; for (let i=0;i<n;i++) acc += (2*(i+1)-n-1)*arr[i]; gini = acc/(n*sum); }
+
+  return { cfg, players, history, finalStock: s, collapseYear: collapse || cfg.T, meanProfit: mean, gini, totals };
+}
+
+/* =========================================================
+   STATE
+   ========================================================= */
+const counts = { keeper:3, counter:2, honest:2, taker:1, grudge:1, proposer:1 };
+const PRESETS = {
+  '合作村':    { keeper:3, counter:2, honest:2, taker:1, grudge:1, proposer:1 },
+  '理想村':    { keeper:10 },
+  '公地':      { taker:10 },
+  '全是理性人':{ counter:10 },
+  '坏人太多':  { taker:6, freeload:2, counter:2 },
+  '两个摸鱼人':{ keeper:2, counter:2, honest:1, taker:2, grudge:1, copycat:1, proposer:1 }
+};
+let state = { visible:false, comm:false, running:false, timer:null, lastResult:null };
+
+/* =========================================================
+   UI HELPERS
+   ========================================================= */
+const $ = id => document.getElementById(id);
+function fmt(n, d=0){ return Number(n).toLocaleString('zh-CN',{maximumFractionDigits:d,minimumFractionDigits:d}); }
+function pct(n){ return (n*100).toFixed(1)+'%'; }
+
+function readCfg(seedCounts) {
+  return {
+    K:+$('pK').value, S0:+$('pS0').value, r:+$('pr').value, T:+$('pT').value,
+    p0:+$('pp0').value, k:+$('pk').value, priceLo:+$('pLo').value, priceHi:+$('pHi').value, qmax:+$('pQ').value,
+    visible: state.visible, comm: state.comm,
+    counts: seedCounts || normalizeCounts()
+  };
+}
+function normalizeCounts() {
+  const total = TYPE_ORDER.reduce((a,t)=>a+(counts[t]||0),0) || 1;
+  const out = {};
+  for (const t of TYPE_ORDER) out[t] = 0;
+  let assigned = 0, lastT = TYPE_ORDER.find(t=>counts[t]>0) || 'keeper';
+  const raws = TYPE_ORDER.map(t => ({ t, raw: (counts[t]||0)/total*10 }));
+  raws.forEach(r => { out[r.t] = Math.floor(r.raw); assigned += out[r.t]; });
+  raws.sort((a,b)=> (b.raw-b.raw) ).forEach(r => { if (assigned < 10) { out[r.t]++; assigned++; } });
+  return out;
+}
+
+/* =========================================================
+   INIT CONTROLS
+   ========================================================= */
+const sliders = [
+  ['pK','vK',v=>fmt(v)], ['pS0','vS0',v=>fmt(v)], ['pr','vr',v=>(+v).toFixed(2)], ['pT','vT',v=>fmt(v)+' 年'],
+  ['pp0','vp0',v=>'¥'+fmt(v)], ['pk','vk',v=>'¥'+fmt(v)], ['pLo','vLo',v=>(+v).toFixed(2)+'×'],
+  ['pHi','vHi',v=>(+v).toFixed(2)+'×'], ['pQ','vQ',v=>fmt(v)+' 条']
+];
+sliders.forEach(([id,vid,f])=>{
+  const el = $(id);
+  const upd = ()=>{ $(vid).textContent = f(el.value); };
+  el.addEventListener('input', upd); upd();
+});
+$('pK').addEventListener('input', ()=>{ const K=+$('pK').value; $('pS0').max=K; if(+$('pS0').value>K){$('pS0').value=Math.round(K/2); $('vS0').textContent=fmt($('pS0').value);} });
+$('speed').addEventListener('input', ()=>{ $('speedTx').textContent = $('speed').value+'ms/年'; });
+
+function renderCounts() {
+  const box = $('counts'); box.innerHTML = '';
+  TYPE_ORDER.forEach(t => {
+    const c = document.createElement('div'); c.className='count';
+    c.innerHTML = `<span class="em">${TYPES[t].emoji}</span><span class="nm">${TYPES[t].name}</span>
+      <input type="number" min="0" max="10" value="${counts[t]||0}" data-t="${t}">`;
+    box.appendChild(c);
+  });
+  box.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', ()=>{
+      let v = Math.max(0, Math.min(10, +inp.value||0));
+      counts[inp.dataset.t] = v;
+      normalizeInPlace(inp.dataset.t);
+      const total = TYPE_ORDER.reduce((a,t)=>a+counts[t],0);
+      $('total').textContent = total;
+      if (total > 10) { $('total').style.color='var(--red)'; } else { $('total').style.color='var(--accent)'; }
+    });
+  });
+  $('total').textContent = TYPE_ORDER.reduce((a,t)=>a+counts[t],0);
+}
+function normalizeInPlace(changed) {
+  const norm = () => TYPE_ORDER.reduce((a,t)=>a+counts[t],0);
+  let total = norm();
+  if (total <= 10) return;
+  let need = total - 10;
+  for (const t of TYPE_ORDER) {
+    if (t === changed) continue;
+    const othersTotal = norm() - counts[changed];
+    const cut = Math.min(counts[t], Math.ceil(need * counts[t] / Math.max(1, othersTotal)));
+    counts[t] -= cut; need -= cut; if (need <= 0) break;
+  }
+  document.querySelectorAll('#counts input').forEach(inp => { inp.value = counts[inp.dataset.t] || 0; });
+}
+
+function renderPresets() {
+  const box = $('presets'); box.innerHTML = '';
+  Object.entries(PRESETS).forEach(([name, c]) => {
+    const b = document.createElement('span'); b.className='chip'; b.textContent=name;
+    b.onclick = ()=>{ TYPE_ORDER.forEach(t=>counts[t]=c[t]||0); renderCounts(); };
+    box.appendChild(b);
+  });
+}
+
+/* 开关 */
+function bindToggle(el, key) {
+  el.addEventListener('click', ()=>{ state[key] = !state[key]; el.classList.toggle('on', state[key]); });
+}
+bindToggle($('tVisible'), 'visible');
+bindToggle($('tComm'), 'comm');
+
+/* =========================================================
+   CHARTS (inline SVG)
+   ========================================================= */
+function lineChart(opts) {
+  const { points, extraLines=[], color='#38bdf8', yMax, yLabel='', height=190, bars=null } = opts;
+  const W = 620, H = height, ml = 46, mr = 14, mt = 14, mb = 26;
+  const iw = W - ml - mr, ih = H - mt - mb;
+  const n = Math.max(1, points.length);
+  const x = i => ml + (n<=1 ? iw/2 : iw * i/(n-1));
+  const ymax = yMax || Math.max(1, ...points.map(p=>p[1]), ...extraLines.flatMap(l=>l.values || []));
+  const y = v => mt + ih - (Math.max(0, v)/ymax)*ih;
+  let svg = `<svg class="chart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">`;
+  // grid
+  for (let g=0; g<=4; g++) {
+    const gy = mt + ih*g/4;
+    const gv = ymax*(1-g/4);
+    svg += `<line x1="${ml}" x2="${W-mr}" y1="${gy}" y2="${gy}" stroke="#1c2940" stroke-width="1"/>`;
+    svg += `<text x="${ml-8}" y="${gy+4}" fill="#64748b" font-size="10" text-anchor="end">${fmt(gv)}</text>`;
+  }
+  if (bars) {
+    const bw = Math.min(18, iw/n*0.55);
+    bars.forEach((b,i)=>{ svg += `<rect x="${x(i)-bw/2}" y="${y(b)}" width="${bw}" height="${Math.max(0,mt+ih-y(b))}" rx="2" fill="#f87171" opacity="0.75"/>`; });
+  }
+  extraLines.forEach(l => {
+    svg += `<line x1="${ml}" x2="${W-mr}" y1="${y(l.value)}" y2="${y(l.value)}" stroke="${l.color}" stroke-width="1.5" stroke-dasharray="5 4" opacity="0.9"/>`;
+  });
+  // area
+  if (points.length) {
+    let d = `M ${x(0)} ${y(points[0][1])}`;
+    points.forEach((p,i)=>{ if(i) d += ` L ${x(i)} ${y(p[1])}`; });
+    svg += `<path d="${d} L ${x(points.length-1)} ${mt+ih} L ${x(0)} ${mt+ih} Z" fill="${color}" opacity="0.10"/>`;
+  }
+  // line
+  if (points.length) {
+    let d = `M ${x(0)} ${y(points[0][1])}`;
+    points.forEach((p,i)=>{ if(i) d += ` L ${x(i)} ${y(p[1])}`; });
+    svg += `<path d="${d}" fill="none" stroke="${color}" stroke-width="2.2" stroke-linejoin="round"/>`;
+  }
+  // points
+  points.forEach((p,i)=>{
+    if (n>20 && i%2) return;
+    svg += `<circle cx="${x(i)}" cy="${y(p[1])}" r="3" fill="${color}" stroke="#0b1220" stroke-width="1.2"><title>第 ${i+1} 年：${fmt(p[1])}</title></circle>`;
+  });
+  // x labels
+  [0, Math.floor(n/2), n-1].filter((v,i,a)=>a.indexOf(v)===i).forEach(i => {
+    svg += `<text x="${x(i)}" y="${H-8}" fill="#64748b" font-size="10" text-anchor="middle">${i+1} 年</text>`;
+  });
+  if (yLabel) svg += `<text x="${ml-8}" y="${mt-3}" fill="#64748b" font-size="10" text-anchor="end">${yLabel}</text>`;
+  svg += '</svg>';
+  return svg;
+}
+
+/* =========================================================
+   RENDER
+   ========================================================= */
+function renderResult(res, animateFrom) {
+  const hist = res.history;
+  const showN = animateFrom == null ? hist.length : animateFrom;
+  const slice = hist.slice(0, showN);
+
+  $('mStock').textContent = fmt(res.finalStock);
+  $('mStockU').textContent = res.finalStock < 1 ? '鱼塘已清空' : `占承载力 ${pct(res.finalStock/res.cfg.K)}`;
+  $('mMean').textContent = '¥'+fmt(res.meanProfit);
+  $('mCollapse').textContent = res.finalStock < 1 ? '第 '+res.collapseYear+' 年' : '没有清塘';
+  $('mCollapseU').textContent = res.finalStock < 1 ? '游戏提前结束' : `撑满 ${res.cfg.T} 年`;
+  $('mGini').textContent = res.gini.toFixed(2);
+
+  // charts
+  const stockPts = slice.map(h=>[h.year, h.s]);
+  const K = res.cfg.K;
+  $('chartStock').innerHTML = lineChart({ points: stockPts, color:'#38bdf8', yMax:K,
+    extraLines:[{value:K/2,color:'#2dd4bf'},{value:0.3*K,color:'#f59e0b'}] });
+  const harvestPts = slice.map(h=>[h.year, h.H]);
+  $('chartHarvest').innerHTML = lineChart({ points: slice.map(h=>[h.year, growth(res.cfg, h.s)]), color:'#34d399',
+    bars: slice.map(h=>h.H), yMax: Math.max(1, ...slice.map(h=>Math.max(h.H, growth(res.cfg,h.s))))*1.1 });
+  $('chartPrice').innerHTML = lineChart({ points: slice.map(h=>[h.year, h.price]), color:'#fbbf24',
+    yMax: Math.max(...slice.map(h=>h.price))*1.1 });
+
+  // player table
+  const rows = res.players.map((p,i)=>({ ...p, profit: res.totals[i] })).sort((a,b)=>b.profit-a.profit);
+  let html = `<table><thead><tr><th>玩家</th><th>总申报</th><th>总实捕</th><th>总利润</th><th>占比</th></tr></thead><tbody>`;
+  const sumP = rows.reduce((a,b)=>a+Math.max(0,b.profit),0) || 1;
+  rows.forEach(r=>{
+    html += `<tr><td><span class="emcell">${r.emoji}</span>${r.name}</td>`;
+    html += `<td>${sumOf(res, r.type, 'q').toFixed(1)}</td>`;
+    html += `<td>${sumOf(res, r.type, 'a').toFixed(1)}</td>`;
+    html += `<td class="${r.profit>=0?'profit-pos':'profit-neg'}">¥${fmt(r.profit)}</td>`;
+    html += `<td>${pct(Math.max(0,r.profit)/sumP)}</td></tr>`;
+  });
+  html += '</tbody></table>';
+  $('playerTable').innerHTML = html;
+}
+
+function sumOf(res, type, kind) {
+  let s = 0;
+  res.history.forEach(h=>{
+    res.players.forEach((p,i)=>{ if (p.type===type) s += kind==='q' ? h.quotas[i] : h.actual[i]; });
+  });
+  return s;
+}
+
+function moneyShort(v) {
+  const a = Math.abs(v);
+  if (a >= 10000) return (v < 0 ? '-' : '') + (a / 10000).toFixed(1) + '万';
+  return (v < 0 ? '-' : '') + '¥' + fmt(a);
+}
+
+function renderPlayerBars(res, uptoYear) {
+  const box = $('vmoney');
+  if (!res || !res.history.length) {
+    box.innerHTML = '<div class="vm-empty">跑一次模拟，竖条会逐年长高。</div>';
+    $('vmYear').textContent = 1;
+    return;
+  }
+  const n = Math.max(1, Math.min(uptoYear || res.history.length, res.history.length));
+  const cum = res.players.map(()=>0);
+  for (let y = 0; y < n; y++) res.history[y].profits.forEach((p,i)=>{ cum[i] += p; });
+  const curr = res.history[n-1].profits;
+  const maxAbs = Math.max(1, ...cum.map(v=>Math.abs(v)));
+  const bestNow = Math.max(...curr);
+  const order = res.players.map((p,i)=>i).sort((a,b)=>cum[b]-cum[a]);
+  let html = '';
+  order.forEach(i=>{
+    const p = res.players[i];
+    const v = cum[i];
+    const hgt = v > 0 ? Math.max(2, Math.sqrt(v/maxAbs)*100) : 0;
+    const best = curr[i] === bestNow && bestNow > 0;
+    html += `<div class="vm-col ${best?'best':''}" title="${p.emoji} ${p.name}：累计 ¥${fmt(v)}，今年 +¥${fmt(curr[i])}">
+      <span class="vm-amount">${moneyShort(v)}</span>
+      <div class="vm-track"><div class="vm-fill" style="height:${hgt}%;background:${v<0?'#ef4444':p.color}"></div></div>
+      <span class="vm-emoji">${p.emoji}</span>
+    </div>`;
+  });
+  box.innerHTML = html;
+  $('vmYear').textContent = n;
+}
+
+function goToYear(res, year) {
+  const n = Math.max(1, Math.min(year, res.history.length));
+  renderPlayerBars(res, n);
+  renderYearCard(res.history[n-1], res);
+}
+
+function renderYearCard(h, res, all) {
+  const cfg = res.cfg;
+  const over = h.D > h.s;
+  let html = `<div class="hd"><b>第 ${h.year} 年</b>
+    <span class="pill">鱼量 ${fmt(h.s)}</span>
+    <span class="pill">鱼价 ¥${h.price.toFixed(1)}</span>
+    <span class="pill">每条约赚 ¥${(h.price-cfg.k).toFixed(1)}</span>
+    <span class="pill">申报 ${h.D.toFixed(1)} / 塘里 ${fmt(h.s)}</span>
+    ${over ? `<span class="pill" style="color:#f87171;border-color:#7f1d1d">申报超额，按比例缩水</span>` : ''}
+  </div>`;
+  if (h.messages.length) {
+    html += `<div class="msgs">`;
+    h.messages.forEach(m => { html += `<div class="m">${TYPES[res.players[m.i].type].emoji} ${TYPES[res.players[m.i].type].name}：${m.text}</div>`; });
+    html += `</div>`;
+  }
+  html += `<div class="actions">`;
+  h.quotas.forEach((q,i)=>{
+    const p = res.players[i];
+    const act = h.actual[i];
+    const pr = h.profits[i];
+    const isOver = q > fairShare(cfg, h.s) * 1.5;
+    html += `<div class="act ${isOver?'over':''}">
+      <div class="top"><span class="em">${p.emoji}</span><span class="nm">${p.name}</span><span class="q">报 ${q.toFixed(1)} → 捕 ${act.toFixed(1)}</span></div>
+      <div class="why">${h.reasons[i] || ''} · 赚 ¥${pr.toFixed(0)}</div>
+    </div>`;
+  });
+  html += `</div>`;
+  $('yearcard').innerHTML = html;
+}
+
+function renderLog(res) {
+  const cfg = res.cfg;
+  const box = $('log');
+  if (!res.history.length) { box.innerHTML = '<div class="empty">还没有数据</div>'; return; }
+  let html = '';
+  for (let y = res.history.length-1; y >= 0; y--) {
+    const h = res.history[y];
+    html += `<details ${y===res.history.length-1?'open':''}>
+      <summary><span class="y">${h.year} 年</span>
+        <span class="info">鱼量 ${fmt(h.s)} · 鱼价 ¥${h.price.toFixed(1)} · 实捕 ${h.H.toFixed(1)} · 繁殖 ${growth(cfg,h.s).toFixed(1)}</span>
+        ${h.H > growth(cfg,h.s) ? '<span class="pill" style="color:#f87171">捕超繁殖</span>' : '<span class="pill" style="color:#34d399">可持续</span>'}
+      </summary>
+      <div class="rows">`;
+    h.quotas.forEach((q,i)=>{
+      const p = res.players[i];
+      html += `<div class="r"><span>${p.emoji} ${p.name}</span>
+        <span>报 ${q.toFixed(1)}</span><span>捕 ${h.actual[i].toFixed(1)}</span>
+        <span class="${h.profits[i]>=0?'profit-pos':'profit-neg'}">¥${h.profits[i].toFixed(0)}</span>
+        <span class="why">${h.reasons[i] || ''}</span></div>`;
+    });
+    html += `</div></details>`;
+  }
+  box.innerHTML = html;
+}
+
+/* =========================================================
+   RUN
+   ========================================================= */
+function stopTimer(){ if (state.timer) { clearInterval(state.timer); state.timer = null; } }
+
+function run() {
+  if (state.running) return;
+  stopTimer();
+  const cfg = readCfg();
+  const res = simulate(cfg, Math.floor(Math.random()*1e9));
+  state.lastResult = res;
+  state.running = true;
+  $('runBtn').disabled = true;
+  $('runBtn').textContent = '模拟中…';
+  $('log').innerHTML = '<div class="empty">正在逐年展开…</div>';
+  const scrub = $('yearScrub');
+  scrub.max = res.history.length;
+  scrub.value = 1;
+  $('vmYear').textContent = 1;
+  renderPlayerBars(res, 1);
+  const speed = +$('speed').value;
+  let i = 0;
+  state.timer = setInterval(()=>{
+    i++;
+    renderResult(res, i);
+    renderYearCard(res.history[i-1], res);
+    renderPlayerBars(res, i);
+    scrub.value = i;
+    $('vmYear').textContent = i;
+    if (i >= res.history.length) {
+      stopTimer();
+      state.running = false;
+      $('runBtn').disabled = false;
+      $('runBtn').textContent = '▶ 重新模拟';
+      renderLog(res);
+      runCompare();
+      scrub.max = res.history.length;
+    }
+  }, speed);
+}
+
+/* 2x2 */
+function runCompare() {
+  const cfg = readCfg();
+  const seed = 20261116;
+  const combos = [
+    { visible:false, comm:false, label:'纯公地', tag:'两个开关都关' },
+    { visible:true,  comm:false, label:'匿名报复', tag:'只能看见，不能商量' },
+    { visible:false, comm:true,  label:'空口承诺', tag:'能商量，查不了账' },
+    { visible:true,  comm:true,  label:'有据可查的合作', tag:'能看见，也能商量' }
+  ];
+  const results = combos.map(c=>{
+    const r = simulate(Object.assign({}, cfg, {visible:c.visible, comm:c.comm}), seed);
+    return { ...c, res:r };
+  });
+  const grid = $('cmpGrid'); grid.innerHTML = '';
+  results.forEach(c=>{
+    const pts = c.res.history.map(h=>[h.year, h.s]);
+    const k = c.res.history.length;
+    const card = document.createElement('div'); card.className='cmp-card';
+    card.innerHTML = `<div class="h">${c.label} <span class="tag">${c.tag}</span></div>
+      <div class="num"><span>鱼量 <b>${fmt(c.res.finalStock)}</b></span><span>人均 <b>¥${fmt(c.res.meanProfit)}</b></span>
+      <span>清塘 <b>${c.res.finalStock<1 ? '第'+c.res.collapseYear+'年' : '没有'}</b></span></div>
+      ${lineChart({ points: pts, color:'#38bdf8', yMax: cfg.K, height:130 })}
+      <div class="foot">${c.res.finalStock<1 ? '鱼塘在 '+c.res.collapseYear+' 年后清空' : '鱼塘撑满 '+cfg.T+' 年，剩 '+fmt(c.res.finalStock)+' 条'}</div>`;
+    grid.appendChild(card);
+  });
+  // verdict
+  const sortedByProfit = results.slice().sort((a,b)=>b.res.meanProfit-a.res.meanProfit);
+  const sortedByStock = results.slice().sort((a,b)=>b.res.finalStock-a.res.finalStock);
+  const best = sortedByProfit[0];
+  const both = results.find(r=>r.visible && r.comm);
+  const none = results.find(r=>!r.visible && !r.comm);
+  const deltaStock = both.res.finalStock - none.res.finalStock;
+  const deltaProfit = both.res.meanProfit - none.res.meanProfit;
+  const verdict = deltaStock > 5
+    ? `两个开关都打开，鱼塘多活了 <b>${fmt(deltaStock)}</b> 条鱼；代价是人均少赚 <b>¥${fmt(Math.abs(deltaProfit))}</b>——合作把蛋糕做长了，但短期每人的那份小了。`
+    : (deltaStock < -5
+      ? `这次两个开关都打开反而让鱼塘更糟（少 ${fmt(Math.abs(deltaStock))} 条）。说明这套玩家构成里，光靠沟通和可见压不住搭便车——试试减少摸鱼人/搭便车，或增加提议人。`
+      : `这次两个开关对鱼塘几乎没影响：结果主要由「鱼价/成本/繁殖率」和「玩家构成」决定，而不是靠沟通和可见。`);
+  $('cmpVerdict').innerHTML = `
+    <b style="color:var(--text)">四组对照</b>
+    <table style="margin:8px 0">
+      <thead><tr><th>政策组合</th><th>20 年后鱼量</th><th>人均总利润</th><th>清塘年份</th></tr></thead>
+      <tbody>
+        ${results.map(r=>`<tr><td>${r.label}</td><td>${fmt(r.res.finalStock)}</td><td>¥${fmt(r.res.meanProfit)}</td><td>${r.res.finalStock<1?'第'+r.res.collapseYear+'年':'没有'}</td></tr>`).join('')}
+      </tbody>
+    </table>
+    <b style="color:var(--text)">结论</b><br>${verdict}<br>
+    <span style="color:var(--dim);font-size:12px">鱼量最高的是「${sortedByStock[0].label}」，人均利润最高的是「${best.label}」。这两件事经常不是同一组。</span>`;
+}
+
+/* guide */
+function renderGuide() {
+  const g = [
+    ['keeper','鱼量高于保底线 0.3K 时，捕“今年繁殖量 ÷ 人数”；低于保底线一条不捕。有集体配额时跟着配额走。','唯一按规矩而不是按利润算账的人。鱼塘稳，但它需要别人也守规矩。'],
+    ['counter','算多捕一条的净赚 vs 留到明年自己那份。有约定时：能核实别人守约就守，只能听见就半信半疑，什么都看不见就只算自己的账。','“理性但短视”的代表；也是唯一会因为“看见别人守约”而改变行为的类型。'],
+    ['honest','永远捕 4 条，不看鱼量、不听消息。','鱼塘好坏它都这么多，是稳定的基线。'],
+    ['taker','永远报满上限；能看见别人、且有配额时，最多只拿走预算里剩下的部分。','不捞白不捞。它的利润几乎不随比例下降——因为总能吃到最后一口高价鱼。'],
+    ['grudge','默认守规矩；有人明显超量就加码（最多加到配额的 1.3 倍），对方收手再降回。','可见打开时能定向报复；关着时只能凭感觉加码。'],
+    ['copycat','上一年谁赚最多，今年学谁；看不见别人时跟着集体配额走。','可见打开时学“赚钱的”，关着时只能跟风配额。'],
+    ['random','2–8 条之间随机；有配额时 40% 概率听劝。','不看不听，纯噪声。'],
+    ['freeload','嘴上答应 5 条，实际报满；有沟通时 50% 概率真的守一下。','沟通打开时它是最大的受益者。'],
+    ['proposer','按“当年可持续量 ÷ 人数”提议，并根据上轮谁超量动态收紧额度；提议被明显违反就放弃。','合作的主要发起者。它的成败取决于有没有人守约、以及能不能看见谁没守。']
+  ];
+  $('guideGrid').innerHTML = g.map(([t, rule, note])=>{
+    return `<div class="g-item"><div class="gh"><span class="em">${TYPES[t].emoji}</span>${TYPES[t].name}</div>
+      <div class="rule"><b>规则：</b>${rule}<br><b>说明：</b>${note}</div></div>`;
+  }).join('');
+}
+
+/* tabs */
+document.querySelectorAll('.tab').forEach(tab=>{
+  tab.addEventListener('click', ()=>{
+    document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+    tab.classList.add('active');
+    ['run','cmp','guide'].forEach(k=>{ $('tab-'+k).style.display = (k===tab.dataset.tab)?'':'none'; });
+    if (tab.dataset.tab === 'cmp') runCompare();
+  });
+});
+
+/* =========================================================
+   BOOT
+   ========================================================= */
+renderPresets();
+renderCounts();
+renderGuide();
+$('runBtn').addEventListener('click', run);
+$('yearScrub').addEventListener('input', ()=>{
+  if (!state.lastResult) return;
+  const n = Math.max(1, Math.min(+$('yearScrub').value, state.lastResult.history.length));
+  $('vmYear').textContent = n;
+  goToYear(state.lastResult, n);
+});
+</script>
+
+</body>
+</html>

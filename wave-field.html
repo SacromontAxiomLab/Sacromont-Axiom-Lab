@@ -1,0 +1,2370 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#04080c">
+<meta name="description" content="一个实时的二维波场与干涉演示器：双缝、单缝、点源与相控阵，也可自由放置波源并切换正弦、方波、三角与锯齿波形。">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%23040a0e'/%3E%3Cpath d='M4 16c3-6 5.6-6 8.6 0s5.6 6 8.6 0 5.6-6 8.6 0' fill='none' stroke='%235eead4' stroke-width='1.8' stroke-linecap='round'/%3E%3Ccircle cx='8' cy='16' r='1.4' fill='%23ffb56b'/%3E%3Ccircle cx='24' cy='16' r='1.4' fill='%23ffb56b'/%3E%3C/svg%3E">
+<title>波场 · 二维波动演示器</title>
+<style>
+  :root{
+    --bg:#04080c;
+    --panel:#070d13;
+    --panel-soft:rgba(255,255,255,.024);
+    --line:rgba(255,255,255,.075);
+    --line-strong:rgba(255,255,255,.13);
+    --text:#e8f4f1;
+    --muted:#819795;
+    --faint:#536967;
+    --cyan:#5eead4;
+    --cyan-soft:#a9f7e8;
+    --amber:#ffb56b;
+    --mono:"Cascadia Mono","Cascadia Code","SFMono-Regular","Consolas",monospace;
+    --sans:"Avenir Next","Segoe UI Variable","Segoe UI","PingFang SC","HarmonyOS Sans SC","Microsoft YaHei",sans-serif;
+  }
+  *{box-sizing:border-box}
+  [hidden]{display:none!important}
+  html{color-scheme:dark}
+  html,body{height:100%}
+  body{
+    margin:0;background:var(--bg);color:var(--text);font-family:var(--sans);
+    -webkit-font-smoothing:antialiased;overflow:hidden;
+  }
+  button,input{font:inherit}
+  button{color:inherit}
+  button:focus-visible,input:focus-visible{outline:2px solid rgba(94,234,212,.75);outline-offset:2px}
+  ::selection{background:rgba(94,234,212,.24)}
+
+  .app{
+    position:relative;display:grid;grid-template-columns:minmax(0,1fr) 368px;
+    height:100vh;height:100dvh;min-height:560px;
+  }
+
+  /* ============ stage ============ */
+  .stage{
+    position:relative;overflow:hidden;background:#04080c;isolation:isolate;
+    touch-action:none;cursor:default;
+  }
+  .stage::after{
+    content:"";position:absolute;inset:0;z-index:2;pointer-events:none;
+    box-shadow:inset 0 0 130px rgba(0,0,0,.58),inset 0 0 30px rgba(0,0,0,.35);
+  }
+  #gl,#overlay{position:absolute;inset:0;display:block;width:100%;height:100%}
+  #gl{z-index:0}
+  #overlay{z-index:3;pointer-events:none}
+
+  .topbar{
+    position:absolute;z-index:7;top:0;left:0;right:0;
+    display:flex;align-items:flex-start;justify-content:space-between;gap:18px;
+    padding:26px 28px;pointer-events:none;
+  }
+  .brand{display:flex;align-items:center;gap:13px;pointer-events:auto;min-width:0}
+  .brand-mark{
+    position:relative;width:44px;height:44px;flex:none;border-radius:14px;display:grid;place-items:center;
+    background:linear-gradient(150deg,rgba(94,234,212,.15),rgba(94,234,212,.025));
+    border:1px solid rgba(94,234,212,.24);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.11),0 10px 32px rgba(0,0,0,.38);
+  }
+  .brand-mark svg{width:26px;height:26px;color:var(--cyan);filter:drop-shadow(0 0 7px rgba(94,234,212,.55))}
+  .brand-copy{min-width:0;text-shadow:0 2px 18px rgba(0,0,0,.9)}
+  .kicker{
+    margin:0 0 3px;font-family:var(--mono);font-size:8.5px;line-height:1.2;
+    letter-spacing:.21em;color:var(--faint);text-transform:uppercase;white-space:nowrap;
+    overflow:hidden;text-overflow:ellipsis;
+  }
+  h1{
+    margin:0;font-size:21px;line-height:1.1;font-weight:600;letter-spacing:-.015em;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  h1 span{
+    background:linear-gradient(96deg,#f0fffb 0%,#b9f7e8 46%,#ffc98f 100%);
+    -webkit-background-clip:text;background-clip:text;color:transparent;
+  }
+  .top-actions{display:flex;align-items:center;gap:9px;pointer-events:auto;flex:none}
+  .live-chip{
+    height:34px;display:flex;align-items:center;gap:8px;padding:0 12px;border-radius:999px;
+    border:1px solid var(--line);background:rgba(8,15,20,.46);backdrop-filter:blur(12px);
+    font-family:var(--mono);font-size:10px;letter-spacing:.04em;color:#a5bcb8;
+    transition:.25s;white-space:nowrap;
+  }
+  .live-chip i{
+    width:5px;height:5px;border-radius:50%;background:var(--cyan);
+    box-shadow:0 0 0 3px rgba(94,234,212,.1),0 0 11px rgba(94,234,212,.9);
+    animation:beat 1.9s ease-in-out infinite;
+  }
+  .live-chip.is-paused{color:#d8c3ac;border-color:rgba(255,181,107,.18)}
+  .live-chip.is-paused i{background:var(--amber);box-shadow:0 0 0 3px rgba(255,181,107,.09);animation:none}
+  @keyframes beat{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.38;transform:scale(.7)}}
+
+  .round-btn{
+    width:34px;height:34px;border-radius:50%;border:1px solid var(--line);
+    background:rgba(8,15,20,.46);backdrop-filter:blur(12px);display:grid;place-items:center;
+    cursor:pointer;color:#c9ddd9;transition:border-color .2s,background .2s,color .2s,transform .2s;
+  }
+  .round-btn:hover{border-color:rgba(94,234,212,.38);background:rgba(94,234,212,.1);color:#f2fffc}
+  .round-btn:active{transform:scale(.94)}
+  .round-btn svg{width:13px;height:13px;display:block}
+  .round-btn .icon-play{display:none}
+  .round-btn.is-paused .icon-pause{display:none}
+  .round-btn.is-paused .icon-play{display:block}
+
+  .stage-readout{
+    position:absolute;z-index:6;left:29px;bottom:99px;pointer-events:none;
+    display:flex;flex-direction:column;gap:7px;
+  }
+  .time-line{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:10px;color:#7e9692;letter-spacing:.03em}
+  .time-line i{width:4px;height:4px;border-radius:50%;background:rgba(94,234,212,.75);box-shadow:0 0 8px rgba(94,234,212,.5)}
+  .time-line b{font-weight:400;color:#c5dcd7;font-variant-numeric:tabular-nums}
+  .time-line em{font-style:normal;color:#516663}
+  .drag-hint{
+    display:flex;align-items:center;gap:7px;font-size:10.5px;color:rgba(188,208,203,.55);
+    letter-spacing:.01em;text-shadow:0 1px 12px rgba(0,0,0,.9);
+  }
+  .drag-hint svg{width:11px;height:11px;flex:none;opacity:.65}
+
+  .modes{
+    position:absolute;z-index:8;left:50%;bottom:24px;transform:translateX(-50%);
+    display:flex;align-items:stretch;gap:3px;padding:5px;border-radius:17px;
+    background:rgba(7,13,18,.72);border:1px solid rgba(255,255,255,.08);
+    backdrop-filter:blur(20px) saturate(1.15);
+    box-shadow:0 18px 50px rgba(0,0,0,.48),inset 0 1px 0 rgba(255,255,255,.055);
+    max-width:calc(100% - 36px);overflow-x:auto;scrollbar-width:none;
+  }
+  .modes::-webkit-scrollbar{display:none}
+  .mode{
+    position:relative;flex:none;min-width:69px;padding:7px 10px 6px;border:1px solid transparent;
+    border-radius:12px;background:transparent;color:#7f9693;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:4px;
+    transition:color .2s,background .2s,border-color .2s;
+  }
+  .mode svg{width:23px;height:23px;display:block;opacity:.78;transition:opacity .2s,filter .2s}
+  .mode span{font-size:10.5px;line-height:1;white-space:nowrap;letter-spacing:.01em}
+  .mode small{font-family:var(--mono);font-size:7px;line-height:1;color:#506461;letter-spacing:.12em;transition:color .2s}
+  .mode:hover{color:#c9e4df;background:rgba(255,255,255,.045)}
+  .mode:hover svg{opacity:1}
+  .mode.active{
+    color:#e2fff9;border-color:rgba(94,234,212,.22);
+    background:linear-gradient(180deg,rgba(94,234,212,.13),rgba(94,234,212,.045));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 5px 18px rgba(0,0,0,.18);
+  }
+  .mode.active svg{opacity:1;color:var(--cyan);filter:drop-shadow(0 0 7px rgba(94,234,212,.48))}
+  .mode.active small{color:rgba(94,234,212,.55)}
+
+  .boot{
+    position:absolute;inset:0;z-index:20;display:grid;place-items:center;background:#04080c;
+    transition:opacity .65s ease,visibility .65s ease;
+  }
+  .boot.is-done{opacity:0;visibility:hidden}
+  .boot-inner{display:flex;flex-direction:column;align-items:center;gap:16px}
+  .boot-ring{
+    width:38px;height:38px;border-radius:50%;border:1px solid rgba(94,234,212,.12);
+    border-top-color:rgba(94,234,212,.9);animation:spin 1.15s linear infinite;
+    box-shadow:0 0 24px rgba(94,234,212,.12);
+  }
+  @keyframes spin{to{transform:rotate(360deg)}}
+  .boot span{font-family:var(--mono);font-size:8.5px;letter-spacing:.22em;color:#536967}
+
+  .gl-error{
+    position:absolute;inset:0;z-index:30;display:none;place-items:center;background:#04080c;padding:28px;
+  }
+  .gl-error.show{display:grid}
+  .gl-error-card{max-width:390px;text-align:center}
+  .gl-error-card b{display:block;font-size:18px;margin-bottom:8px;color:#f4e3d2}
+  .gl-error-card p{margin:0;font-size:12.5px;line-height:1.8;color:var(--muted)}
+
+  /* ============ panel ============ */
+  .panel{
+    position:relative;z-index:10;min-width:0;overflow-y:auto;overflow-x:hidden;
+    background:
+      radial-gradient(480px 380px at 105% -5%,rgba(94,234,212,.055),transparent 66%),
+      linear-gradient(180deg,#080e14 0%,#060b10 100%);
+    border-left:1px solid rgba(255,255,255,.07);
+    box-shadow:-24px 0 70px rgba(0,0,0,.22);
+    scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.12) transparent;
+  }
+  .panel::-webkit-scrollbar{width:6px}
+  .panel::-webkit-scrollbar-thumb{background:rgba(255,255,255,.1);border-radius:999px}
+  .panel::-webkit-scrollbar-track{background:transparent}
+  .panel-inner{padding:27px 24px 24px;display:flex;flex-direction:column;min-height:100%}
+
+  .panel-head{display:flex;align-items:flex-start;justify-content:space-between;gap:14px;margin-bottom:19px}
+  .panel-head h2{margin:0;font-size:17px;line-height:1.2;font-weight:600;letter-spacing:-.01em}
+  .panel-head .kicker{margin-bottom:5px}
+  .reset-btn{
+    flex:none;height:29px;display:inline-flex;align-items:center;gap:6px;padding:0 10px;
+    border-radius:8px;border:1px solid var(--line);background:rgba(255,255,255,.025);
+    color:#8fa5a1;font-size:10.5px;cursor:pointer;transition:.2s;margin-top:2px;
+  }
+  .reset-btn svg{width:11px;height:11px}
+  .reset-btn:hover{color:#e4f8f3;border-color:rgba(94,234,212,.28);background:rgba(94,234,212,.07)}
+
+  .preset-card{
+    position:relative;overflow:hidden;padding:15px 15px 14px;border-radius:15px;
+    border:1px solid rgba(94,234,212,.15);
+    background:linear-gradient(138deg,rgba(94,234,212,.09),rgba(94,234,212,.015) 66%);
+    margin-bottom:22px;
+  }
+  .preset-card::after{
+    content:"";position:absolute;width:150px;height:150px;border-radius:50%;right:-64px;top:-78px;
+    background:radial-gradient(circle,rgba(94,234,212,.16),transparent 67%);pointer-events:none;
+  }
+  .preset-top{display:flex;align-items:center;gap:8px;margin-bottom:7px}
+  .preset-dot{width:5px;height:5px;border-radius:50%;background:var(--cyan);box-shadow:0 0 9px rgba(94,234,212,.7);flex:none}
+  .preset-top b{font-size:12.5px;font-weight:600;letter-spacing:.01em;color:#ddfaf4}
+  .preset-tag{
+    margin-left:auto;font-family:var(--mono);font-size:7.5px;letter-spacing:.13em;color:rgba(94,234,212,.55);
+    padding:3px 6px;border:1px solid rgba(94,234,212,.15);border-radius:5px;white-space:nowrap;
+  }
+  .preset-card p{margin:0;font-size:11px;line-height:1.72;color:#8ba5a0;max-width:295px}
+
+  .section-head{display:flex;align-items:center;gap:9px;margin:0 0 12px;white-space:nowrap}
+  .section-head span{font-size:11px;font-weight:600;letter-spacing:.04em;color:#a9c0bc}
+  .section-head i{flex:1;height:1px;background:linear-gradient(90deg,rgba(255,255,255,.075),transparent)}
+  .section-head small{font-family:var(--mono);font-size:7px;color:#465b58;letter-spacing:.14em}
+  .controls{display:flex;flex-direction:column;gap:14px;margin-bottom:21px}
+  .control{display:flex;flex-direction:column;gap:6px;transition:opacity .2s}
+  .control.is-disabled{opacity:.32;pointer-events:none}
+  .control-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:18px}
+  .control label{font-size:11.5px;color:#a9beba;letter-spacing:.01em;display:flex;align-items:baseline;gap:5px}
+  .control label em{font-family:var(--mono);font-style:normal;font-size:9px;color:#536965}
+  .control output{
+    min-width:47px;text-align:center;font-family:var(--mono);font-size:10.5px;
+    color:#a6f5e4;background:rgba(94,234,212,.065);border:1px solid rgba(94,234,212,.12);
+    padding:2px 6px;border-radius:6px;font-variant-numeric:tabular-nums;
+  }
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;width:100%;height:18px;margin:0;padding:0;
+    background:transparent;cursor:pointer;
+  }
+  input[type="range"]::-webkit-slider-runnable-track{
+    height:3px;border-radius:999px;
+    background:
+      linear-gradient(90deg,rgba(94,234,212,.92),rgba(155,250,232,.7)) 0 0/var(--fill,50%) 100% no-repeat,
+      rgba(255,255,255,.085);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:13px;height:13px;margin-top:-5px;border-radius:50%;
+    background:#e9fffa;border:2px solid #071017;
+    box-shadow:0 0 0 1px rgba(94,234,212,.55),0 0 13px rgba(94,234,212,.5);
+    transition:box-shadow .2s,transform .2s;
+  }
+  input[type="range"]:hover::-webkit-slider-thumb{box-shadow:0 0 0 1px rgba(94,234,212,.8),0 0 20px rgba(94,234,212,.75)}
+  input[type="range"]:active::-webkit-slider-thumb{transform:scale(1.1)}
+  input[type="range"]::-moz-range-track{height:3px;border-radius:999px;background:rgba(255,255,255,.085)}
+  input[type="range"]::-moz-range-progress{height:3px;border-radius:999px;background:rgba(94,234,212,.85)}
+  input[type="range"]::-moz-range-thumb{width:11px;height:11px;border:2px solid #071017;border-radius:50%;background:#e9fffa;box-shadow:0 0 10px rgba(94,234,212,.6)}
+
+  .segmented{
+    display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:4px;
+    background:rgba(255,255,255,.028);border:1px solid var(--line);border-radius:11px;margin-bottom:12px;
+  }
+  .segmented button{
+    border:1px solid transparent;background:transparent;color:#7f9692;border-radius:8px;
+    padding:8px 6px;font-size:11px;cursor:pointer;transition:.2s;white-space:nowrap;
+  }
+  .segmented button:hover{color:#c9e4df;background:rgba(255,255,255,.035)}
+  .segmented button.active{
+    color:#e2fff9;border-color:rgba(94,234,212,.16);
+    background:linear-gradient(180deg,rgba(94,234,212,.15),rgba(94,234,212,.06));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06);
+  }
+  .segmented button:disabled{opacity:.3;cursor:not-allowed}
+  .seg-note{margin:-2px 0 18px;font-size:9.5px;line-height:1.6;color:#5f7773;min-height:15px}
+
+  .chart-card{
+    border:1px solid var(--line);border-radius:13px;padding:12px 12px 9px;
+    background:linear-gradient(180deg,rgba(255,255,255,.025),rgba(255,255,255,.008));
+    margin-bottom:16px;flex:none;
+  }
+  .chart-card.is-hidden{display:none}
+  .chart-head{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:6px}
+  .chart-head span:first-child{font-size:10.5px;color:#9fb6b2;letter-spacing:.02em}
+  .chart-live{display:flex;align-items:center;gap:5px;font-family:var(--mono);font-size:7.5px;color:#58706c;letter-spacing:.08em}
+  .chart-live i{width:4px;height:4px;border-radius:50%;background:rgba(94,234,212,.65);box-shadow:0 0 7px rgba(94,234,212,.5)}
+  #chart{display:block;width:100%;height:88px}
+  .chart-foot{display:flex;align-items:center;justify-content:space-between;margin-top:4px;font-family:var(--mono);font-size:7.5px;color:#465b58;letter-spacing:.06em}
+  .chart-foot b{font-weight:400;color:#6f8884}
+
+  .model-card{
+    margin-top:auto;padding-top:17px;border-top:1px solid rgba(255,255,255,.065);
+    display:flex;flex-direction:column;gap:7px;
+  }
+  .model-label{display:flex;align-items:center;gap:8px;font-family:var(--mono);font-size:7.5px;letter-spacing:.15em;color:#465b58}
+  .model-label i{flex:1;height:1px;background:rgba(255,255,255,.06)}
+  .model-card code{
+    font-family:var(--mono);font-size:9.5px;line-height:1.75;color:#78928d;
+    overflow-wrap:anywhere;letter-spacing:-.015em;
+  }
+  .model-card code b{color:#9cc9c1;font-weight:400}
+  .panel-foot{
+    display:flex;align-items:center;justify-content:space-between;gap:12px;
+    margin-top:17px;padding-top:14px;border-top:1px solid rgba(255,255,255,.055);
+    font-family:var(--mono);font-size:7.5px;letter-spacing:.05em;color:#3f5350;
+  }
+  kbd{
+    display:inline-block;padding:2px 4px;border-radius:3px;border:1px solid rgba(255,255,255,.1);
+    background:rgba(255,255,255,.035);font-family:var(--mono);font-size:7px;color:#6f8884;
+  }
+
+  /* ============ waveform picker / custom tools ============ */
+  .wave-block{
+    margin:-2px 0 20px;padding:12px;border-radius:12px;
+    border:1px solid var(--line);background:rgba(255,255,255,.018);
+  }
+  .wave-block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .wave-block-head span{font-size:10.5px;color:#9fb5b1;letter-spacing:.03em;display:flex;align-items:baseline;gap:5px}
+  .wave-block-head span em{font-family:var(--mono);font-style:normal;font-size:8px;color:#526864}
+  .wave-block-head b{font-family:var(--mono);font-size:8.5px;font-weight:400;color:#93eee0;letter-spacing:.03em}
+  .wave-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px}
+  .wave-btn{
+    min-width:0;padding:6px 2px 5px;border-radius:8px;border:1px solid transparent;
+    background:rgba(255,255,255,.025);color:#718a86;cursor:pointer;
+    display:flex;flex-direction:column;align-items:center;gap:3px;transition:.2s;
+  }
+  .wave-btn svg{width:23px;height:14px;display:block;opacity:.75;transition:.2s}
+  .wave-btn span{font-size:8.5px;line-height:1;white-space:nowrap}
+  .wave-btn:hover{color:#d7f4ee;background:rgba(255,255,255,.055);border-color:rgba(255,255,255,.08)}
+  .wave-btn:hover svg{opacity:1}
+  .wave-btn.active{
+    color:#e8fffa;border-color:rgba(94,234,212,.28);
+    background:linear-gradient(180deg,rgba(94,234,212,.15),rgba(94,234,212,.055));
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 4px 12px rgba(0,0,0,.18);
+  }
+  .wave-btn.active svg{opacity:1;color:var(--cyan)}
+  .wave-btn.is-custom{color:#d6b18b}
+  .wave-btn.is-custom svg{color:var(--amber);opacity:.9}
+
+  .custom-block{
+    margin:-2px 0 20px;padding:13px;border-radius:13px;
+    border:1px solid rgba(255,181,107,.18);
+    background:linear-gradient(135deg,rgba(255,181,107,.075),rgba(255,181,107,.012));
+  }
+  .custom-block-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:8px}
+  .custom-block-head span{font-size:10.5px;color:#d2b797;letter-spacing:.02em}
+  .custom-block-head b{font-family:var(--mono);font-size:9px;font-weight:400;color:#ffd7ac}
+  .custom-block p{margin:0 0 10px;font-size:9.5px;line-height:1.65;color:#7f938d}
+  .open-editor-btn{
+    width:100%;height:35px;border-radius:8px;border:1px solid rgba(255,181,107,.26);
+    background:linear-gradient(180deg,rgba(255,181,107,.13),rgba(255,181,107,.055));
+    color:#ffe0bd;font-size:10.5px;letter-spacing:.02em;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;gap:7px;transition:.2s;
+  }
+  .open-editor-btn svg{width:13px;height:13px}
+  .open-editor-btn:hover{border-color:rgba(255,194,132,.5);background:linear-gradient(180deg,rgba(255,181,107,.2),rgba(255,181,107,.08))}
+  .open-editor-btn:active{transform:translateY(1px)}
+
+  /* ============ floating source editor ============ */
+  .editor-toggle{
+    position:absolute;z-index:9;top:82px;right:22px;height:34px;
+    display:flex;align-items:center;gap:7px;padding:0 11px;border-radius:9px;
+    border:1px solid rgba(255,181,107,.28);background:rgba(10,15,19,.7);
+    backdrop-filter:blur(16px) saturate(1.1);color:#ffd9af;cursor:pointer;
+    box-shadow:0 10px 28px rgba(0,0,0,.32),inset 0 1px 0 rgba(255,255,255,.055);
+    font-size:10.5px;letter-spacing:.02em;transition:.2s;
+  }
+  .editor-toggle svg{width:13px;height:13px}
+  .editor-toggle b{
+    font-family:var(--mono);font-size:8.5px;font-weight:400;color:#b98d62;
+    background:rgba(255,181,107,.1);border:1px solid rgba(255,181,107,.14);
+    padding:2px 5px;border-radius:4px;
+  }
+  .editor-toggle:hover{border-color:rgba(255,194,132,.55);background:rgba(255,181,107,.1);color:#fff1dc}
+
+  .source-editor{
+    position:absolute;z-index:14;top:82px;right:20px;width:min(356px,calc(100% - 40px));
+    max-height:calc(100% - 175px);display:flex;flex-direction:column;
+    border-radius:18px;border:1px solid rgba(255,181,107,.22);
+    background:
+      radial-gradient(320px 200px at 100% 0%,rgba(255,181,107,.075),transparent 65%),
+      rgba(6,12,17,.91);
+    backdrop-filter:blur(26px) saturate(1.18);
+    box-shadow:0 30px 90px rgba(0,0,0,.58),inset 0 1px 0 rgba(255,255,255,.08);
+    overflow:hidden;pointer-events:auto;animation:editorIn .24s cubic-bezier(.2,.8,.2,1);
+  }
+  @keyframes editorIn{from{opacity:0;transform:translateY(-7px) scale(.985)}to{opacity:1;transform:none}}
+  .se-head{
+    flex:none;display:flex;align-items:center;justify-content:space-between;gap:12px;
+    padding:13px 14px 12px;border-bottom:1px solid rgba(255,255,255,.07);
+    background:rgba(255,255,255,.018);cursor:default;
+  }
+  .se-head-left{min-width:0}
+  .se-kicker{margin:0 0 3px;font-family:var(--mono);font-size:7px;letter-spacing:.18em;color:#8d6f54;text-transform:uppercase}
+  .se-title{display:flex;align-items:baseline;gap:8px;min-width:0}
+  .se-title b{font-size:13px;font-weight:600;letter-spacing:.01em;color:#ffebd3;white-space:nowrap}
+  .se-count{font-family:var(--mono);font-size:8px;color:#b08b68;white-space:nowrap}
+  .se-head-actions{display:flex;align-items:center;gap:5px;flex:none}
+  .se-icon-btn{
+    width:25px;height:25px;border-radius:7px;border:1px solid rgba(255,255,255,.075);
+    background:rgba(255,255,255,.025);color:#97aaa5;display:grid;place-items:center;
+    cursor:pointer;transition:.2s;
+  }
+  .se-icon-btn:hover{color:#fff0dc;border-color:rgba(255,181,107,.3);background:rgba(255,181,107,.09)}
+  .se-icon-btn svg{width:11px;height:11px;display:block}
+  .se-body{min-height:0;overflow-y:auto;padding:13px 14px 15px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.13) transparent}
+  .se-body::-webkit-scrollbar{width:5px}
+  .se-body::-webkit-scrollbar-thumb{background:rgba(255,255,255,.11);border-radius:999px}
+  .se-hint{
+    margin:0 0 10px;font-size:9.5px;line-height:1.65;color:#8c9d97;
+    display:flex;align-items:flex-start;gap:6px;
+  }
+  .se-hint svg{width:11px;height:11px;flex:none;margin-top:2px;color:#c69b71}
+  .se-toolbar{display:flex;gap:5px;margin-bottom:11px}
+  .se-toolbar button{
+    height:29px;padding:0 9px;border-radius:7px;border:1px solid rgba(255,255,255,.085);
+    background:rgba(255,255,255,.03);color:#9fb2ad;font-size:9.5px;cursor:pointer;
+    display:flex;align-items:center;gap:5px;transition:.2s;
+  }
+  .se-toolbar button svg{width:10px;height:10px}
+  .se-toolbar button:hover{color:#f5e5d3;border-color:rgba(255,181,107,.28);background:rgba(255,181,107,.07)}
+  .se-toolbar button.se-primary{
+    color:#ffe4c4;border-color:rgba(255,181,107,.26);
+    background:linear-gradient(180deg,rgba(255,181,107,.14),rgba(255,181,107,.05));
+  }
+  .se-toolbar .se-clear{margin-left:auto;color:#8d8982}
+  .se-list{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:12px}
+  .se-chip{
+    height:29px;display:inline-flex;align-items:center;gap:6px;padding:0 8px 0 7px;
+    border-radius:7px;border:1px solid rgba(255,255,255,.075);background:rgba(255,255,255,.022);
+    color:#8fa39d;cursor:pointer;transition:.18s;
+  }
+  .se-chip:hover{background:rgba(255,255,255,.055);color:#d8ebe5}
+  .se-chip.active{border-color:var(--chip-c,rgba(94,234,212,.3));background:color-mix(in srgb,var(--chip-c,#5eead4) 12%,transparent);color:#f0fdfa}
+  .se-chip i{width:5px;height:5px;border-radius:50%;background:var(--chip-c,var(--cyan));box-shadow:0 0 7px var(--chip-c,var(--cyan));flex:none}
+  .se-chip b{font-family:var(--mono);font-size:8.5px;font-weight:400;color:#d7e8e2}
+  .se-chip small{font-size:8.5px;color:#7f938d}
+  .se-chip.active small{color:#c5ded7}
+  .se-empty{
+    padding:18px 12px;border:1px dashed rgba(255,255,255,.11);border-radius:10px;
+    text-align:center;color:#71857f;font-size:9.5px;line-height:1.7;
+  }
+  .se-inspector{border-top:1px solid rgba(255,255,255,.07);padding-top:12px}
+  .se-inspector-head{display:flex;align-items:center;gap:7px;margin-bottom:10px}
+  .se-src-dot{width:6px;height:6px;border-radius:50%;background:var(--src-c,var(--cyan));box-shadow:0 0 9px var(--src-c,var(--cyan));flex:none}
+  .se-inspector-head b{font-size:10.5px;font-weight:500;color:#d8e8e3;letter-spacing:.02em}
+  .se-inspector-head span{font-family:var(--mono);font-size:8px;color:#617670}
+  .se-delete{
+    margin-left:auto;border:1px solid rgba(251,113,133,.18);background:rgba(251,113,133,.055);
+    color:#d59a9f;border-radius:6px;height:24px;padding:0 7px;font-size:8.5px;cursor:pointer;transition:.2s;
+  }
+  .se-delete:hover{color:#ffd4d8;border-color:rgba(251,113,133,.38);background:rgba(251,113,133,.12)}
+  .se-wave-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin-bottom:12px}
+  .se-wave{
+    border:1px solid transparent;background:rgba(255,255,255,.025);border-radius:7px;
+    padding:6px 2px 5px;color:#7e928c;cursor:pointer;display:flex;flex-direction:column;
+    align-items:center;gap:3px;transition:.18s;
+  }
+  .se-wave svg{width:22px;height:13px;opacity:.72}
+  .se-wave span{font-size:8px;line-height:1;white-space:nowrap}
+  .se-wave:hover{color:#e1f5ef;background:rgba(255,255,255,.055)}
+  .se-wave.active{
+    color:#effffb;border-color:rgba(94,234,212,.25);
+    background:linear-gradient(180deg,rgba(94,234,212,.14),rgba(94,234,212,.045));
+  }
+  .se-wave.active svg{opacity:1;color:var(--cyan)}
+  .se-controls{display:flex;flex-direction:column;gap:8px}
+  .se-control{display:flex;flex-direction:column;gap:2px}
+  .se-control-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:15px}
+  .se-control-head label{font-size:9.5px;color:#9cafaa;display:flex;align-items:baseline;gap:4px}
+  .se-control-head label em{font-family:var(--mono);font-style:normal;font-size:8px;color:#5d716c}
+  .se-control-head output{font-family:var(--mono);font-size:8.5px;color:#ffd7ad;background:rgba(255,181,107,.06);border:1px solid rgba(255,181,107,.12);padding:1px 5px;border-radius:4px;min-width:38px;text-align:center}
+  .se-control input[type="range"]{height:14px}
+  .se-control input[type="range"]::-webkit-slider-runnable-track{
+    height:2px;
+    background:linear-gradient(90deg,rgba(255,181,107,.8),rgba(255,210,160,.55)) 0 0/var(--fill,50%) 100% no-repeat,rgba(255,255,255,.08);
+  }
+  .se-control input[type="range"]::-webkit-slider-thumb{
+    width:11px;height:11px;margin-top:-4.5px;background:#fff1dd;border:2px solid #0a1015;
+    box-shadow:0 0 0 1px rgba(255,181,107,.55),0 0 10px rgba(255,181,107,.4);
+  }
+  .se-control input[type="range"]::-moz-range-progress{background:rgba(255,181,107,.75)}
+  .se-foot-note{margin:10px 0 0;font-family:var(--mono);font-size:7px;color:#526660;line-height:1.6;letter-spacing:.03em}
+
+  .toast{
+    position:absolute;z-index:18;left:50%;bottom:94px;transform:translate(-50%,8px);
+    padding:8px 13px;border-radius:8px;border:1px solid rgba(94,234,212,.2);
+    background:rgba(7,14,18,.88);backdrop-filter:blur(16px);color:#cbeee6;
+    font-size:10px;letter-spacing:.02em;pointer-events:none;opacity:0;
+    transition:opacity .25s,transform .25s;white-space:nowrap;
+    box-shadow:0 12px 32px rgba(0,0,0,.4);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ============ responsive ============ */
+  @media (min-width:981px) and (max-height:1020px){
+    .panel-inner{padding:20px 22px 18px}
+    .panel-head{margin-bottom:14px}
+    .preset-card{padding:12px 14px;margin-bottom:16px}
+    .preset-card p{line-height:1.62}
+    .section-head{margin-bottom:10px}
+    .controls{gap:10px;margin-bottom:15px}
+    .wave-block{padding:10px;margin-bottom:14px}
+    .wave-btn{padding:5px 2px 4px}
+    .custom-block{padding:11px;margin-bottom:14px}
+    .control{gap:3px}
+    .seg-note{margin-bottom:13px}
+    .chart-card{padding:10px 10px 7px;margin-bottom:11px}
+    #chart{height:72px}
+    .model-card{padding-top:12px;margin-top:8px}
+    .panel-foot{margin-top:12px;padding-top:10px}
+  }
+  @media (min-width:981px) and (max-height:940px){
+    .model-card,.panel-foot{display:none}
+  }
+  @media (min-width:981px) and (max-height:820px){
+    .panel-inner{padding:15px 20px 14px}
+    .panel-head{margin-bottom:11px}
+    .preset-card{display:none}
+    .model-card,.panel-foot{display:none}
+    .wave-block{padding:8px;margin-bottom:12px}
+    .section-head{margin-bottom:8px}
+    .controls{gap:8px;margin-bottom:12px}
+    .seg-note{margin-bottom:11px}
+    .chart-card{padding:9px 10px 7px;margin-bottom:8px}
+    #chart{height:64px}
+  }
+  @media (max-width:980px){
+    body{overflow:auto}
+    .app{display:block;height:auto;min-height:100dvh}
+    .stage{height:66vh;min-height:460px;max-height:760px;touch-action:pan-y}
+    .panel{border-left:0;border-top:1px solid rgba(255,255,255,.08);overflow:visible;box-shadow:none}
+    .panel-inner{padding:24px 22px 28px}
+    .model-card{margin-top:4px}
+    .topbar{padding:18px}
+    h1{font-size:18px}
+    .brand-mark{width:38px;height:38px;border-radius:12px}
+    .brand-mark svg{width:23px;height:23px}
+    .live-chip{height:30px;padding:0 10px;font-size:9px}
+    .round-btn{width:30px;height:30px}
+    .modes{bottom:14px;max-width:calc(100% - 20px);padding:4px}
+    .mode{min-width:59px;padding:6px 7px}
+    .mode span{font-size:9.5px}
+    .mode small{display:none}
+    .mode svg{width:20px;height:20px}
+    .stage-readout{left:19px;bottom:83px}
+    .drag-hint{display:none}
+    .panel-inner{max-width:640px;margin:0 auto;width:100%}
+    .source-editor{
+      top:auto;left:12px;right:12px;bottom:78px;width:auto;
+      max-height:min(56vh,430px);border-radius:16px;
+    }
+    .editor-toggle{top:72px;right:12px}
+    .se-body{padding:11px 12px 13px}
+    .toast{bottom:82px}
+  }
+  @media (max-width:560px){
+    .stage{height:64vh;min-height:430px}
+    .topbar{padding:15px}
+    #fpsLabel{display:none}
+    .live-chip i{margin-right:-2px}
+    .brand{gap:10px}
+    .brand-mark{width:34px;height:34px;border-radius:10px}
+    .brand-mark svg{width:20px;height:20px}
+    h1{font-size:16px}
+    .kicker{display:none}
+    .stage-readout{bottom:80px}
+    .drag-hint{display:none}
+    .modes{bottom:12px;gap:1px;max-width:calc(100% - 16px)}
+    .mode{min-width:45px;padding:6px 4px}
+    .mode span{font-size:8.5px}
+    .preset-card p{font-size:10.5px}
+    .source-editor{max-height:52vh;bottom:72px}
+    .se-head{padding:11px 12px 10px}
+    .se-list{gap:4px}
+    .se-chip{padding:0 6px 0 6px}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+  }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="app">
+  <main class="stage" id="stage" aria-label="二维波场可视化区域">
+    <canvas id="gl"></canvas>
+    <canvas id="overlay"></canvas>
+
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none">
+            <path d="M3 12c2.2-4.2 4.1-4.2 6.3 0s4.1 4.2 6.3 0 4.1-4.2 6.3 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"/>
+            <path d="M3 12c2.2 4.2 4.1 4.2 6.3 0s4.1-4.2 6.3 0 4.1 4.2 6.3 0" stroke="currentColor" stroke-width="1.35" stroke-linecap="round" opacity=".45"/>
+            <circle cx="6.4" cy="12" r="1.15" fill="currentColor"/>
+            <circle cx="17.6" cy="12" r="1.15" fill="currentColor" opacity=".7"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <p class="kicker">WAVE FIELD / INTERFERENCE LAB</p>
+          <h1>二维<span>波动演示器</span></h1>
+        </div>
+      </div>
+      <div class="top-actions">
+        <div class="live-chip" id="liveChip"><i></i><span id="fpsLabel">实时 · 60 FPS</span></div>
+        <button class="round-btn" id="playBtn" type="button" aria-label="暂停动画" aria-pressed="true">
+          <svg class="icon-pause" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><rect x="3" y="2" width="3.4" height="12" rx="1"/><rect x="9.6" y="2" width="3.4" height="12" rx="1"/></svg>
+          <svg class="icon-play" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4.2 2.6c0-.8.9-1.3 1.6-.9l8 5.4c.6.4.6 1.4 0 1.8l-8 5.4c-.7.4-1.6-.1-1.6-.9V2.6z"/></svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="stage-readout">
+      <div class="time-line"><i></i><span>t</span><b id="timeVal">0.00</b><em>s</em></div>
+      <div class="drag-hint" id="dragHint">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v12M4.8 5.2 8 2l3.2 3.2M4.8 10.8 8 14l3.2-3.2" stroke="currentColor" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        <span>上下拖动狭缝，观察间距变化</span>
+      </div>
+    </div>
+
+    <button class="editor-toggle" id="editorToggle" type="button" aria-controls="sourceEditor" aria-expanded="false" hidden>
+      <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><circle cx="8" cy="8" r="5.2" stroke="currentColor" stroke-width="1.1" opacity=".35"/></svg>
+      波源编辑器 <b id="editorToggleCount">3</b>
+    </button>
+
+    <section class="source-editor" id="sourceEditor" role="region" aria-label="自定义波源编辑器" hidden>
+      <header class="se-head">
+        <div class="se-head-left">
+          <p class="se-kicker">CUSTOM SOURCE DECK</p>
+          <div class="se-title"><b>波源编辑器</b><span class="se-count" id="seCount">3 / 16</span></div>
+        </div>
+        <div class="se-head-actions">
+          <button class="se-icon-btn" id="seClose" type="button" aria-label="关闭波源编辑器" title="关闭">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M2.5 2.5l7 7M9.5 2.5l-7 7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+      </header>
+      <div class="se-body">
+        <p class="se-hint">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2v12M2 8h12" stroke="currentColor" stroke-width="1.2" stroke-linecap="round"/><circle cx="8" cy="8" r="5.6" stroke="currentColor" stroke-width="1" opacity=".35"/></svg>
+          <span>点击画布空白处放置波源，拖动编号调整位置。每个波源都可以单独选择波形。</span>
+        </p>
+        <div class="se-toolbar">
+          <button class="se-primary" id="seAdd" type="button">
+            <svg viewBox="0 0 12 12" fill="none"><path d="M6 1.6v8.8M1.6 6h8.8" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+            添加波源
+          </button>
+          <button class="se-clear" id="seClear" type="button">清空</button>
+        </div>
+        <div class="se-list" id="seList"></div>
+        <div class="se-inspector" id="seInspector"></div>
+        <p class="se-foot-note">最多 16 个波源 · 全局波长 λ 作为基准</p>
+      </div>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+    <nav class="modes" id="modes" aria-label="演示模式"></nav>
+
+    <div class="boot" id="boot">
+      <div class="boot-inner"><div class="boot-ring"></div><span>GENERATING WAVE FIELD</span></div>
+    </div>
+
+    <div class="gl-error" id="glError">
+      <div class="gl-error-card">
+        <b>无法启动 WebGL2</b>
+        <p>这个演示需要浏览器支持 WebGL2。请尝试更新浏览器，或在系统设置中开启硬件加速后重新打开。</p>
+      </div>
+    </div>
+  </main>
+
+  <aside class="panel" aria-label="参数面板">
+    <div class="panel-inner">
+      <div class="panel-head">
+        <div>
+          <p class="kicker">CONTROL DECK</p>
+          <h2>实验参数</h2>
+        </div>
+        <button class="reset-btn" id="resetBtn" type="button" title="重置当前演示">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M13.1 6.3A5.3 5.3 0 1 0 13 9.7" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/><path d="M13.4 2.6v4h-4" stroke="currentColor" stroke-width="1.3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          重置
+        </button>
+      </div>
+
+      <div class="preset-card">
+        <div class="preset-top">
+          <span class="preset-dot"></span>
+          <b id="presetName">双缝干涉</b>
+          <span class="preset-tag" id="presetTag">YOUNG</span>
+        </div>
+        <p id="presetDesc">相干平面波穿过两条狭缝，在右侧叠加成稳定的明暗条纹。</p>
+      </div>
+
+      <div class="section-head"><span>波源配置</span><i></i><small>SOURCE</small></div>
+      <div class="controls" id="sourceControls"></div>
+
+      <div class="wave-block" id="waveBlock">
+        <div class="wave-block-head">
+          <span>波形 <em>f(θ)</em></span>
+          <b id="waveName">正弦波</b>
+        </div>
+        <div class="wave-grid" id="waveGrid" role="group" aria-label="波形类型"></div>
+      </div>
+
+      <div class="custom-block" id="customBlock" hidden>
+        <div class="custom-block-head"><span>自由波源</span><b id="customCount">3 / 16</b></div>
+        <p>在画布上点击放置波源，打开编辑器可为每个波源独立设置波形、振幅、相位和频率。</p>
+        <button class="open-editor-btn" id="openEditorBtn" type="button">
+          <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="2" y="2.8" width="12" height="10.4" rx="2" stroke="currentColor" stroke-width="1.1"/><path d="M2.3 5.6h11.4M5 2.8v2.8" stroke="currentColor" stroke-width="1.1"/><circle cx="8" cy="9.5" r="1.35" fill="currentColor"/></svg>
+          打开波源编辑器
+        </button>
+      </div>
+
+      <div class="section-head"><span>显示与动画</span><i></i><small>DISPLAY</small></div>
+      <div class="segmented" id="displaySeg" role="group" aria-label="显示方式">
+        <button type="button" data-display="wave" class="active">瞬时波场</button>
+        <button type="button" data-display="intensity">平均强度</button>
+      </div>
+      <p class="seg-note" id="segNote">实时波峰与波谷 · 明暗随相位变化</p>
+      <div class="controls" id="displayControls"></div>
+
+      <div class="chart-card" id="chartCard">
+        <div class="chart-head"><span>观测屏亮度分布</span><span class="chart-live"><i></i>LIVE PROFILE</span></div>
+        <canvas id="chart"></canvas>
+        <div class="chart-foot"><span>屏上位置 y</span><span>相对强度 <b>I(y)</b></span></div>
+      </div>
+
+      <div class="model-card">
+        <span class="model-label">叠加模型<i></i>SUPERPOSITION</span>
+        <code>ψ(x,y,t) = Σ <b>Aᵢ rᵢ<sup>−½</sup></b> f(k rᵢ − ωt + φᵢ)</code>
+      </div>
+
+      <div class="panel-foot">
+        <span><kbd>空格</kbd> 暂停 &nbsp; <kbd>R</kbd> 重置</span>
+        <span>1–7 切换</span>
+      </div>
+    </div>
+  </aside>
+</div>
+
+<script>
+(() => {
+  'use strict';
+
+  const TAU = Math.PI * 2;
+  const DEG = Math.PI / 180;
+  const WALL = 3.0;
+  const MAX_SRC = 64;
+  const WORLD_H = 100;
+
+  const $ = (sel, root = document) => root.querySelector(sel);
+  const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+
+  const stage = $('#stage');
+  const glCanvas = $('#gl');
+  const overlay = $('#overlay');
+  const octx = overlay.getContext('2d');
+  const sourceControls = $('#sourceControls');
+  const displayControls = $('#displayControls');
+  const chart = $('#chart');
+  const chartCard = $('#chartCard');
+  const chartCtx = chart.getContext('2d');
+  const liveChip = $('#liveChip');
+  const fpsLabel = $('#fpsLabel');
+  const playBtn = $('#playBtn');
+  const timeVal = $('#timeVal');
+  const dragHint = $('#dragHint');
+
+  const WAVES = [
+    { name: '正弦波', short: '正弦', icon: `<svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linecap="round"><path d="M1 7c3.2-7.2 6.4-7.2 9.6 0s6.4 7.2 9.6 0 4.8-5.2 5.2-1.8"/></svg>` },
+    { name: '方波', short: '方波', icon: `<svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M1 11V3h8v8h8V3h8v8"/></svg>` },
+    { name: '三角波', short: '三角', icon: `<svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M1 11 7.2 3l6.2 8L19.6 3 26 11"/></svg>` },
+    { name: '锯齿波', short: '锯齿', icon: `<svg viewBox="0 0 26 14" fill="none" stroke="currentColor" stroke-width="1.35" stroke-linejoin="round"><path d="M1 11 8 3v8l7-8v8l7-8v8"/></svg>` }
+  ];
+  const SRC_COLORS = ['#5eead4', '#ffb56b', '#b8a6ff', '#fb7185', '#a3e635', '#7dd3fc', '#f0abfc', '#fde68a'];
+  const SRC_MAX = 16;
+
+  const MODES = {
+    double: {
+      index: 0, name: '双缝干涉', tag: 'YOUNG', short: '双缝',
+      desc: '相干平面波穿过两条狭缝，在右侧叠加成稳定的明暗条纹。拖动狭缝可改变间距。',
+      hint: '上下拖动狭缝 · 改变间距 d',
+      controls: ['sep', 'slit', 'phase'],
+      defaults: { lambda: 7.5, sep: 32, slit: 3.5, phase: 0, slitY: 0 }
+    },
+    single: {
+      index: 1, name: '单缝衍射', tag: 'DIFFRACTION', short: '单缝',
+      desc: '一条狭缝把波前分割成无数子波，能量向两侧铺开，形成中央最亮的衍射带。',
+      hint: '上下拖动狭缝 · 移动开口位置',
+      controls: ['slit'],
+      defaults: { lambda: 7.5, sep: 32, slit: 9, phase: 0, slitY: 0 }
+    },
+    points2: {
+      index: 2, name: '双点源', tag: 'TWO SOURCES', short: '双源',
+      desc: '两个同频点源向四周发出圆形波。波峰与波峰相遇处更亮，波峰与波谷相遇处变暗。',
+      hint: '上下拖动波源 · 改变源间距 d',
+      controls: ['sep', 'phase'],
+      defaults: { lambda: 8, sep: 36, slit: 4.5, phase: 0, slitY: 0 }
+    },
+    points3: {
+      index: 3, name: '三点源', tag: 'THREE SOURCES', short: '三源',
+      desc: '三个点源同时振动，多列圆形波彼此叠加，形成更复杂、更细密的对称图样。',
+      hint: '拖动外侧波源 · 改变阵元间隔',
+      controls: ['sep', 'phase'],
+      defaults: { lambda: 8, sep: 22, slit: 4.5, phase: 60, slitY: 0 }
+    },
+    phased: {
+      index: 4, name: '相控阵', tag: 'PHASED ARRAY', short: '相控',
+      desc: '一排等距波源带有递增的相位差，叠加出的干涉结构被整体倾斜；改变梯度即可让图样偏转。',
+      hint: '调节相位梯度 · 观察干涉结构偏转',
+      controls: ['sep', 'gradient'],
+      defaults: { lambda: 7, sep: 5.5, slit: 4.5, phase: 0, slitY: 0, gradient: 120 }
+    },
+    plane: {
+      index: 5, name: '平面波', tag: 'FREE FIELD', short: '平面',
+      desc: '没有障碍物时，平面波以直线波前自由传播。改变入射角，观察斜向行进的波前。',
+      hint: '调节入射角 · 观察斜向波前',
+      controls: ['angle'],
+      defaults: { lambda: 8.5, sep: 24, slit: 4.5, phase: 0, slitY: 0, angle: 16 }
+    },
+    custom: {
+      index: 6, name: '自定义波源', tag: 'FREE PLACEMENT', short: '自定义',
+      desc: '点击画布自由放置波源，为每个波源单独选择正弦、方波、三角波或锯齿波，并调节振幅、相位和频率。',
+      hint: '点击画布放置波源 · 拖动编号移动',
+      controls: [],
+      defaults: { lambda: 8, sep: 24, slit: 3.5, phase: 0, slitY: 0, angle: 0, gradient: 0 }
+    }
+  };
+  const MODE_KEYS = Object.keys(MODES);
+
+  const SLIDERS = {
+    lambda: { label: '波长', sym: 'λ', min: 3.5, max: 18, step: .1, def: 8, fmt: v => v.toFixed(1) },
+    sep: { label: '缝间距', sym: 'd', min: 12, max: 60, step: .5, def: 24, fmt: v => v.toFixed(1) },
+    slit: { label: '缝宽', sym: 'a', min: 2, max: 10, step: .1, def: 4.5, fmt: v => v.toFixed(1) },
+    phase: { label: '相位差', sym: 'φ', min: 0, max: 360, step: 1, def: 0, fmt: v => v.toFixed(0) + '°' },
+    gradient: { label: '相位梯度', sym: 'Δφ', min: -180, max: 180, step: 1, def: 38, fmt: v => (v > 0 ? '+' : '') + v.toFixed(0) + '°' },
+    angle: { label: '入射角', sym: 'θ', min: -60, max: 60, step: 1, def: 16, fmt: v => (v > 0 ? '+' : '') + v.toFixed(0) + '°' },
+    contrast: { label: '明暗对比', sym: 'γ', min: .4, max: 2.2, step: .05, def: 1, fmt: v => v.toFixed(2) + '×' },
+    speed: { label: '动画速度', sym: 'v', min: 0, max: 2, step: .01, def: .55, fmt: v => v.toFixed(2) + '×' }
+  };
+
+  const MODE_LABELS = {
+    double: { sep: '缝间距', slit: '缝宽' },
+    single: { slit: '缝宽' },
+    points2: { sep: '源间距' },
+    points3: { sep: '阵元间隔' },
+    phased: { sep: '阵元间距' },
+    plane: {}
+  };
+
+  const state = {
+    mode: 'double',
+    display: 'wave',
+    playing: true,
+    params: { ...MODES.double.defaults, waveType: 0, contrast: 1, speed: .55 },
+    t: 0,
+    drag: null,
+    hover: -1,
+    pendingPlace: null,
+    customSources: [],
+    customInitialized: false,
+    selectedSourceId: null,
+    editorOpen: false,
+    lastFrame: performance.now(),
+    fps: 60,
+    fpsFrames: 0,
+    fpsTime: performance.now(),
+    chartDirty: true
+  };
+  let sourceSeq = 1;
+  let toastTimer = 0;
+
+  const view = {
+    w: 0, h: 0, dpr: 1,
+    worldW: 140, worldH: WORLD_H,
+    barrierX: -42, screenX: 42,
+    overlayDpr: 1, chartDpr: 1
+  };
+
+  let sources = [];
+
+  /* ============================================================
+     WebGL
+     ============================================================ */
+  const gl = glCanvas.getContext('webgl2', {
+    antialias: false, alpha: false, depth: false, stencil: false,
+    powerPreference: 'high-performance', preserveDrawingBuffer: false
+  });
+
+  let program = null;
+  let U = {};
+  let srcArray = new Float32Array(MAX_SRC * 2);
+  let phaseArray = new Float32Array(MAX_SRC);
+  let weightArray = new Float32Array(MAX_SRC);
+  let waveArray = new Int32Array(MAX_SRC);
+  let freqArray = new Float32Array(MAX_SRC);
+
+  const VERT = `#version 300 es
+precision highp float;
+const vec2 POS[3] = vec2[3](vec2(-1.0,-1.0), vec2(3.0,-1.0), vec2(-1.0,3.0));
+void main(){ gl_Position = vec4(POS[gl_VertexID], 0.0, 1.0); }
+  `;
+
+  const FRAG = `#version 300 es
+precision highp float;
+out vec4 outColor;
+
+uniform vec2  uResolution;
+uniform float uWorldW;
+uniform float uWorldH;
+uniform float uTime;
+uniform float uK;
+uniform float uOmega;
+uniform int   uMode;
+uniform int   uCount;
+uniform int   uDisplay;
+uniform float uGain;
+uniform float uContrast;
+uniform vec2  uSrc[64];
+uniform float uPhase[64];
+uniform float uWeight[64];
+uniform int   uWave[64];
+uniform float uFreq[64];
+uniform int   uWaveform;
+uniform float uBarrierX;
+uniform float uWallT;
+uniform int   uSlitCount;
+uniform vec2  uSlits[2];
+uniform float uScreenX;
+uniform float uAngle;
+
+float waveform(float th, int kind){
+  if (kind == 0) return cos(th);
+  if (kind == 1) return tanh(cos(th) * 4.2);
+  if (kind == 2) return 0.636619772 * asin(cos(th));
+  return 2.0 * fract(th / 6.28318530718 + 0.5) - 1.0;
+}
+
+vec3 shadeWave(float f){
+  float s = tanh(f * uContrast * 1.2);
+  float b = clamp(0.5 + 0.5 * s, 0.0, 1.0);
+  vec3 deep  = vec3(0.0025, 0.010, 0.016);
+  vec3 base  = vec3(0.010, 0.050, 0.060);
+  vec3 crest = vec3(0.155, 0.680, 0.640);
+  vec3 white = vec3(0.860, 1.000, 0.965);
+
+  vec3 col = mix(deep, base, smoothstep(0.0, 0.62, b));
+  col += crest * smoothstep(0.48, 0.95, b) * 0.86;
+  col += white * pow(smoothstep(0.78, 1.0, b), 3.0) * 0.56;
+
+  float px = uWorldH / uResolution.y;
+  vec2 g = vec2(dFdx(f), dFdy(f)) * px * 0.92 * uContrast;
+  g = clamp(g, -2.6, 2.6);
+  vec3 n = normalize(vec3(-g, 1.0));
+  vec3 L = normalize(vec3(-0.50, 0.76, 0.62));
+  float diff = clamp(dot(n, L), 0.0, 1.0);
+  col *= 0.76 + 0.48 * diff;
+
+  vec3 R = reflect(-L, n);
+  float spec = pow(clamp(dot(R, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 44.0);
+  col += vec3(0.70, 0.98, 1.0) * spec * 1.10 * smoothstep(0.18, 0.95, b);
+  return col;
+}
+
+vec3 shadeIntensity(float I){
+  float v = 1.0 - exp(-I * 4.0 * uContrast);
+  v = pow(clamp(v, 0.0, 1.0), 0.78);
+  vec3 c = mix(vec3(0.0030, 0.010, 0.015), vec3(0.012, 0.215, 0.205), smoothstep(0.0, 0.42, v));
+  c = mix(c, vec3(0.270, 0.880, 0.790), smoothstep(0.34, 0.82, v));
+  c = mix(c, vec3(0.900, 1.000, 0.975), smoothstep(0.72, 1.00, v));
+  c += vec3(0.38, 1.0, 0.88) * pow(v, 10.0) * 0.20;
+  return c;
+}
+
+float hash21(vec2 p){
+  p = fract(p * vec2(123.34, 456.21));
+  p += dot(p, p + 45.32);
+  return fract(p.x * p.y);
+}
+
+void main(){
+  vec2 uv = gl_FragCoord.xy / uResolution;
+  vec2 p = vec2((uv.x - 0.5) * uWorldW, (uv.y - 0.5) * uWorldH);
+
+  bool barrierMode = (uMode == 0 || uMode == 1);
+  bool solid = false;
+  bool aperture = false;
+  float gapCore = 0.0;
+  float rimDist = 1000.0;
+  float halfT = uWallT * 0.5;
+  float dx = abs(p.x - uBarrierX);
+
+  if (barrierMode && dx < halfT){
+    for (int i = 0; i < 2; i++){
+      if (i >= uSlitCount) break;
+      float cy = uSlits[i].x;
+      float hw = uSlits[i].y;
+      float gy = abs(p.y - cy);
+      rimDist = min(rimDist, abs(gy - hw));
+      if (gy < hw){
+        aperture = true;
+        gapCore = max(gapCore, 1.0 - gy / max(hw, 0.001));
+      }
+    }
+    solid = !aperture;
+  }
+
+  vec3 col = vec3(0.0);
+
+  if (solid){
+    float body = 0.5 + 0.5 * sin(p.y * 0.36 + p.x * 0.8);
+    vec3 wall = mix(vec3(0.008, 0.014, 0.019), vec3(0.024, 0.041, 0.047), body * 0.9);
+    float face = exp(-pow((dx - halfT) / 0.22, 2.0));
+    wall += vec3(0.12, 0.32, 0.30) * face * 0.85;
+    float rim = exp(-pow(rimDist / 0.40, 2.0));
+    wall += vec3(0.11, 0.35, 0.31) * rim * 0.80;
+    float sheen = exp(-pow((p.x - uBarrierX) / (halfT * 0.82), 2.0));
+    wall += vec3(0.010, 0.018, 0.020) * sheen;
+    col = wall;
+  } else if (aperture){
+    float core = smoothstep(0.0, 0.95, gapCore);
+    vec3 c = mix(vec3(0.020, 0.088, 0.088), vec3(0.48, 0.92, 0.85), 0.18 + 0.62 * core);
+    c *= 0.86 + 0.14 * cos(uOmega * uTime * 1.15);
+    c += vec3(0.38, 1.0, 0.90) * pow(core, 5.0) * 0.13;
+    c += vec3(0.55, 1.0, 0.92) * exp(-pow(rimDist / 0.16, 2.0)) * 0.26;
+    col = c;
+  } else {
+    float field = 0.0;
+    float re = 0.0;
+    float im = 0.0;
+    float glow = 0.0;
+
+    if (uMode == 5){
+      float ph = uK * (p.x * cos(uAngle) + p.y * sin(uAngle)) - uOmega * uTime;
+      field = 0.72 * waveform(ph, uWaveform);
+    } else {
+      for (int i = 0; i < 64; i++){
+        if (i >= uCount) break;
+        vec2 dv = p - uSrc[i];
+        float r = length(dv);
+        float fq = max(uFreq[i], 0.15);
+        float a = uWeight[i] / sqrt(max(r, 3.0));
+        float ph = uK * fq * r + uPhase[i];
+        field += a * waveform(ph - uOmega * fq * uTime, uWave[i]);
+        re += a * cos(ph);
+        im += a * sin(ph);
+        glow += exp(-r * 0.30);
+      }
+      field *= uGain;
+    }
+
+    bool leftOfWall = (barrierMode && p.x < uBarrierX);
+
+    if (leftOfWall){
+      if (uDisplay == 1){
+        col = shadeIntensity(0.018);
+      } else {
+        float incPhase = uK * (p.x - uBarrierX) - uOmega * uTime;
+        float inc = 0.78 * waveform(incPhase, uWaveform);
+        col = shadeWave(inc);
+      }
+    } else if (uDisplay == 1){
+      if (uMode == 5){
+        col = shadeIntensity(0.50);
+      } else {
+        float reG = re * uGain;
+        float imG = im * uGain;
+        float I = (reG * reG + imG * imG) * 0.16;
+        col = shadeIntensity(I);
+      }
+    } else {
+      col = shadeWave(field);
+      col += vec3(0.20, 0.78, 0.68) * glow * (barrierMode ? 0.022 : 0.060);
+    }
+  }
+
+  if (barrierMode){
+    float edge = exp(-pow((dx - halfT) / 0.20, 2.0));
+    col += vec3(0.055, 0.190, 0.175) * edge * 0.58;
+  }
+
+  if (uMode != 5 && uMode != 6){
+    float dash = step(0.52, fract(p.y * 0.16));
+    col += vec3(0.45, 0.92, 0.82) * 0.075 * dash * exp(-pow((p.x - uScreenX) / 0.14, 2.0));
+  }
+
+  float vig = smoothstep(1.28, 0.24, length((uv - 0.5) * vec2(1.04, 1.12)));
+  col *= 0.70 + 0.30 * vig;
+
+  float grain = hash21(gl_FragCoord.xy + fract(uTime) * 91.7) - 0.5;
+  col += grain * 0.011;
+  col = max(col, vec3(0.0));
+
+  outColor = vec4(col, 1.0);
+}
+  `;
+
+  function compile(type, source){
+    const sh = gl.createShader(type);
+    gl.shaderSource(sh, source);
+    gl.compileShader(sh);
+    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)){
+      const log = gl.getShaderInfoLog(sh);
+      gl.deleteShader(sh);
+      throw new Error(log || '着色器编译失败');
+    }
+    return sh;
+  }
+
+  function initGL(){
+    if (!gl){
+      $('#glError').classList.add('show');
+      $('#boot').classList.add('is-done');
+      return false;
+    }
+    try{
+      const vs = compile(gl.VERTEX_SHADER, VERT);
+      const fs = compile(gl.FRAGMENT_SHADER, FRAG);
+      program = gl.createProgram();
+      gl.attachShader(program, vs);
+      gl.attachShader(program, fs);
+      gl.linkProgram(program);
+      if (!gl.getProgramParameter(program, gl.LINK_STATUS)){
+        throw new Error(gl.getProgramInfoLog(program) || '程序链接失败');
+      }
+      gl.deleteShader(vs);
+      gl.deleteShader(fs);
+      gl.useProgram(program);
+
+      const names = ['uResolution','uWorldW','uWorldH','uTime','uK','uOmega','uMode','uCount','uDisplay',
+        'uGain','uContrast','uWaveform','uBarrierX','uWallT','uSlitCount','uScreenX','uAngle'];
+      for (const name of names) U[name] = gl.getUniformLocation(program, name);
+      U.uSrc = gl.getUniformLocation(program, 'uSrc[0]');
+      U.uPhase = gl.getUniformLocation(program, 'uPhase[0]');
+      U.uWeight = gl.getUniformLocation(program, 'uWeight[0]');
+      U.uWave = gl.getUniformLocation(program, 'uWave[0]');
+      U.uFreq = gl.getUniformLocation(program, 'uFreq[0]');
+      U.uSlits = gl.getUniformLocation(program, 'uSlits[0]');
+      gl.disable(gl.DEPTH_TEST);
+      gl.disable(gl.BLEND);
+      return true;
+    }catch(err){
+      console.error(err);
+      $('#glError').classList.add('show');
+      $('#boot').classList.add('is-done');
+      return false;
+    }
+  }
+
+  /* ============================================================
+     scene geometry / sources
+     ============================================================ */
+  function recomputeWorld(){
+    view.worldH = WORLD_H;
+    view.worldW = WORLD_H * (view.w / Math.max(view.h, 1));
+    view.barrierX = -view.worldW * 0.30;
+    view.screenX = view.worldW * (state.mode === 'double' || state.mode === 'single' ? 0.30 : 0.26);
+  }
+
+  function sourceX(){
+    if (state.mode === 'double' || state.mode === 'single') return view.barrierX + WALL / 2 + 0.45;
+    if (state.mode === 'phased') return -view.worldW * 0.24;
+    return -view.worldW * 0.24;
+  }
+
+  function rebuildSources(){
+    const p = state.params;
+    const list = [];
+    const push = (x, y, phase, weight, wave, freq) => {
+      list.push({ x, y, phase: phase * DEG, weight, wave, freq });
+    };
+
+    if (state.mode === 'double'){
+      const centers = [-p.sep / 2, p.sep / 2];
+      const n = 14;
+      const total = centers.length * n;
+      for (let s = 0; s < centers.length; s++){
+        for (let i = 0; i < n; i++){
+          const t = n === 1 ? .5 : i / (n - 1);
+          push(sourceX(), centers[s] + (t - .5) * p.slit, s === 1 ? p.phase : 0, 1 / total);
+        }
+      }
+    } else if (state.mode === 'single'){
+      const cy = p.slitY || 0;
+      const n = 26;
+      for (let i = 0; i < n; i++){
+        const t = i / (n - 1);
+        push(sourceX(), cy + (t - .5) * p.slit, 0, 1 / n);
+      }
+    } else if (state.mode === 'points2'){
+      const half = p.sep / 2;
+      push(sourceX(), half, 0, .5);
+      push(sourceX(), -half, p.phase, .5);
+    } else if (state.mode === 'points3'){
+      push(sourceX(), p.sep, p.phase / 2, 1 / 3);
+      push(sourceX(), 0, 0, 1 / 3);
+      push(sourceX(), -p.sep, -p.phase / 2, 1 / 3);
+    } else if (state.mode === 'phased'){
+      const n = 16;
+      const spacing = p.sep;
+      const grad = p.gradient;
+      for (let i = 0; i < n; i++){
+        const q = i - (n - 1) / 2;
+        push(sourceX(), q * spacing, q * grad, 1 / n);
+      }
+    } else if (state.mode === 'custom'){
+      const n = state.customSources.length;
+      const norm = Math.max(n, 1);
+      for (const s of state.customSources){
+        push(
+          s.ux * view.worldW,
+          s.uy * view.worldH,
+          s.phase,
+          (s.amp ?? 1) * 0.68 / Math.sqrt(norm),
+          s.wave,
+          s.freq
+        );
+      }
+    }
+
+    sources = list;
+    const globalWave = p.waveType || 0;
+    for (let i = 0; i < MAX_SRC; i++){
+      const s = list[i];
+      if (s){
+        srcArray[i * 2] = s.x;
+        srcArray[i * 2 + 1] = s.y;
+        phaseArray[i] = s.phase;
+        weightArray[i] = s.weight;
+        waveArray[i] = s.wave !== undefined ? s.wave : globalWave;
+        freqArray[i] = s.freq || 1;
+      } else {
+        srcArray[i * 2] = 0;
+        srcArray[i * 2 + 1] = 0;
+        phaseArray[i] = 0;
+        weightArray[i] = 0;
+        waveArray[i] = globalWave;
+        freqArray[i] = 1;
+      }
+    }
+    state.chartDirty = true;
+  }
+
+  /* ============================================================
+     canvas sizing
+     ============================================================ */
+  function resizeGL(){
+    const rect = stage.getBoundingClientRect();
+    const cssW = Math.max(1, rect.width);
+    const cssH = Math.max(1, rect.height);
+    const rawDpr = window.devicePixelRatio || 1;
+    let scale = Math.min(rawDpr, 2);
+    const maxPixels = 1900000;
+    if (cssW * cssH * scale * scale > maxPixels){
+      scale = Math.sqrt(maxPixels / (cssW * cssH));
+    }
+    scale = Math.max(.75, scale);
+
+    view.w = cssW;
+    view.h = cssH;
+    view.dpr = scale;
+    view.overlayDpr = Math.min(rawDpr, 2);
+
+    const gw = Math.max(1, Math.round(cssW * scale));
+    const gh = Math.max(1, Math.round(cssH * scale));
+    if (glCanvas.width !== gw || glCanvas.height !== gh){
+      glCanvas.width = gw;
+      glCanvas.height = gh;
+    }
+    const ow = Math.max(1, Math.round(cssW * view.overlayDpr));
+    const oh = Math.max(1, Math.round(cssH * view.overlayDpr));
+    if (overlay.width !== ow || overlay.height !== oh){
+      overlay.width = ow;
+      overlay.height = oh;
+    }
+    if (gl) gl.viewport(0, 0, gw, gh);
+    recomputeWorld();
+    rebuildSources();
+  }
+
+  function resizeChart(){
+    const rect = chart.getBoundingClientRect();
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+    view.chartDpr = dpr;
+    const w = Math.max(1, Math.round(rect.width));
+    const h = Math.max(1, Math.round(rect.height));
+    if (chart.width !== Math.round(w * dpr) || chart.height !== Math.round(h * dpr)){
+      chart.width = Math.round(w * dpr);
+      chart.height = Math.round(h * dpr);
+    }
+    state.chartDirty = true;
+  }
+
+  /* ============================================================
+     render loop
+     ============================================================ */
+  function renderGL(){
+    if (!program || !gl) return;
+    gl.useProgram(program);
+    gl.uniform2f(U.uResolution, glCanvas.width, glCanvas.height);
+    gl.uniform1f(U.uWorldW, view.worldW);
+    gl.uniform1f(U.uWorldH, view.worldH);
+    gl.uniform1f(U.uTime, state.t);
+    gl.uniform1f(U.uK, TAU / state.params.lambda);
+    gl.uniform1f(U.uOmega, (TAU / state.params.lambda) * 16);
+    gl.uniform1i(U.uMode, MODES[state.mode].index);
+    gl.uniform1i(U.uCount, sources.length);
+    gl.uniform1i(U.uDisplay, state.display === 'intensity' ? 1 : 0);
+    gl.uniform1f(U.uGain, state.mode === 'phased' ? 11.0 : 7.8);
+    gl.uniform1f(U.uContrast, state.params.contrast);
+    gl.uniform1i(U.uWaveform, state.params.waveType || 0);
+    gl.uniform2fv(U.uSrc, srcArray);
+    gl.uniform1fv(U.uPhase, phaseArray);
+    gl.uniform1fv(U.uWeight, weightArray);
+    gl.uniform1iv(U.uWave, waveArray);
+    gl.uniform1fv(U.uFreq, freqArray);
+
+    const barrierMode = state.mode === 'double' || state.mode === 'single';
+    gl.uniform1f(U.uBarrierX, view.barrierX);
+    gl.uniform1f(U.uWallT, WALL);
+    gl.uniform1i(U.uSlitCount, barrierMode ? (state.mode === 'double' ? 2 : 1) : 0);
+    const slitData = new Float32Array(4);
+    if (barrierMode){
+      const centers = state.mode === 'double' ? [-state.params.sep / 2, state.params.sep / 2] : [state.params.slitY || 0];
+      for (let i = 0; i < Math.min(2, centers.length); i++){
+        slitData[i * 2] = centers[i];
+        slitData[i * 2 + 1] = state.params.slit / 2;
+      }
+    }
+    gl.uniform2fv(U.uSlits, slitData);
+    gl.uniform1f(U.uScreenX, view.screenX);
+    gl.uniform1f(U.uAngle, (state.params.angle || 0) * DEG);
+
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+
+  /* ============================================================
+     overlay: screen guide + draggable handles
+     ============================================================ */
+  const worldToScreenX = x => (x / view.worldW + .5) * view.w;
+  const worldToScreenY = y => (.5 - y / view.worldH) * view.h;
+
+  function roundedRect(ctx, x, y, w, h, r){
+    const rr = Math.min(r, w / 2, h / 2);
+    ctx.beginPath();
+    ctx.moveTo(x + rr, y);
+    ctx.arcTo(x + w, y, x + w, y + h, rr);
+    ctx.arcTo(x + w, y + h, x, y + h, rr);
+    ctx.arcTo(x, y + h, x, y, rr);
+    ctx.arcTo(x, y, x + w, y, rr);
+    ctx.closePath();
+  }
+
+  function hexToRgba(hex, alpha){
+    const h = String(hex || '#ffb56b').replace('#', '');
+    const full = h.length === 3 ? h.split('').map(c => c + c).join('') : h;
+    const n = parseInt(full, 16);
+    if (!Number.isFinite(n)) return `rgba(255,181,107,${alpha})`;
+    return `rgba(${(n >> 16) & 255},${(n >> 8) & 255},${n & 255},${alpha})`;
+  }
+
+  function handles(){
+    const p = state.params;
+    const out = [];
+    if (state.mode === 'double'){
+      out.push({ x: view.barrierX, y: p.sep / 2, label: 'S1', drag: 0 });
+      out.push({ x: view.barrierX, y: -p.sep / 2, label: 'S2', drag: 1 });
+    } else if (state.mode === 'single'){
+      out.push({ x: view.barrierX, y: p.slitY || 0, label: 'S', drag: 0 });
+    } else if (state.mode === 'points2'){
+      out.push({ x: sourceX(), y: p.sep / 2, label: 'A', drag: 0 });
+      out.push({ x: sourceX(), y: -p.sep / 2, label: 'B', drag: 1 });
+    } else if (state.mode === 'points3'){
+      out.push({ x: sourceX(), y: p.sep, label: 'A', drag: 0 });
+      out.push({ x: sourceX(), y: 0, label: 'B', drag: null });
+      out.push({ x: sourceX(), y: -p.sep, label: 'C', drag: 2 });
+    } else if (state.mode === 'phased'){
+      for (const s of sources) out.push({ x: s.x, y: s.y, label: '', drag: null, tiny: true });
+    } else if (state.mode === 'custom'){
+      state.customSources.forEach((s, i) => {
+        out.push({
+          x: s.ux * view.worldW,
+          y: s.uy * view.worldH,
+          label: String(i + 1),
+          drag: i,
+          color: s.color,
+          id: s.id
+        });
+      });
+    }
+    return out;
+  }
+
+  function drawOverlay(){
+    octx.setTransform(view.overlayDpr, 0, 0, view.overlayDpr, 0, 0);
+    octx.clearRect(0, 0, view.w, view.h);
+    if (!view.w) return;
+
+    // measurement screen
+    if (state.mode !== 'plane' && state.mode !== 'custom'){
+      const sx = worldToScreenX(view.screenX);
+      octx.save();
+      octx.strokeStyle = 'rgba(155,236,222,.17)';
+      octx.lineWidth = 1;
+      octx.setLineDash([2, 8]);
+      octx.beginPath();
+      octx.moveTo(sx, 0);
+      octx.lineTo(sx, view.h);
+      octx.stroke();
+      octx.setLineDash([]);
+      octx.fillStyle = 'rgba(175,238,228,.38)';
+      octx.font = '9px "Cascadia Mono", "Microsoft YaHei", monospace';
+      octx.fillText('观测屏', sx + 8, 104);
+      octx.restore();
+    }
+
+    if (state.mode === 'custom' && state.customSources.length === 0){
+      const compact = view.w < 640;
+      const cx = view.w * (state.editorOpen && !compact ? .32 : .5);
+      const cy = view.h * (state.editorOpen && compact ? .24 : .48);
+      octx.save();
+      octx.strokeStyle = 'rgba(255,196,132,.28)';
+      octx.fillStyle = 'rgba(255,220,180,.64)';
+      octx.lineWidth = 1;
+      octx.setLineDash([4, 7]);
+      octx.beginPath(); octx.arc(cx, cy, 26, 0, TAU); octx.stroke();
+      octx.setLineDash([]);
+      octx.beginPath();
+      octx.moveTo(cx - 7, cy); octx.lineTo(cx + 7, cy);
+      octx.moveTo(cx, cy - 7); octx.lineTo(cx, cy + 7);
+      octx.stroke();
+      octx.textAlign = 'center';
+      octx.font = '11px "PingFang SC", "Microsoft YaHei", sans-serif';
+      octx.fillStyle = 'rgba(225,240,235,.68)';
+      octx.fillText('点击画布放置第一个波源', cx, cy + 53);
+      octx.font = '8px "Cascadia Mono", "Microsoft YaHei", monospace';
+      octx.fillStyle = 'rgba(255,200,145,.42)';
+      octx.fillText('CLICK ANYWHERE TO SPAWN', cx, cy + 69);
+      octx.restore();
+    }
+
+    const hs = handles();
+    if (state.mode === 'double' && (state.drag || state.hover >= 0)){
+      const x = worldToScreenX(view.barrierX) - 22;
+      const y1 = worldToScreenY(state.params.sep / 2);
+      const y2 = worldToScreenY(-state.params.sep / 2);
+      octx.save();
+      octx.strokeStyle = 'rgba(255,190,120,.34)';
+      octx.fillStyle = 'rgba(255,208,164,.82)';
+      octx.lineWidth = 1;
+      octx.setLineDash([3, 4]);
+      octx.beginPath(); octx.moveTo(x, y1); octx.lineTo(x, y2); octx.stroke();
+      octx.setLineDash([]);
+      octx.beginPath(); octx.moveTo(x - 4, y1); octx.lineTo(x + 4, y1); octx.moveTo(x - 4, y2); octx.lineTo(x + 4, y2); octx.stroke();
+      octx.font = '9px "Cascadia Mono", Consolas, monospace';
+      octx.textAlign = 'right';
+      octx.fillText('d ' + state.params.sep.toFixed(1), x - 8, (y1 + y2) / 2 + 3);
+      octx.restore();
+    }
+
+    const t = performance.now() / 1000;
+    hs.forEach((h, i) => {
+      const x = worldToScreenX(h.x);
+      const y = worldToScreenY(h.y);
+      const selected = h.id && h.id === state.selectedSourceId;
+      const active = state.hover === i || (state.drag && state.drag.index === i) || selected;
+      const accent = h.color || '#ffb56b';
+      if (h.tiny){
+        octx.save();
+        octx.fillStyle = active ? 'rgba(255,220,180,.95)' : 'rgba(255,190,120,.52)';
+        octx.beginPath(); octx.arc(x, y, active ? 2.4 : 1.7, 0, TAU); octx.fill();
+        octx.restore();
+        return;
+      }
+      const pulse = 1 + Math.sin(t * 2.1 + i * 1.7) * .07;
+      octx.save();
+      octx.shadowColor = hexToRgba(accent, active ? .85 : .38);
+      octx.shadowBlur = active ? 19 : 11;
+      octx.strokeStyle = active ? hexToRgba(accent, .98) : hexToRgba(accent, .62);
+      octx.lineWidth = active ? 1.6 : 1.1;
+      octx.beginPath();
+      octx.arc(x, y, (active ? 9.5 : 7.5) * pulse, 0, TAU);
+      octx.stroke();
+      octx.shadowBlur = 0;
+      octx.beginPath();
+      octx.arc(x, y, 2.4, 0, TAU);
+      octx.fillStyle = active ? '#f4fffc' : accent;
+      octx.fill();
+      octx.restore();
+
+      if (h.label){
+        const barrierHandle = state.mode === 'double' || state.mode === 'single';
+        octx.save();
+        octx.font = '8px "Cascadia Mono", Consolas, monospace';
+        const tw = octx.measureText(h.label).width;
+        const tx = barrierHandle ? x - 13 : x + 13;
+        const bx = barrierHandle ? tx - tw - 4 : tx - 4;
+        octx.fillStyle = active ? 'rgba(8,13,16,.82)' : 'rgba(8,13,16,.58)';
+        octx.strokeStyle = hexToRgba(accent, active ? .38 : .16);
+        octx.lineWidth = 1;
+        roundedRect(octx, bx, y - 7, tw + 8, 14, 4);
+        octx.fill();
+        octx.stroke();
+        octx.fillStyle = active ? 'rgba(255,245,232,.98)' : hexToRgba(accent, .78);
+        octx.textAlign = barrierHandle ? 'right' : 'left';
+        octx.textBaseline = 'middle';
+        octx.fillText(h.label, tx, y + .5);
+        octx.restore();
+      }
+    });
+  }
+
+  /* ============================================================
+     intensity profile
+     ============================================================ */
+  function intensityAt(x, y){
+    const k = TAU / state.params.lambda;
+    let re = 0, im = 0;
+    for (const s of sources){
+      const dx = x - s.x;
+      const dy = y - s.y;
+      const r = Math.max(Math.sqrt(dx * dx + dy * dy), 3);
+      const a = s.weight / Math.sqrt(r);
+      const ph = k * (s.freq || 1) * r + s.phase;
+      re += a * Math.cos(ph);
+      im += a * Math.sin(ph);
+    }
+    return re * re + im * im;
+  }
+
+  function drawChart(){
+    if (state.mode === 'plane' || state.mode === 'custom') return;
+    const cssW = chart.clientWidth;
+    const cssH = chart.clientHeight;
+    if (!cssW || !cssH) return;
+    const dpr = view.chartDpr;
+    chartCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    chartCtx.clearRect(0, 0, cssW, cssH);
+
+    const n = 220;
+    const vals = new Float32Array(n);
+    let max = 1e-12;
+    for (let i = 0; i < n; i++){
+      const y = view.worldH / 2 - (i / (n - 1)) * view.worldH;
+      const v = intensityAt(view.screenX, y);
+      vals[i] = v;
+      if (v > max) max = v;
+    }
+
+    const x0 = 7, x1 = cssW - 7;
+    const y0 = 7, y1 = cssH - 10;
+
+    // grid
+    chartCtx.save();
+    chartCtx.strokeStyle = 'rgba(255,255,255,.045)';
+    chartCtx.lineWidth = 1;
+    for (let g = 1; g <= 3; g++){
+      const gy = y0 + (y1 - y0) * g / 4;
+      chartCtx.beginPath(); chartCtx.moveTo(x0, gy); chartCtx.lineTo(x1, gy); chartCtx.stroke();
+    }
+    chartCtx.restore();
+
+    const path = new Path2D();
+    for (let i = 0; i < n; i++){
+      const x = x0 + (i / (n - 1)) * (x1 - x0);
+      const norm = Math.pow(clamp(vals[i] / max, 0, 1), .62);
+      const y = y1 - norm * (y1 - y0);
+      if (i === 0) path.moveTo(x, y); else path.lineTo(x, y);
+    }
+
+    // fill
+    const fillPath = new Path2D(path);
+    fillPath.lineTo(x1, y1);
+    fillPath.lineTo(x0, y1);
+    fillPath.closePath();
+    const grad = chartCtx.createLinearGradient(0, y0, 0, y1);
+    grad.addColorStop(0, 'rgba(94,234,212,.26)');
+    grad.addColorStop(.55, 'rgba(94,234,212,.08)');
+    grad.addColorStop(1, 'rgba(94,234,212,0)');
+    chartCtx.fillStyle = grad;
+    chartCtx.fill(fillPath);
+
+    // stroke
+    chartCtx.save();
+    chartCtx.strokeStyle = 'rgba(159,250,232,.92)';
+    chartCtx.lineWidth = 1.35;
+    chartCtx.shadowColor = 'rgba(94,234,212,.55)';
+    chartCtx.shadowBlur = 7;
+    chartCtx.stroke(path);
+    chartCtx.restore();
+
+    // center line marker
+    const cx = (x0 + x1) / 2;
+    chartCtx.save();
+    chartCtx.strokeStyle = 'rgba(255,255,255,.075)';
+    chartCtx.setLineDash([2, 5]);
+    chartCtx.beginPath(); chartCtx.moveTo(cx, y0); chartCtx.lineTo(cx, y1); chartCtx.stroke();
+    chartCtx.setLineDash([]);
+    chartCtx.fillStyle = 'rgba(255,255,255,.24)';
+    chartCtx.font = '7px "Cascadia Mono", Consolas, monospace';
+    chartCtx.fillText('0', cx + 3, y1 - 3);
+    chartCtx.restore();
+  }
+
+  /* ============================================================
+     UI
+     ============================================================ */
+  const MODE_ICONS = {
+    double: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M8.5 2.5v5M8.5 10.5v3M8.5 16.5v5"/><path d="M12.2 6.2c2.1 2.3 2.1 9.3 0 11.6M16 4.5c3 3.8 3 11.2 0 15"/><path d="M20 3c3.3 4.8 3.3 13.2 0 18" opacity=".45"/></svg>`,
+    single: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M8.5 2.5v6M8.5 15.5v6"/><path d="M12.5 7c2.4 1.7 2.4 8.3 0 10M16.5 4.5c3.1 3.5 3.1 11.5 0 15"/><path d="M20.5 2.8c3.5 4.9 3.5 13.5 0 18.4" opacity=".45"/></svg>`,
+    points2: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="7" cy="7.5" r="1.45" fill="currentColor" stroke="none"/><circle cx="7" cy="16.5" r="1.45" fill="currentColor" stroke="none"/><path d="M10.2 5.6c2.5 1.2 2.5 2.6 0 3.8M10.2 14.6c2.5 1.2 2.5 2.6 0 3.8M13.7 3.7c4.2 2.5 4.2 5.1 0 7.6M13.7 12.7c4.2 2.5 4.2 5.1 0 7.6" opacity=".8"/></svg>`,
+    points3: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="6.5" cy="6" r="1.3" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12" r="1.3" fill="currentColor" stroke="none"/><circle cx="6.5" cy="18" r="1.3" fill="currentColor" stroke="none"/><path d="M9.8 4.5c2.1 1 2.1 2 0 3M9.8 10.5c2.1 1 2.1 2 0 3M9.8 16.5c2.1 1 2.1 2 0 3M13.2 2.8c3.8 2.4 3.8 5.2 0 7.6M13.2 13.6c3.8 2.4 3.8 5.2 0 7.6" opacity=".75"/></svg>`,
+    phased: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M6 4.5v3M6 9.7v4.6M6 16.3v3.2" opacity=".8"/><circle cx="6" cy="4" r="1.15" fill="currentColor" stroke="none"/><circle cx="6" cy="12" r="1.15" fill="currentColor" stroke="none"/><circle cx="6" cy="20" r="1.15" fill="currentColor" stroke="none"/><path d="M9.5 3.5 20.5 8M9.5 11.5 20.5 16M9.5 19.5 20.5 24" opacity=".55"/><path d="M11 8.8c2.6-.7 4.6-.7 7.2 0M11 16.8c2.6-.7 4.6-.7 7.2 0" opacity=".8"/></svg>`,
+    plane: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><path d="M3.5 8.5 11 4.5M3.5 14 15.5 7M3.5 19.5 20 10M9 20.5 20.5 14M15 21.5 21 18"/></svg>`,
+    custom: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.25" stroke-linecap="round"><circle cx="7.5" cy="8" r="1.45" fill="currentColor" stroke="none"/><circle cx="16.5" cy="15.5" r="1.45" fill="currentColor" stroke="none"/><path d="M10 6.6c2 .7 2 2.1 0 2.8M13.8 13.9c2 .7 2 2.1 0 2.8" opacity=".7"/><path d="M17.8 4.8v4M15.8 6.8h4" stroke-width="1.2" opacity=".8"/><path d="M4 17.5c1.5-2.8 2.7-2.8 4.2 0s2.7 2.8 4.2 0" opacity=".65"/></svg>`
+  };
+
+  function buildModeStrip(){
+    const nav = $('#modes');
+    nav.innerHTML = MODE_KEYS.map(key => {
+      const m = MODES[key];
+      return `<button type="button" class="mode" data-mode="${key}" title="${m.name}">
+        ${MODE_ICONS[key]}<span>${m.short}</span><small>${m.tag.split(' ')[0]}</small>
+      </button>`;
+    }).join('');
+    nav.addEventListener('click', e => {
+      const btn = e.target.closest('.mode');
+      if (btn) selectMode(btn.dataset.mode);
+    });
+  }
+
+  function labelFor(id){
+    return (MODE_LABELS[state.mode] && MODE_LABELS[state.mode][id]) || SLIDERS[id].label;
+  }
+
+  function currentRange(id){
+    const base = SLIDERS[id];
+    let min = base.min, max = base.max;
+    if (id === 'sep'){
+      if (state.mode === 'phased'){ min = 2.4; max = 6.5; }
+      if (state.mode === 'points3'){ min = 8; max = 32; }
+      if (state.mode === 'points2'){ min = 8; max = 72; }
+      if (state.mode === 'double'){ min = 12; max = 60; }
+    }
+    if (id === 'slit'){
+      if (state.mode === 'single'){ min = 2; max = 24; }
+      else { min = 1.5; max = 10; }
+    }
+    return { min, max };
+  }
+
+  function sliderHTML(id){
+    const def = SLIDERS[id];
+    const range = currentRange(id);
+    const v = state.params[id];
+    const pct = clamp((v - range.min) / (range.max - range.min) * 100, 0, 100);
+    return `<div class="control" data-control="${id}">
+      <div class="control-head">
+        <label for="ctl-${id}">${labelFor(id)} <em>${def.sym}</em></label>
+        <output for="ctl-${id}" id="out-${id}">${def.fmt(v)}</output>
+      </div>
+      <input type="range" id="ctl-${id}" data-param="${id}" min="${range.min}" max="${range.max}" step="${def.step}" value="${v}" style="--fill:${pct}%">
+    </div>`;
+  }
+
+  function renderControls(){
+    const srcIds = ['lambda', ...MODES[state.mode].controls];
+    sourceControls.innerHTML = srcIds.map(sliderHTML).join('');
+    displayControls.innerHTML = ['contrast', 'speed'].map(sliderHTML).join('');
+    syncControlValues();
+  }
+
+  function syncControlValues(){
+    $$('input[data-param]', document).forEach(inp => {
+      const id = inp.dataset.param;
+      const v = state.params[id];
+      const range = { min: parseFloat(inp.min), max: parseFloat(inp.max) };
+      inp.value = v;
+      inp.style.setProperty('--fill', clamp((v - range.min) / (range.max - range.min) * 100, 0, 100) + '%');
+      const out = document.getElementById('out-' + id);
+      if (out) out.textContent = SLIDERS[id].fmt(v);
+    });
+  }
+
+  /* ------------------------- waveforms ------------------------- */
+  function buildWavePicker(){
+    const grid = $('#waveGrid');
+    grid.innerHTML = WAVES.map((w, i) =>
+      `<button class="wave-btn" type="button" data-wave-type="${i}" aria-label="${w.name}" title="${w.name}">${w.icon}<span>${w.short}</span></button>`
+    ).join('');
+    grid.addEventListener('click', e => {
+      const btn = e.target.closest('[data-wave-type]');
+      if (btn) setGlobalWave(parseInt(btn.dataset.waveType, 10));
+    });
+  }
+
+  function setGlobalWave(index){
+    const v = clamp(Number.isFinite(index) ? index : 0, 0, WAVES.length - 1);
+    state.params.waveType = v;
+    updateWaveUI();
+    rebuildSources();
+    state.chartDirty = true;
+  }
+
+  function updateWaveUI(){
+    const idx = clamp(state.params.waveType || 0, 0, WAVES.length - 1);
+    $$('#waveGrid .wave-btn').forEach(btn => btn.classList.toggle('active', parseInt(btn.dataset.waveType, 10) === idx));
+    const label = $('#waveName');
+    if (label) label.textContent = WAVES[idx].name;
+  }
+
+  /* ------------------------- custom sources ------------------------- */
+  function nextSourceSlot(){
+    const slots = [
+      [-.30, .27], [-.29, -.20], [-.10, .04], [-.18, -.02],
+      [-.12, .33], [-.12, -.33], [-.35, .08], [-.35, -.08],
+      [.03, .26], [.03, -.26], [.12, .02], [.20, .22],
+      [.20, -.22], [-.05, .20], [-.05, -.20], [.14, .08]
+    ];
+    for (const [ux, uy] of slots){
+      const free = state.customSources.every(s => Math.hypot(s.ux - ux, s.uy - uy) > .13);
+      if (free) return { ux, uy };
+    }
+    return { ux: -.1 + Math.random() * .22, uy: -.28 + Math.random() * .56 };
+  }
+
+  function makeCustomSource(ux, uy, wave = 0, amp = 1, phase = 0, freq = 1){
+    return {
+      id: sourceSeq++,
+      ux: clamp(ux, -.47, .47),
+      uy: clamp(uy, -.45, .45),
+      wave: clamp(wave, 0, WAVES.length - 1),
+      amp,
+      phase,
+      freq,
+      color: SRC_COLORS[(sourceSeq - 2) % SRC_COLORS.length]
+    };
+  }
+
+  function seedCustomSources(){
+    state.customSources = [];
+    const seeds = [
+      [-.30, .24, 0],
+      [-.27, -.22, 1],
+      [-.09, .02, 2]
+    ];
+    seeds.forEach(([ux, uy, wave]) => state.customSources.push(makeCustomSource(ux, uy, wave, 1, 0, 1)));
+    state.selectedSourceId = state.customSources[0]?.id ?? null;
+    state.customInitialized = true;
+  }
+
+  function getSelectedSource(){
+    return state.customSources.find(s => s.id === state.selectedSourceId) || null;
+  }
+
+  function selectCustomSource(id){
+    state.selectedSourceId = id;
+    renderEditor();
+  }
+
+  function addCustomSource(ux, uy, wave = null){
+    if (state.customSources.length >= SRC_MAX){
+      showToast('最多支持 ' + SRC_MAX + ' 个自定义波源');
+      return;
+    }
+    const selected = getSelectedSource();
+    const logicalWave = wave === null || wave === undefined
+      ? (selected ? selected.wave : 0)
+      : wave;
+    const s = makeCustomSource(ux, uy, logicalWave, 1, 0, 1);
+    state.customSources.push(s);
+    state.selectedSourceId = s.id;
+    state.customInitialized = true;
+    rebuildSources();
+    renderEditor();
+    if (state.mode === 'custom') showToast('已添加波源 ' + String(state.customSources.length).padStart(2, '0'));
+  }
+
+  function addCustomSourceAtClient(clientX, clientY){
+    const w = pointerWorld(clientX, clientY);
+    addCustomSource(w.x / view.worldW, w.y / view.worldH);
+  }
+
+  function deleteSelectedSource(){
+    const i = state.customSources.findIndex(s => s.id === state.selectedSourceId);
+    if (i < 0) return;
+    state.customSources.splice(i, 1);
+    const next = state.customSources[Math.min(i, state.customSources.length - 1)];
+    state.selectedSourceId = next ? next.id : null;
+    rebuildSources();
+    renderEditor();
+    showToast('已删除波源');
+  }
+
+  function clearCustomSources(){
+    if (!state.customSources.length) return;
+    state.customSources = [];
+    state.selectedSourceId = null;
+    state.editorOpen = true;
+    rebuildSources();
+    renderEditor();
+    showToast('已清空 · 点击画布重新放置');
+  }
+
+  function setEditorOpen(open){
+    state.editorOpen = !!open;
+    renderEditor();
+  }
+
+  function editorRangeHTML(field, label, sym, min, max, step, value, formatter){
+    const pct = clamp((value - min) / (max - min) * 100, 0, 100);
+    return `<div class="se-control">
+      <div class="se-control-head">
+        <label for="se-${field}">${label} <em>${sym}</em></label>
+        <output id="se-out-${field}">${formatter(value)}</output>
+      </div>
+      <input type="range" id="se-${field}" data-edit="${field}" min="${min}" max="${max}" step="${step}" value="${value}" style="--fill:${pct}%">
+    </div>`;
+  }
+
+  function renderEditor(){
+    const isCustom = state.mode === 'custom';
+    const ed = $('#sourceEditor');
+    const toggle = $('#editorToggle');
+    if (!isCustom){
+      ed.hidden = true;
+      toggle.hidden = true;
+      return;
+    }
+    if (!state.customSources.some(s => s.id === state.selectedSourceId)){
+      state.selectedSourceId = state.customSources[0]?.id ?? null;
+    }
+    ed.hidden = !state.editorOpen;
+    toggle.hidden = state.editorOpen;
+    toggle.setAttribute('aria-expanded', String(state.editorOpen));
+
+    const count = state.customSources.length;
+    const countText = count + ' / ' + SRC_MAX;
+    $('#seCount').textContent = countText;
+    $('#customCount').textContent = countText;
+    $('#editorToggleCount').textContent = String(count);
+    $('#editorToggle').hidden = state.editorOpen;
+
+    $('#seList').innerHTML = state.customSources.map((s, i) =>
+      `<button class="se-chip ${s.id === state.selectedSourceId ? 'active' : ''}" type="button"
+        data-src-id="${s.id}" style="--chip-c:${s.color}" title="波源 ${i + 1}">
+        <i></i><b>${String(i + 1).padStart(2, '0')}</b><small>${WAVES[s.wave].short}</small>
+      </button>`
+    ).join('');
+
+    const s = getSelectedSource();
+    if (!s){
+      $('#seInspector').innerHTML = '<div class="se-empty">还没有波源。<br>点击画布空白处，或按上方“添加波源”。</div>';
+      return;
+    }
+    const idx = state.customSources.indexOf(s);
+    $('#seInspector').innerHTML = `
+      <div class="se-inspector-head">
+        <span class="se-src-dot" style="--src-c:${s.color}"></span>
+        <b>波源 ${String(idx + 1).padStart(2, '0')}</b>
+        <span>${WAVES[s.wave].name}</span>
+        <button class="se-delete" type="button" data-act="delete">删除</button>
+      </div>
+      <div class="se-wave-grid">
+        ${WAVES.map((w, i) => `<button class="se-wave ${i === s.wave ? 'active' : ''}" type="button"
+          data-edit-wave="${i}" title="${w.name}">${w.icon}<span>${w.short}</span></button>`).join('')}
+      </div>
+      <div class="se-controls">
+        ${editorRangeHTML('amp', '振幅', 'A', .3, 1.8, .05, s.amp, v => v.toFixed(2) + '×')}
+        ${editorRangeHTML('phase', '相位', 'φ', 0, 360, 1, s.phase, v => v.toFixed(0) + '°')}
+        ${editorRangeHTML('freq', '频率倍率', 'f', .6, 1.8, .05, s.freq, v => v.toFixed(2) + '×')}
+      </div>`;
+  }
+
+  function updateEditorOutput(input, s){
+    const field = input.dataset.edit;
+    const out = document.getElementById('se-out-' + field);
+    if (field === 'amp'){
+      if (out) out.textContent = s.amp.toFixed(2) + '×';
+      input.style.setProperty('--fill', clamp((s.amp - .3) / 1.5 * 100, 0, 100) + '%');
+    } else if (field === 'phase'){
+      if (out) out.textContent = s.phase.toFixed(0) + '°';
+      input.style.setProperty('--fill', clamp(s.phase / 360 * 100, 0, 100) + '%');
+    } else if (field === 'freq'){
+      if (out) out.textContent = s.freq.toFixed(2) + '×';
+      input.style.setProperty('--fill', clamp((s.freq - .6) / 1.2 * 100, 0, 100) + '%');
+    }
+  }
+
+  function showToast(text){
+    const toast = $('#toast');
+    toast.textContent = text;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove('show'), 2200);
+  }
+
+  function updateModeUI(){
+    $$('.mode').forEach(btn => btn.classList.toggle('active', btn.dataset.mode === state.mode));
+    const m = MODES[state.mode];
+    $('#presetName').textContent = m.name;
+    $('#presetTag').textContent = m.tag;
+    $('#presetDesc').textContent = m.desc;
+    dragHint.querySelector('span').textContent = m.hint;
+
+    const isPlane = state.mode === 'plane';
+    const isCustom = state.mode === 'custom';
+    const intBtn = $('[data-display="intensity"]');
+    intBtn.disabled = isPlane;
+    intBtn.title = isPlane ? '平面波没有稳定的干涉条纹' : '';
+    if (isPlane && state.display === 'intensity') state.display = 'wave';
+    chartCard.classList.toggle('is-hidden', isPlane || isCustom);
+    $('#waveBlock').hidden = isCustom;
+    $('#customBlock').hidden = !isCustom;
+    updateWaveUI();
+    renderEditor();
+    updateDisplayUI();
+    stage.style.cursor = isCustom ? 'crosshair' : 'default';
+  }
+
+  function updateDisplayUI(){
+    $$('#displaySeg button').forEach(btn => btn.classList.toggle('active', btn.dataset.display === state.display));
+    const note = $('#segNote');
+    if (state.mode === 'plane'){
+      note.textContent = '平面波 · 无屏障、无干涉条纹';
+    } else if (state.mode === 'custom' && state.display === 'intensity'){
+      note.textContent = '时间平均能量分布 · 自由波源的干涉图样';
+    } else if (state.mode === 'custom'){
+      note.textContent = '自由波场 · 点击画布添加波源';
+    } else if (state.display === 'intensity'){
+      note.textContent = '时间平均能量分布 · 稳定的明暗干涉条纹';
+    } else {
+      note.textContent = '实时波峰与波谷 · 明暗随相位变化';
+    }
+    document.querySelector('[data-control="speed"]')?.classList.toggle('is-disabled', state.display === 'intensity');
+  }
+
+  function setParam(id, value){
+    const range = currentRange(id);
+    const def = SLIDERS[id];
+    let v = clamp(value, range.min, range.max);
+    if (id === 'lambda') v = Math.round(v * 10) / 10;
+    state.params[id] = v;
+    if (id === 'sep' || id === 'slit' || id === 'phase' || id === 'gradient' || id === 'lambda'){
+      rebuildSources();
+    }
+    state.chartDirty = true;
+    syncControlValues();
+    updateDisplayUI();
+  }
+
+  function selectMode(key, reset = false){
+    if (!MODES[key]) return;
+    const keepContrast = reset ? 1 : (state.params.contrast ?? 1);
+    const keepSpeed = reset ? .55 : (state.params.speed ?? .55);
+    const keepWave = reset ? 0 : (state.params.waveType ?? 0);
+    state.mode = key;
+    state.params = {
+      ...MODES.double.defaults,
+      ...MODES[key].defaults,
+      waveType: keepWave,
+      contrast: keepContrast,
+      speed: keepSpeed
+    };
+    if (state.mode === 'plane') state.display = 'wave';
+    if (state.mode === 'custom'){
+      if (reset || !state.customInitialized){
+        seedCustomSources();
+      }
+      if (!state.customSources.some(s => s.id === state.selectedSourceId)){
+        state.selectedSourceId = state.customSources[0]?.id ?? null;
+      }
+      state.editorOpen = true;
+    } else {
+      state.editorOpen = false;
+    }
+    state.drag = null;
+    state.hover = -1;
+    state.pendingPlace = null;
+    recomputeWorld();
+    rebuildSources();
+    renderControls();
+    updateModeUI();
+    resizeChart();
+    state.chartDirty = true;
+    stage.style.cursor = state.mode === 'custom' ? 'crosshair' : 'default';
+  }
+
+  function setDisplay(display){
+    if (state.mode === 'plane' && display === 'intensity') return;
+    if (state.display === display) return;
+    state.display = display;
+    updateDisplayUI();
+    state.chartDirty = true;
+  }
+
+  function togglePlay(){
+    state.playing = !state.playing;
+    updatePlayUI();
+  }
+
+  function updatePlayUI(){
+    playBtn.classList.toggle('is-paused', !state.playing);
+    playBtn.setAttribute('aria-pressed', String(state.playing));
+    playBtn.setAttribute('aria-label', state.playing ? '暂停动画' : '播放动画');
+    liveChip.classList.toggle('is-paused', !state.playing);
+    if (!state.playing){
+      fpsLabel.textContent = '已暂停';
+    } else {
+      fpsLabel.textContent = '实时 · ' + Math.round(state.fps) + ' FPS';
+    }
+  }
+
+  function resetCurrent(){
+    selectMode(state.mode, true);
+    state.t = 0;
+    state.playing = true;
+    state.display = 'wave';
+    updateDisplayUI();
+    updatePlayUI();
+  }
+
+  /* ============================================================
+     pointer interaction
+     ============================================================ */
+  function pointerWorld(clientX, clientY){
+    const r = stage.getBoundingClientRect();
+    return {
+      x: ((clientX - r.left) / Math.max(r.width, 1) - .5) * view.worldW,
+      y: (.5 - (clientY - r.top) / Math.max(r.height, 1)) * view.worldH
+    };
+  }
+
+  function pickHandle(clientX, clientY){
+    const r = stage.getBoundingClientRect();
+    const hs = handles();
+    let best = -1, bestDist = 22;
+    hs.forEach((h, i) => {
+      if (h.drag === null || h.drag === undefined) return;
+      const x = r.left + worldToScreenX(h.x);
+      const y = r.top + worldToScreenY(h.y);
+      const d = Math.hypot(clientX - x, clientY - y);
+      if (d < bestDist){ bestDist = d; best = i; }
+    });
+    return best;
+  }
+
+  function applyDrag(worldX, worldY){
+    const y = clamp(worldY, -view.worldH * .44, view.worldH * .44);
+    if (state.mode === 'custom'){
+      const s = state.customSources[state.drag.index];
+      if (!s) return;
+      s.ux = clamp(worldX / view.worldW, -.47, .47);
+      s.uy = clamp(worldY / view.worldH, -.45, .45);
+      rebuildSources();
+    } else if (state.mode === 'double'){
+      setParam('sep', clamp(Math.abs(y) * 2, 12, 60));
+    } else if (state.mode === 'single'){
+      state.params.slitY = y;
+      rebuildSources();
+      state.chartDirty = true;
+    } else if (state.mode === 'points2'){
+      setParam('sep', clamp(Math.abs(y) * 2, 8, 72));
+    } else if (state.mode === 'points3'){
+      setParam('sep', clamp(Math.abs(y), 8, 32));
+    }
+  }
+
+  function isStageChrome(target){
+    return !!(target.closest('.topbar, .modes, .stage-readout, .source-editor, .editor-toggle, .boot, .gl-error, .toast'));
+  }
+
+  stage.addEventListener('pointerdown', e => {
+    if (e.button !== undefined && e.button !== 0) return;
+    if (isStageChrome(e.target)) return;
+
+    const hit = pickHandle(e.clientX, e.clientY);
+    if (hit >= 0){
+      e.preventDefault();
+      state.drag = { index: hit, pointerId: e.pointerId };
+      state.hover = hit;
+      if (state.mode === 'custom'){
+        const s = state.customSources[hit];
+        if (s) state.selectedSourceId = s.id;
+        renderEditor();
+      }
+      stage.style.cursor = 'grabbing';
+      try { stage.setPointerCapture(e.pointerId); } catch (_) {}
+      const w = pointerWorld(e.clientX, e.clientY);
+      applyDrag(w.x, w.y);
+      return;
+    }
+
+    if (state.mode === 'custom'){
+      state.pendingPlace = {
+        clientX: e.clientX,
+        clientY: e.clientY,
+        pointerId: e.pointerId,
+        moved: false
+      };
+      return;
+    }
+  });
+
+  stage.addEventListener('pointermove', e => {
+    if (state.drag){
+      const w = pointerWorld(e.clientX, e.clientY);
+      applyDrag(w.x, w.y);
+      return;
+    }
+    if (state.pendingPlace){
+      const dx = e.clientX - state.pendingPlace.clientX;
+      const dy = e.clientY - state.pendingPlace.clientY;
+      if (dx * dx + dy * dy > 49) state.pendingPlace.moved = true;
+    }
+    const hit = pickHandle(e.clientX, e.clientY);
+    state.hover = hit;
+    stage.style.cursor = hit >= 0 ? 'grab' : (state.mode === 'custom' ? 'crosshair' : 'default');
+  });
+
+  const endDrag = e => {
+    if (!state.drag) return;
+    state.drag = null;
+    state.hover = -1;
+    stage.style.cursor = state.mode === 'custom' ? 'crosshair' : 'default';
+    try { stage.releasePointerCapture(e.pointerId); } catch (_) {}
+  };
+
+  stage.addEventListener('pointerup', e => {
+    if (state.drag){
+      endDrag(e);
+      return;
+    }
+    if (state.pendingPlace && state.mode === 'custom'){
+      const pending = state.pendingPlace;
+      state.pendingPlace = null;
+      const dx = e.clientX - pending.clientX;
+      const dy = e.clientY - pending.clientY;
+      if (!pending.moved && dx * dx + dy * dy < 49){
+        addCustomSourceAtClient(e.clientX, e.clientY);
+      }
+      return;
+    }
+    state.pendingPlace = null;
+  });
+  stage.addEventListener('pointercancel', e => {
+    state.pendingPlace = null;
+    endDrag(e);
+  });
+  stage.addEventListener('pointerleave', () => {
+    state.pendingPlace = null;
+    if (!state.drag){
+      state.hover = -1;
+      stage.style.cursor = state.mode === 'custom' ? 'crosshair' : 'default';
+    }
+  });
+
+  /* ============================================================
+     wiring
+     ============================================================ */
+  function bindEditorUI(){
+    const ed = $('#sourceEditor');
+    $('#seClose').addEventListener('click', () => setEditorOpen(false));
+    $('#editorToggle').addEventListener('click', () => setEditorOpen(true));
+    $('#openEditorBtn').addEventListener('click', () => setEditorOpen(true));
+    $('#seAdd').addEventListener('click', () => {
+      const slot = nextSourceSlot();
+      addCustomSource(slot.ux, slot.uy);
+    });
+    $('#seClear').addEventListener('click', clearCustomSources);
+    ed.addEventListener('click', e => {
+      const chip = e.target.closest('[data-src-id]');
+      if (chip){
+        selectCustomSource(parseInt(chip.dataset.srcId, 10));
+        return;
+      }
+      const waveBtn = e.target.closest('[data-edit-wave]');
+      if (waveBtn){
+        const s = getSelectedSource();
+        if (!s) return;
+        s.wave = clamp(parseInt(waveBtn.dataset.editWave, 10), 0, WAVES.length - 1);
+        rebuildSources();
+        renderEditor();
+        return;
+      }
+      if (e.target.closest('[data-act="delete"]')) deleteSelectedSource();
+    });
+    ed.addEventListener('input', e => {
+      const inp = e.target.closest('input[data-edit]');
+      if (!inp) return;
+      const s = getSelectedSource();
+      if (!s) return;
+      const v = parseFloat(inp.value);
+      if (!Number.isFinite(v)) return;
+      const field = inp.dataset.edit;
+      if (field === 'amp') s.amp = clamp(v, .3, 1.8);
+      else if (field === 'phase') s.phase = clamp(v, 0, 360);
+      else if (field === 'freq') s.freq = clamp(v, .6, 1.8);
+      updateEditorOutput(inp, s);
+      rebuildSources();
+    });
+  }
+
+  function bindUI(){
+    $('#displaySeg').addEventListener('click', e => {
+      const btn = e.target.closest('button[data-display]');
+      if (btn && !btn.disabled) setDisplay(btn.dataset.display);
+    });
+    const onSlider = e => {
+      const inp = e.target.closest('input[data-param]');
+      if (!inp) return;
+      setParam(inp.dataset.param, parseFloat(inp.value));
+    };
+    sourceControls.addEventListener('input', onSlider);
+    displayControls.addEventListener('input', onSlider);
+    playBtn.addEventListener('click', togglePlay);
+    $('#resetBtn').addEventListener('click', resetCurrent);
+    bindEditorUI();
+
+    window.addEventListener('keydown', e => {
+      if (e.target.matches('input, button, textarea, select, a')) return;
+      if (e.code === 'Space'){
+        e.preventDefault();
+        togglePlay();
+      } else if (e.key === 'r' || e.key === 'R'){
+        resetCurrent();
+      } else if (e.key === 'Escape' && state.mode === 'custom' && state.editorOpen){
+        setEditorOpen(false);
+      } else if (/^[1-7]$/.test(e.key)){
+        const key = MODE_KEYS[parseInt(e.key, 10) - 1];
+        if (key) selectMode(key);
+      }
+    });
+  }
+
+  /* ============================================================
+     loop
+     ============================================================ */
+  let lastChart = 0;
+
+  function frame(now){
+    requestAnimationFrame(frame);
+    const dt = Math.min((now - state.lastFrame) / 1000, .05);
+    state.lastFrame = now;
+
+    if (state.playing){
+      state.t += dt * state.params.speed;
+    }
+
+    // fps
+    state.fpsFrames++;
+    if (now - state.fpsTime > 500){
+      const fps = state.fpsFrames * 1000 / (now - state.fpsTime);
+      state.fps = fps;
+      state.fpsFrames = 0;
+      state.fpsTime = now;
+      if (state.playing) fpsLabel.textContent = '实时 · ' + Math.round(fps) + ' FPS';
+    }
+
+    timeVal.textContent = state.t.toFixed(2);
+    renderGL();
+    drawOverlay();
+
+    if (state.chartDirty && now - lastChart > 70){
+      drawChart();
+      state.chartDirty = false;
+      lastChart = now;
+    }
+  }
+
+  /* ============================================================
+     boot
+     ============================================================ */
+  function boot(){
+    buildModeStrip();
+    buildWavePicker();
+    bindUI();
+    const ok = initGL();
+    resizeGL();
+    resizeChart();
+    selectMode('double');
+    updatePlayUI();
+    if (ok){
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => $('#boot').classList.add('is-done'));
+      });
+    }
+
+    const ro = new ResizeObserver(() => {
+      resizeGL();
+      resizeChart();
+      state.chartDirty = true;
+    });
+    ro.observe(stage);
+    window.addEventListener('resize', () => {
+      resizeGL();
+      resizeChart();
+      state.chartDirty = true;
+    });
+
+    requestAnimationFrame(frame);
+  }
+
+  boot();
+})();
+</script>
+
+</body>
+</html>

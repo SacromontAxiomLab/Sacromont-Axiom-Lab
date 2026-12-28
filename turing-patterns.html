@@ -1,0 +1,500 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>图灵斑图 · 反应扩散工作坊</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA2NCA2NCI+PHJlY3Qgd2lkdGg9IjY0IiBoZWlnaHQ9IjY0IiByeD0iMTUiIGZpbGw9IiMwNzBiMTIiLz48cGF0aCBkPSJNMTAgMjMgUTIwIDExIDMyIDIzIFQ1NCAyMyIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjM2ZkMGM5IiBzdHJva2Utd2lkdGg9IjciIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIvPjxwYXRoIGQ9Ik0xMCA0MyBRMjIgMzEgMzQgNDMgVDU0IDQzIiBmaWxsPSJub25lIiBzdHJva2U9IiMzZmQwYzkiIHN0cm9rZS13aWR0aD0iNyIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIi8+PC9zdmc+">
+<style>
+  :root{
+    --bg:#060a12;
+    --line:rgba(255,255,255,.08);
+    --text:#e7eefb;
+    --muted:#8394b0;
+    --aqua:#4fe3d0;
+    --amber:#ffc857;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{
+    background:
+      radial-gradient(900px 620px at 15% -10%, rgba(30,110,130,.22), transparent 60%),
+      radial-gradient(760px 520px at 95% 0%, rgba(120,60,160,.12), transparent 55%),
+      var(--bg);
+    color:var(--text);
+    font-family:"Segoe UI","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    padding:20px 20px 34px;
+  }
+  .wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:16px}
+
+  header{display:flex;align-items:flex-end;justify-content:space-between;gap:18px;flex-wrap:wrap}
+  h1{font-size:22px;margin:0 0 6px}
+  h1 span{color:var(--aqua)}
+  header p{margin:0;color:var(--muted);font-size:13.5px}
+  .badge{
+    font-size:12.5px;padding:8px 14px;border-radius:11px;
+    background:rgba(79,227,208,.07);border:1px solid rgba(79,227,208,.22);
+    color:#9fe6dc;
+  }
+
+  main{display:grid;grid-template-columns:1fr 300px;gap:16px;align-items:stretch}
+  .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,.012));
+    border:1px solid var(--line);border-radius:18px;
+    box-shadow:0 18px 40px rgba(0,0,0,.38);
+  }
+
+  .stage{position:relative;overflow:hidden;display:flex;min-height:600px}
+  #sim{width:100%;height:100%;display:block;cursor:crosshair;touch-action:none}
+  .hint{position:absolute;left:18px;bottom:14px;font-size:12px;color:var(--muted);
+    pointer-events:none;letter-spacing:.02em;background:rgba(6,10,18,.62);border:1px solid rgba(255,255,255,.07);border-radius:8px;padding:5px 9px;backdrop-filter:blur(6px)}
+  .hint b{color:#b9cbe6;font-weight:600}
+
+  .panel{padding:16px;display:flex;flex-direction:column;gap:16px}
+  .grp{display:flex;flex-direction:column;gap:9px}
+  .grp-title{font-size:11.5px;letter-spacing:.14em;color:#6f7f9e;text-transform:uppercase}
+
+  .chips{display:flex;flex-wrap:wrap;gap:6px}
+  .chip{
+    font-size:12px;padding:6px 10px;border-radius:8px;cursor:pointer;
+    background:rgba(255,255,255,.04);border:1px solid var(--line);color:#c2cee4;
+    font-family:inherit;transition:.15s;
+  }
+  .chip:hover{background:rgba(79,227,208,.12);border-color:rgba(79,227,208,.4);color:#eafdfa}
+  .chip.on{background:rgba(79,227,208,.18);border-color:rgba(79,227,208,.55);color:#d9fdf7}
+
+  .slider{display:flex;flex-direction:column;gap:7px}
+  .slider label{display:flex;justify-content:space-between;font-size:12.5px;color:#b6c4dc}
+  .slider b{color:var(--text);font-variant-numeric:tabular-nums;font-weight:600}
+  input[type=range]{width:100%;accent-color:var(--aqua);height:4px}
+
+  .btns{display:flex;gap:8px;flex-wrap:wrap;margin-top:auto}
+  .btns button{
+    flex:1;min-width:74px;padding:9px 8px;border-radius:10px;border:1px solid var(--line);
+    background:rgba(255,255,255,.05);color:var(--text);font-size:12.5px;cursor:pointer;
+    font-family:inherit;transition:.15s;
+  }
+  .btns button:hover{background:rgba(79,227,208,.14);border-color:rgba(79,227,208,.4)}
+
+  .note{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+  .note .card{padding:16px 18px}
+  .note h3{margin:0 0 7px;font-size:13.5px;color:#dbe6fa;font-weight:600}
+  .note h3 i{
+    font-style:normal;font-size:11px;color:var(--aqua);margin-right:7px;
+    border:1px solid rgba(79,227,208,.35);border-radius:5px;padding:1px 5px;
+  }
+  .note p{margin:0;font-size:12.5px;line-height:1.78;color:#93a2bf}
+  .note p b{color:#d6e2f6;font-weight:600}
+
+  @media (max-width:1020px){
+    main{grid-template-columns:1fr}
+    .stage{min-height:420px}
+    .note{grid-template-columns:1fr}
+  }
+
+  /* ===== 手机适配 ===== */
+  @media (max-width: 820px){
+    html,body{overflow-x:hidden}
+    main{display:flex !important;flex-direction:column !important;min-height:0}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{flex:1 1 auto !important;width:100% !important;min-height:52vh !important}
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;flex:0 0 auto !important;max-height:44vh;overflow-y:auto;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+    header{padding:8px 11px !important;gap:7px !important}
+    header h1{font-size:16.5px !important;line-height:1.2}
+    header .hint,header p{font-size:11px !important}
+    .panel,.hud,.controls{font-size:12px}
+  }
+
+  /* ===== 手机整页滚动 + 右侧指示条 ===== */
+  @media (max-width: 820px){
+    html,body{height:auto !important;min-height:100%;overflow-x:hidden !important;overflow-y:auto !important}
+    body{display:block !important}
+    main{display:block !important;height:auto !important;min-height:0 !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap{
+      width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important;
+    }
+    main > aside,main > .panel,main > .hud,main > .controls,main > .side{
+      width:100% !important;max-height:none !important;overflow:visible !important;
+      border-left:0 !important;border-top:1px solid rgba(255,255,255,.09) !important;
+    }
+  }
+  
+  
+  
+
+  @media (max-width: 820px){
+    .stage,.canvas-wrap,.scope-wrap{width:100% !important;height:56vh !important;min-height:56vh !important;flex:none !important}
+    main.stage{display:block !important;height:auto !important}
+    .app{height:auto !important;min-height:0 !important}
+  }
+
+  @media (max-width: 820px){
+    main{box-sizing:border-box !important;gap:10px !important}
+    main > * + *{margin-top:10px !important}
+    main > .stage,main > .stage-wrap,main > .canvas-wrap,main > .panel,main > aside{
+      margin-left:0 !important;margin-right:0 !important;
+    }
+    .app{box-sizing:border-box !important}
+    .app > * + *{margin-top:10px !important}
+  }
+
+  /* ===== 版心规则：只在手机生效，电脑保持铺满 ===== */
+  @media (max-width: 820px){
+    body{
+      padding:24px 24px 40px !important;
+      box-sizing:border-box !important;
+    }
+    .wrap,.app,main,header{
+      max-width:1080px !important;width:100% !important;
+      margin-left:auto !important;margin-right:auto !important;
+      box-sizing:border-box !important;
+      padding-left:0 !important;padding-right:0 !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>图灵斑图 <span>· 反应扩散</span></h1>
+      <p>两种物质，只靠扩散和反应，自己长出花纹</p>
+    </div>
+    <div class="badge">拖动画布，滴一滴“墨水”</div>
+  </header>
+
+  <main>
+    <section class="card stage">
+      <canvas id="sim"></canvas>
+      <div class="hint">在画布上<b>按住拖动</b>可以自己播种 · 右边调参数看花纹变种</div>
+    </section>
+
+    <aside class="card panel">
+      <div class="grp">
+        <div class="grp-title">花纹</div>
+        <div class="chips" id="presets"></div>
+      </div>
+
+      <div class="grp">
+        <div class="grp-title">参数</div>
+        <div class="slider">
+          <label>补充速率 f <b id="fVal">0.022</b></label>
+          <input type="range" id="fRange" min="0.010" max="0.075" step="0.0005" value="0.022">
+        </div>
+        <div class="slider">
+          <label>清除速率 k <b id="kVal">0.051</b></label>
+          <input type="range" id="kRange" min="0.040" max="0.072" step="0.0005" value="0.051">
+        </div>
+      </div>
+
+      <div class="btns">
+        <button id="bPlay">暂停</button>
+        <button id="bSeed">撒点</button>
+        <button id="bClear">清空</button>
+      </div>
+    </aside>
+  </main>
+
+  <section class="note">
+    <div class="card">
+      <h3><i>01</i>一个反直觉的结论</h3>
+      <p>扩散本来是把差别抹平的。但当两种物质<b>扩散速度不同、又互相反应</b>时，均匀反而变得不稳定——任何一点随机涨落都会被放大，最后凝固成花纹。</p>
+    </div>
+    <div class="card">
+      <h3><i>02</i>花纹不需要图纸</h3>
+      <p>斑马纹、豹纹、珊瑚的分枝，不需要“基因事先画好一张图”。只要这套反应扩散规则在，形状就会自己长出来。图灵 1952 年就是这么猜的。</p>
+    </div>
+    <div class="card">
+      <h3><i>03</i>参数只差千分之几</h3>
+      <p>f 和 k 微调一点点，条纹就可能变成斑点、再变成迷宫，或者干脆塌成一片均匀的“死寂”。花纹只在很窄的参数窗口里存在。</p>
+    </div>
+  </section>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  /* ============================================================
+     1. 反应扩散（Gray–Scott 模型）
+        A + 2B → 3B        自催化
+        A → ∅             以 f 补充
+        B → ∅             以 k+f 清除
+     ============================================================ */
+  const N = 240;                 // 网格边长
+  const STEPS = 6;               // 每帧迭代次数
+  const Da = 1.0, Db = 0.5;
+
+  const A = new Float32Array(N * N);
+  const B = new Float32Array(N * N);
+  const A2 = new Float32Array(N * N);
+  const B2 = new Float32Array(N * N);
+
+  const st = {
+    f: 0.022,
+    k: 0.051,
+    playing: true,
+    preset: '斑马纹',
+    paint: 0
+  };
+
+  function seed() {
+    A.fill(1);
+    B.fill(0);
+    for (let n = 0; n < 26; n++) {
+      const cx = 20 + Math.random() * (N - 40);
+      const cy = 20 + Math.random() * (N - 40);
+      const r = 4 + Math.random() * 3;
+      for (let y = Math.max(0, cy - r) | 0; y < Math.min(N, cy + r); y++) {
+        for (let x = Math.max(0, cx - r) | 0; x < Math.min(N, cx + r); x++) {
+          const dx = x - cx, dy = y - cy;
+          if (dx * dx + dy * dy <= r * r) {
+            const i = y * N + x;
+            A[i] = 0.35;
+            B[i] = 0.45;
+          }
+        }
+      }
+    }
+  }
+
+  function clearAll() { A.fill(1); B.fill(0); }
+
+  function step() {
+    const f = st.f, k = st.k;
+
+    for (let y = 1; y < N - 1; y++) {
+      const row = y * N;
+      for (let x = 1; x < N - 1; x++) {
+        const i = row + x;
+        const a = A[i], b = B[i];
+
+        const lapA = 0.2 * (A[i - N] + A[i + N] + A[i - 1] + A[i + 1]) +
+                     0.05 * (A[i - N - 1] + A[i - N + 1] + A[i + N - 1] + A[i + N + 1]) - a;
+        const lapB = 0.2 * (B[i - N] + B[i + N] + B[i - 1] + B[i + 1]) +
+                     0.05 * (B[i - N - 1] + B[i - N + 1] + B[i + N - 1] + B[i + N + 1]) - b;
+
+        const abb = a * b * b;
+        let na = a + Da * lapA - abb + f * (1 - a);
+        let nb = b + Db * lapB + abb - (k + f) * b;
+
+        A2[i] = na < 0 ? 0 : na > 1 ? 1 : na;
+        B2[i] = nb < 0 ? 0 : nb > 1 ? 1 : nb;
+      }
+    }
+    // 边框保持空白
+    for (let x = 0; x < N; x++) { A2[x] = 1; B2[x] = 0; A2[(N - 1) * N + x] = 1; B2[(N - 1) * N + x] = 0; }
+    for (let y = 0; y < N; y++) { A2[y * N] = 1; B2[y * N] = 0; A2[y * N + N - 1] = 1; B2[y * N + N - 1] = 0; }
+
+    A.set(A2);
+    B.set(B2);
+  }
+
+  /* ============================================================
+     2. 着色
+     ============================================================ */
+  const PAL = [
+    [0.00, 8, 14, 24],
+    [0.18, 14, 52, 74],
+    [0.42, 24, 132, 148],
+    [0.70, 79, 227, 208],
+    [0.90, 176, 250, 238],
+    [1.00, 232, 255, 251]
+  ];
+  function pal(t) {
+    t = t < 0 ? 0 : t > 1 ? 1 : t;
+    for (let i = 0; i < PAL.length - 1; i++) {
+      const a = PAL[i], b = PAL[i + 1];
+      if (t >= a[0] && t <= b[0]) {
+        const u = (t - a[0]) / (b[0] - a[0] || 1);
+        return [a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u, a[3] + (b[3] - a[3]) * u];
+      }
+    }
+    const l = PAL[PAL.length - 1];
+    return [l[1], l[2], l[3]];
+  }
+
+  const off = document.createElement('canvas');
+  off.width = off.height = N;
+  const offCtx = off.getContext('2d');
+  const img = offCtx.createImageData(N, N);
+
+  function paintImage() {
+    const d = img.data;
+    for (let i = 0, j = 0; i < N * N; i++, j += 4) {
+      const b = B[i];
+      const t = Math.min(1, Math.max(0, (b - 0.02) / 0.33));
+      const c = pal(t);
+      d[j] = c[0]; d[j + 1] = c[1]; d[j + 2] = c[2]; d[j + 3] = 255;
+    }
+    offCtx.putImageData(img, 0, 0);
+  }
+
+  /* ============================================================
+     3. 画布
+     ============================================================ */
+  const cv = document.getElementById('sim');
+  const ctx = cv.getContext('2d');
+  let view = { x: 0, y: 0, size: 0 };
+
+  function fit() {
+    const dpr = Math.min(2, window.devicePixelRatio || 1);
+    const r = cv.getBoundingClientRect();
+    const w = Math.max(1, Math.round(r.width));
+    const h = Math.max(1, Math.round(r.height));
+    if (cv.width !== Math.round(w * dpr) || cv.height !== Math.round(h * dpr)) {
+      cv.width = Math.round(w * dpr);
+      cv.height = Math.round(h * dpr);
+    }
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const size = Math.min(w, h) - 40;
+    view = { x: (w - size) / 2, y: (h - size) / 2, size: size, w: w, h: h };
+  }
+
+  function render() {
+    fit();
+    const { x, y, size, w, h } = view;
+    ctx.clearRect(0, 0, w, h);
+
+    // 底部柔光
+    const g = ctx.createRadialGradient(x + size / 2, y + size / 2, size * 0.1,
+                                       x + size / 2, y + size / 2, size * 0.75);
+    g.addColorStop(0, 'rgba(40,140,160,.10)');
+    g.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+
+    ctx.save();
+    ctx.beginPath();
+    const r = 14;
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + size, y, x + size, y + size, r);
+    ctx.arcTo(x + size, y + size, x, y + size, r);
+    ctx.arcTo(x, y + size, x, y, r);
+    ctx.arcTo(x, y, x + size, y, r);
+    ctx.closePath();
+    ctx.clip();
+    ctx.imageSmoothingEnabled = true;
+    ctx.drawImage(off, x, y, size, size);
+    ctx.restore();
+
+    ctx.strokeStyle = 'rgba(255,255,255,.09)';
+    ctx.lineWidth = 1;
+    ctx.strokeRect(x + 0.5, y + 0.5, size - 1, size - 1);
+  }
+
+  /* ============================================================
+     4. 画笔
+     ============================================================ */
+  function paintAt(clientX, clientY, erase) {
+    const rect = cv.getBoundingClientRect();
+    const px = clientX - rect.left, py = clientY - rect.top;
+    const gx = Math.round((px - view.x) / view.size * N);
+    const gy = Math.round((py - view.y) / view.size * N);
+    if (gx < 1 || gy < 1 || gx >= N - 1 || gy >= N - 1) return;
+
+    const rad = 6;
+    for (let y = gy - rad; y <= gy + rad; y++) {
+      if (y < 1 || y >= N - 1) continue;
+      for (let x = gx - rad; x <= gx + rad; x++) {
+        if (x < 1 || x >= N - 1) continue;
+        const dx = x - gx, dy = y - gy;
+        const d = Math.sqrt(dx * dx + dy * dy);
+        if (d > rad) continue;
+        const w = 1 - d / rad;
+        const i = y * N + x;
+        if (erase) {
+          A[i] = Math.min(1, A[i] + 0.3 * w);
+          B[i] = Math.max(0, B[i] - 0.4 * w);
+        } else {
+          A[i] = Math.max(0.1, A[i] - 0.5 * w);
+          B[i] = Math.min(1, B[i] + 0.6 * w);
+        }
+      }
+    }
+  }
+
+  let drawing = false, erasing = false;
+  cv.addEventListener('pointerdown', e => {
+    drawing = true; erasing = e.button === 2 || e.shiftKey;
+    cv.setPointerCapture(e.pointerId);
+    paintAt(e.clientX, e.clientY, erasing);
+  });
+  cv.addEventListener('pointermove', e => { if (drawing) paintAt(e.clientX, e.clientY, erasing); });
+  const stop = () => { drawing = false; };
+  cv.addEventListener('pointerup', stop);
+  cv.addEventListener('pointercancel', stop);
+  cv.addEventListener('pointerleave', stop);
+  cv.addEventListener('contextmenu', e => e.preventDefault());
+
+  /* ============================================================
+     5. UI
+     ============================================================ */
+  const PRESETS = [
+    { t: '斑马纹', f: 0.0220, k: 0.0510 },
+    { t: '豹纹',   f: 0.0367, k: 0.0649 },
+    { t: '珊瑚',   f: 0.0545, k: 0.0620 },
+    { t: '迷宫',   f: 0.0600, k: 0.0620 }
+  ];
+
+  const $ = id => document.getElementById(id);
+  const presetBox = $('presets');
+
+  PRESETS.forEach(p => {
+    const b = document.createElement('button');
+    b.className = 'chip';
+    b.textContent = p.t;
+    b.dataset.name = p.t;
+    b.addEventListener('click', () => {
+      st.f = p.f; st.k = p.k; st.preset = p.t;
+      $('fRange').value = p.f; $('kRange').value = p.k;
+      syncUI();
+      seed();
+    });
+    presetBox.appendChild(b);
+  });
+
+  function syncUI() {
+    $('fVal').textContent = st.f.toFixed(4);
+    $('kVal').textContent = st.k.toFixed(4);
+    document.querySelectorAll('.chip').forEach(c => {
+      c.classList.toggle('on', c.dataset.name === st.preset);
+    });
+  }
+
+  $('fRange').addEventListener('input', e => {
+    st.f = Number(e.target.value); st.preset = null; syncUI();
+  });
+  $('kRange').addEventListener('input', e => {
+    st.k = Number(e.target.value); st.preset = null; syncUI();
+  });
+
+  $('bPlay').addEventListener('click', e => {
+    st.playing = !st.playing;
+    e.target.textContent = st.playing ? '暂停' : '继续';
+  });
+  $('bSeed').addEventListener('click', () => seed());
+  $('bClear').addEventListener('click', () => clearAll());
+
+  /* ============================================================
+     6. 主循环
+     ============================================================ */
+  function loop() {
+    if (st.playing) {
+      for (let s = 0; s < STEPS; s++) step();
+    }
+    paintImage();
+    render();
+    requestAnimationFrame(loop);
+  }
+
+  seed();
+  syncUI();
+  requestAnimationFrame(loop);
+})();
+</script>
+
+</body>
+</html>
