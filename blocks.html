@@ -33,13 +33,16 @@
   .blocks-app{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:12px;align-items:start}
   .pi-stage-wrap{min-width:0}
   .pi-stage{position:relative;height:clamp(300px,42vh,430px);min-height:300px;border-radius:16px;overflow:hidden;border:1px solid rgba(255,255,255,.11);background:#03060d;box-shadow:0 22px 44px rgba(0,0,0,.32)}
-  #piCanvas{width:100%;height:100%;display:block}
+  #piCanvas{width:100%;height:100%;display:block;cursor:pointer}
   .pi-counter{position:absolute;left:16px;top:13px;z-index:3;pointer-events:none;min-width:100px}
   .pi-counter b{display:block;font-family:var(--mono);font-size:clamp(38px,5vw,62px);font-weight:600;line-height:1;letter-spacing:.02em;color:#eef7ff;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(79,227,208,.28)}
   .pi-counter span{display:block;margin-top:5px;font-family:var(--mono);font-size:9.5px;letter-spacing:.12em;color:#7690af}
+  .pi-counter b.pop{animation:countPop .18s ease-out}
+  @keyframes countPop{0%{transform:scale(1.09);text-shadow:0 0 30px rgba(79,227,208,.7)}100%{transform:scale(1);text-shadow:0 0 24px rgba(79,227,208,.28)}}
   .pi-badge{position:absolute;right:14px;top:14px;z-index:3;pointer-events:none;font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:#a9bdd8;background:rgba(2,6,14,.55);border:1px solid rgba(255,255,255,.08);border-radius:9px;padding:5px 8px;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
   .pi-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;flex-wrap:wrap;margin:8px 2px 0;font-family:var(--mono);font-size:10px;letter-spacing:.03em;color:#657a96}
   #piStatus{color:#9bd8cf}
+  .pi-click-hint{color:#607894}
   .pi-side{display:flex;flex-direction:column;gap:10px;min-width:0}
   .pi-block{border:1px solid var(--line);background:rgba(255,255,255,.028);border-radius:14px;padding:11px 12px 12px;min-width:0}
   .pi-ph{display:flex;align-items:baseline;justify-content:space-between;gap:8px;font-family:var(--mono);font-size:10px;letter-spacing:.12em;color:#8194b1;margin-bottom:8px}
@@ -48,6 +51,10 @@
   .ratio-btn{font:inherit;font-family:var(--mono);font-size:10.5px;color:#b9c9de;background:rgba(255,255,255,.035);border:1px solid var(--line);border-radius:8px;padding:6px 4px;cursor:pointer;white-space:nowrap;transition:border-color .15s,background .15s,color .15s}
   .ratio-btn:hover{border-color:rgba(79,227,208,.45);color:#eafdfa}
   .ratio-btn.on{border-color:rgba(79,227,208,.62);background:rgba(79,227,208,.11);color:#e9fffb}
+  .ratio-range{display:flex;align-items:center;gap:7px;margin-top:9px;font-family:var(--mono);font-size:9.5px;color:#8194b1}
+  .ratio-range span{flex:none;white-space:nowrap}
+  .ratio-range input{flex:1;min-width:0;accent-color:var(--teal);height:14px}
+  .ratio-range b{color:var(--teal);font-weight:600;min-width:30px;text-align:right}
   .custom-row{display:flex;gap:6px;margin-top:8px}
   .custom-row input{flex:1;min-width:0;width:100%;font:inherit;font-family:var(--mono);font-size:11px;color:#dbe7f6;background:#0a111c;border:1px solid rgba(255,255,255,.13);border-radius:8px;padding:6px 8px;outline:none;height:31px}
   .custom-row input:focus{border-color:rgba(79,227,208,.65);box-shadow:0 0 0 2px rgba(79,227,208,.08)}
@@ -114,7 +121,7 @@
     .blocks-app{grid-template-columns:1fr}
     .pi-stage{height:clamp(300px,46vh,420px)}
     .pi-side{display:grid;grid-template-columns:1fr 1fr;align-items:start}
-    .pi-side .pi-block:last-child{grid-column:1 / -1}
+    .pi-side .pi-block:last-child{grid-column:auto}
     .derive-grid{grid-template-columns:1fr;gap:22px}
     .phase-figure{position:static;order:-1;max-width:560px;margin:0 auto}
     .blocks-head-note{display:none}
@@ -140,6 +147,7 @@
   }
   @media (prefers-reduced-motion: reduce){
     .ratio-btn,.main-btn,.ghost-btn,.small-btn{transition:none}
+    .pi-counter b.pop{animation:none}
   }
 </style>
 </head>
@@ -208,6 +216,7 @@
       </div>
       <div class="pi-meta">
         <span id="piStatus">准备就绪</span>
+        <span class="pi-click-hint">点击画面暂停 / 继续</span>
         <span>完全弹性 · 无摩擦 · 一维</span>
       </div>
     </div>
@@ -222,6 +231,11 @@
           <button type="button" class="ratio-btn" data-n="3">10⁶ : 1</button>
           <button type="button" class="ratio-btn" data-n="4">10⁸ : 1</button>
         </div>
+        <label class="ratio-range" title="拖动质量比，松手后重新播放">
+          <span>log₁₀(M/m)</span>
+          <input id="ratioRange" type="range" min="0" max="8" step="0.05" value="2" aria-label="对数质量比">
+          <b id="ratioRangeLabel">2.00</b>
+        </label>
         <div class="custom-row">
           <input id="ratioInput" type="number" min="1" max="100000000" step="1" value="100" inputmode="decimal" aria-label="自定义质量比 M 除以 m">
           <button type="button" class="small-btn" id="ratioApply">设定</button>
@@ -241,14 +255,21 @@
       </div>
 
       <div class="pi-block">
+        <div class="pi-ph">实时速度 <span>MOMENTUM</span></div>
+        <div class="readout-row"><span>大方块 v<sub>M</sub></span><b id="vBigNow">−1.000</b></div>
+        <div class="readout-row"><span>小方块 v<sub>m</sub></span><b id="vSmallNow">0.000</b></div>
+        <div class="tiny">速度每一步都由动量守恒与动能守恒重算；下方时间倍率只改变回放快慢。</div>
+      </div>
+
+      <div class="pi-block">
         <div class="pi-ph">播放 <span>PLAYBACK</span></div>
         <div class="play-row">
           <button type="button" class="main-btn" id="playBtn">▶ 播放</button>
           <button type="button" class="ghost-btn" id="resetBtn">重置</button>
           <button type="button" class="ghost-btn" id="skipBtn">算完</button>
         </div>
-        <label class="speed-row">速度 <input id="speedRange" type="range" min="10" max="150" step="5" value="35" aria-label="动画速度"><b id="speedLabel">0.35×</b></label>
-        <div class="pi-footnote">方块大小按质量比的对数示意，质量数值以右上角为准；初始间距和速度不影响碰撞次数。</div>
+        <label class="speed-row">时间倍率 <input id="speedRange" type="range" min="10" max="150" step="5" value="35" aria-label="回放时间倍率"><b id="speedLabel">0.35×</b></label>
+        <div class="pi-footnote">方块大小按质量比的对数示意，质量数值以右上角为准；碰撞结束后方块会继续向右滑出。</div>
       </div>
     </aside>
   </section>
@@ -278,6 +299,9 @@
         <p><b>方块互撞：</b>动量守恒，</p>
         <div class="formula">M v<sub>M</sub> + m v<sub>m</sub> = √M · X + √m · Y = const</div>
         <p>在 <em>(X, Y)</em> 平面里，这表示速度点沿着与向量 <em>(√M, √m)</em> 垂直的一条直线移动。直线与圆的两个交点，关于过原点、方向为 <em>(√M, √m)</em> 的直径对称。因此方块互撞就是关于这条直线的反射。</p>
+        <p>弹性碰撞中，动量守恒和动能守恒必须同时满足；两个方程联立，才唯一确定两个末速度：</p>
+        <div class="formula">v<sub>M</sub>′ = [(M−m)v<sub>M</sub> + 2m v<sub>m</sub>] / (M+m)<br>v<sub>m</sub>′ = [2M v<sub>M</sub> + (m−M)v<sub>m</sub>] / (M+m)</div>
+        <p>页面上的模拟用这两式逐步更新速度，再根据速度计算下一次碰撞时间。撞墙时墙吸收动量，整体动量不再守恒；在墙质量极大且静止的极限下，严格取 <em>v<sub>m</sub>′ = −v<sub>m</sub></em>，动能不变。动画里的“时间倍率”只改变回放快慢，不改变这些物理速度。</p>
         <p>设这条直线与 <em>X</em> 轴的夹角为 <em>θ</em>，则</p>
         <div class="formula">θ = arctan(√m / √M) = arctan √(m/M)</div>
         <p>若用矩阵写，两次反射分别是</p>
@@ -370,7 +394,7 @@
   </footer>
 </main>
 
-<script src="blocks.js?v=20261228d"></script>
+<script src="blocks.js?v=20261228f"></script>
 <script src="site.js"></script>
 </body>
 </html>
